@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Bath, Bed } from 'lucide-react';
+import { Bath, Bed, CalendarDays, Flame, Grape } from 'lucide-react';
 import { HomeSearch } from './HomeHero';
 import PropertyImage from './PropertyImage';
 import Reveal from './Reveal';
@@ -85,6 +85,12 @@ const experiences = [
   { name: 'Viñedos', text: 'Bodegas, degustaciones y atardeceres entre parras.', category: 'Viñedo / Enoturismo', image: '/images/vinedo.jpg', shade: 'from-[#35141A]/90 via-[#7A2E2A]/35' },
 ];
 
+const seasons = [
+  { name: 'Invierno con estufa a leña y asado', text: 'Casas con estufa y parrillero techado.', href: '/properties?quick=invierno', icon: Flame, tone: 'bg-[#7A3B22]' },
+  { name: 'Viñedos y chacras con buen acceso', text: 'Se llega en auto común.', href: '/properties?quick=vinedos', icon: Grape, tone: 'bg-[#4A1F2C]' },
+  { name: 'Festivales y eventos en la costa', text: 'La agenda para elegir tu próxima salida.', href: '/eventos', icon: CalendarDays, tone: 'bg-[#163A4D]' },
+];
+
 /** The stacked sheets between the hero and the rest of the homepage. */
 export default function HomeShowcase({ properties, listings }: { properties: HomeProperty[]; listings: HomeProperty[] }) {
   // Same match as the category filter the card opens, so the number is what the visitor finds.
@@ -131,6 +137,19 @@ export default function HomeShowcase({ properties, listings }: { properties: Hom
                   </span>
                 </Link>
                 </Reveal>
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="mt-6 md:mt-10 text-2xl font-semibold tracking-tight text-primary">Escapadas todo el año</h3>
+          <ul className="mt-4 grid gap-4 md:gap-6 md:grid-cols-3">
+            {seasons.map(({ name, text, href, icon: Icon, tone }) => (
+              <li key={name}>
+                <Link href={href} className={`lift flex h-full flex-col rounded-3xl p-4 md:p-6 text-white shadow-[0_20px_50px_rgba(15,41,66,0.18)] ${tone}`}>
+                  <Icon className="w-7 h-7" aria-hidden="true" />
+                  <span className="mt-3 block text-xl font-semibold tracking-tight">{name}</span>
+                  <span className="mt-1 block text-sm text-white/95">{text}</span>
+                </Link>
               </li>
             ))}
           </ul>

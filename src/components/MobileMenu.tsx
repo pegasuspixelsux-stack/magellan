@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react';
 const links = [
   { href: '/', label: 'Inicio' },
   { href: '/properties', label: 'Propiedades' },
+  { href: '/eventos', label: 'Eventos' },
   { href: '/nosotros', label: 'Quiénes somos' },
   { href: '/contacto#contact', label: 'Contacto' },
 ];

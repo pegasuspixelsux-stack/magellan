@@ -57,18 +57,21 @@ export default function PropertiesList({
   const [quick, setQuick] = useState<string[]>(initialQuick in quickFilters ? [initialQuick] : []);
   const [department, setDepartment] = useState(initialDepartment);
   const [category, setCategory] = useState(initialCategory);
+  const [showUnpriced, setShowUnpriced] = useState(false);
   const [pageSize, setPageSize] = useState(12);
   const [page, setPage] = useState(1);
   const gridTop = useRef<HTMLDivElement>(null);
 
   const locations = Array.from(new Set(properties.map((p) => p.location)));
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredProperties = properties.filter((p) => {
+  // With a price range set, a listing without a price for that period cannot be said to be inside it.
+  const priceRange = minPrice !== 0 || maxPrice !== 0;
+  const matches = properties.filter((p) => {
     const matchesQuery =
       !normalizedQuery || `${p.title} ${p.location} ${p.region ?? ''}`.toLowerCase().includes(normalizedQuery);
     const matchesLocation = locationFilter === 'all' || p.location === locationFilter;
     const matchesBeds = p.beds >= minBeds;
-    // Listings without a price for the period or a guest limit yet stay visible.
+    // Listings without a guest limit yet stay visible.
     const price = p[periods[period].field];
     const matchesPrice = !price || ((maxPrice === 0 || price <= maxPrice) && price >= minPrice);
     const matchesGuests = !guests || !p.maxGuests || p.maxGuests >= guests;
@@ -80,6 +83,9 @@ export default function PropertiesList({
     if (category && !category.split(',').includes(travel.experienceCategory ?? '')) return false;
     return matchesQuery && matchesLocation && matchesBeds && matchesPrice && matchesType && matchesGuests;
   });
+  const priced = priceRange ? matches.filter((p) => p[periods[period].field]) : matches;
+  const unpriced = matches.length - priced.length;
+  const filteredProperties = showUnpriced ? [...priced, ...matches.filter((p) => !priced.includes(p))] : priced;
   const totalPages = Math.max(1, Math.ceil(filteredProperties.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const pageStart = (currentPage - 1) * pageSize;
@@ -152,6 +158,45 @@ export default function PropertiesList({
           ))}
         </div>
 
+        <fieldset className="border-t border-border px-2 md:px-3 pt-3 pb-1 text-xs">
+          <legend className="sr-only">Rango de precio</legend>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-[auto_1fr_1fr] md:items-center md:gap-3">
+            <div role="group" aria-label="Precio por" className="col-span-2 flex gap-1 overflow-x-auto [scrollbar-width:none] md:col-span-1">
+              {Object.entries(periods).map(([value, option]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={period === value}
+                  onClick={() => { setPeriod(value as Period); setMinPrice(0); setMaxPrice(0); setPage(1); }}
+                  className={`shrink-0 grow rounded-full px-3 py-2.5 ${period === value ? 'bg-primary text-white' : 'bg-surface text-foreground'}`}
+                >
+                  {option.label.replace('Por ', '').replace(/^./, (c) => c.toUpperCase())}
+                </button>
+              ))}
+            </div>
+            <select value={minPrice} onChange={(e) => { setMinPrice(Number(e.target.value)); setPage(1); }} aria-label={`Precio mínimo ${periods[period].unit}`} className="min-w-0 w-full rounded-full bg-surface px-4 py-2.5 text-foreground outline-none cursor-pointer">
+              <option value={0}>Mínimo</option>
+              {priceOptions.map((n) => (
+                <option key={n} value={n}>Desde US$ {n.toLocaleString('es-UY')}</option>
+              ))}
+            </select>
+            <select value={maxPrice} onChange={(e) => { setMaxPrice(Number(e.target.value)); setPage(1); }} aria-label={`Precio máximo ${periods[period].unit}`} className="min-w-0 w-full rounded-full bg-surface px-4 py-2.5 text-foreground outline-none cursor-pointer">
+              <option value={0}>Máximo</option>
+              {priceOptions.map((n) => (
+                <option key={n} value={n}>Hasta US$ {n.toLocaleString('es-UY')}</option>
+              ))}
+            </select>
+          </div>
+          {priceRange && unpriced > 0 && (
+            <p className="mt-2 text-muted">
+              {unpriced === 1 ? '1 propiedad sin precio' : `${unpriced} propiedades sin precio`} {periods[period].unit} {showUnpriced ? 'incluidas al final.' : 'no se muestran.'}{' '}
+              <button type="button" onClick={() => { setShowUnpriced((v) => !v); setPage(1); }} className="text-secondary underline">
+                {showUnpriced ? 'Ocultar' : 'Mostrarlas'}
+              </button>
+            </p>
+          )}
+        </fieldset>
+
         <div
           id="search-filters"
           className={`${filtersOpen ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-2 md:gap-3 px-2 md:px-3 pb-1 pt-2 md:pt-3 border-t border-border text-xs`}
@@ -186,38 +231,6 @@ export default function PropertiesList({
             <option value={0}>Cualquier cantidad de dormitorios</option>
             {[3, 4, 5, 6].map((n) => (
               <option key={n} value={n}>{n}+ dormitorios</option>
-            ))}
-          </select>
-          <select
-            value={period}
-            onChange={(e) => { setPeriod(e.target.value as Period); setMinPrice(0); setMaxPrice(0); setPage(1); }}
-            aria-label="Precio por día, fin de semana, semana o mes"
-            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
-          >
-            {Object.entries(periods).map(([value, option]) => (
-              <option key={value} value={value}>{option.label}</option>
-            ))}
-          </select>
-          <select
-            value={minPrice}
-            onChange={(e) => { setMinPrice(Number(e.target.value)); setPage(1); }}
-            aria-label={`Precio mínimo ${periods[period].unit}`}
-            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
-          >
-            <option value={0}>Desde: cualquiera</option>
-            {priceOptions.map((n) => (
-              <option key={n} value={n}>Desde US$ {n} {periods[period].unit}</option>
-            ))}
-          </select>
-          <select
-            value={maxPrice}
-            onChange={(e) => { setMaxPrice(Number(e.target.value)); setPage(1); }}
-            aria-label={`Precio máximo ${periods[period].unit}`}
-            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
-          >
-            <option value={0}>Cualquier precio</option>
-            {priceOptions.map((n) => (
-              <option key={n} value={n}>Hasta US$ {n} {periods[period].unit}</option>
             ))}
           </select>
           <select

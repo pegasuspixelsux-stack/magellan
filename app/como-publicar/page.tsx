@@ -94,6 +94,11 @@ export default function HowToPublishPage() {
           <strong>Plan anual: 12 meses por el precio de 10 (2 meses de ahorro).</strong> Está disponible cuando termina la
           prueba gratuita y te mantiene publicado también en otoño e invierno.
         </p>
+        <p className="rounded-2xl bg-surface p-4 text-foreground">
+          En verano alquila cualquiera. Magellan te ayuda a mover tu casa también en invierno, Semana de Turismo, fines de
+          semana largos y durante los festivales de tu zona (a solo 2 a 4 horas en auto de Montevideo y Colonia). Mirá la{' '}
+          <Link href="/eventos" className="underline underline-offset-4">agenda de eventos</Link>.
+        </p>
         <p>
           Durante la prueba declarás vos el valor de tu propiedad. Antes del primer cobro lo revisamos y, si el plan
           cambia, te avisamos con anticipación. Podés cancelar sin cargo antes de la fecha de cobro.

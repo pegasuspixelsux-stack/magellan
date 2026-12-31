@@ -4,7 +4,7 @@ export const roadAccessTypes = ['Asfalto hasta la puerta', 'Camino de balastro (
 export const paymentOptions = ['Transferencia bancaria', 'Efectivo', 'USD', 'UYU', 'ARS'] as const;
 export const experienceCategories = ['Playa', 'Campo / Chacra', 'Viñedo / Enoturismo', 'Escapada Romántica', 'Familia'] as const;
 
-const countryside = ['Estufa a leña', 'Degustación / bodega', 'Senderos / caminatas', 'Piscina / tajamar', 'Mascotas bienvenidas', 'Tranquilidad total'];
+const countryside = ['Estufa a leña', 'Degustación / bodega', 'Senderos / caminatas', 'Piscina / tajamar', 'Parrillero techado', 'Mascotas bienvenidas', 'Tranquilidad total'];
 const beach = ['Parrillero techado', 'Sillas y sombrilla', 'Ducha exterior', 'Mascotas bienvenidas'];
 
 /** Tags offered for a category. Romantic and family stays can use any of them. */
@@ -39,6 +39,11 @@ export function driveLabel(minutes: number, from: string): string {
 export const quickFilters: Record<string, { label: string; match: (t: TravelDetails) => boolean }> = {
   mvd2: { label: 'A menos de 2 h de MVD', match: (t) => !!t.driveTimeMvd && t.driveTimeMvd < 120 },
   mvd3: { label: 'A menos de 3 h de MVD', match: (t) => !!t.driveTimeMvd && t.driveTimeMvd < 180 },
+  invierno: { label: 'Invierno: estufa y parrillero', match: (t) => !!t.amenities?.includes('Estufa a leña') && !!t.amenities.includes('Parrillero techado') },
+  vinedos: {
+    label: 'Viñedos y chacras con buen acceso',
+    match: (t) => (t.experienceCategory === experienceCategories[1] || t.experienceCategory === experienceCategories[2]) && (t.roadAccess === roadAccessTypes[0] || t.roadAccess === roadAccessTypes[1]),
+  },
   estufa: { label: 'Estufa a leña', match: (t) => !!t.amenities?.includes('Estufa a leña') },
   pet: { label: 'Pet-friendly', match: (t) => !!t.amenities?.includes('Mascotas bienvenidas') },
   cerrado: { label: 'Estacionamiento cerrado', match: (t) => t.parkingType === parkingTypes[0] || t.parkingType === parkingTypes[1] },

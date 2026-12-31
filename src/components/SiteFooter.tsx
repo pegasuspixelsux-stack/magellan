@@ -13,6 +13,7 @@ const socialLinks = [
 const legalLinks = [
   { label: 'Cómo publicar', href: '/como-publicar' },
   { label: 'Directorio de Servicios', href: '/servicios' },
+  { label: 'Agenda de eventos', href: '/eventos' },
   { label: 'Panel de propietario', href: '/panel' },
   { label: 'Términos y condiciones', href: '/terminos' },
   { label: 'Política de privacidad', href: '#' },

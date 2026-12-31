@@ -8,6 +8,7 @@ const pages = [
   ['/', 1, 'daily'],
   ['/como-publicar', 0.8, 'weekly'],
   ['/servicios', 0.8, 'daily'],
+  ['/eventos', 0.7, 'weekly'],
   ['/properties', 0.8, 'daily'],
   ['/manual-del-propietario', 0.7, 'monthly'],
   ['/nosotros', 0.6, 'monthly'],
