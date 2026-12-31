@@ -75,7 +75,7 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
           const property = titleFor(lead.propertyId);
           const firstName = lead.clientName.split(' ')[0] || 'there';
           const text =
-            `Hi ${firstName}, this is ${agentName || 'your advisor'} from Coastal. ` +
+            `Hi ${firstName}, this is ${agentName || 'your advisor'} from Magellan. ` +
             (property
               ? `Thank you for your interest in ${property}. `
               : 'Thank you for getting in touch. ') +

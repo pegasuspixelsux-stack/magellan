@@ -36,6 +36,13 @@ interface FormState {
   bathrooms: string;
   areaM2: string;
   garages: string;
+  maxGuests: string;
+  pricePerDay: string;
+  pricePerWeek: string;
+  pricePerMonth: string;
+  pricePerDayWinter: string;
+  pricePerWeekWinter: string;
+  pricePerMonthWinter: string;
   featured: boolean;
   photos: PropertyPhoto[];
 }
@@ -56,12 +63,19 @@ const emptyForm: FormState = {
   bathrooms: '',
   areaM2: '',
   garages: '',
+  maxGuests: '',
+  pricePerDay: '',
+  pricePerWeek: '',
+  pricePerMonth: '',
+  pricePerDayWinter: '',
+  pricePerWeekWinter: '',
+  pricePerMonthWinter: '',
   featured: false,
   photos: [],
 };
 
 const steps = ['Details', 'Location & specs', 'Photos'] as const;
-const DRAFT_KEY = 'coastal:property-draft';
+const DRAFT_KEY = 'magellan:property-draft';
 
 function fromProperty(p: Property): FormState {
   return {
@@ -80,6 +94,13 @@ function fromProperty(p: Property): FormState {
     bathrooms: String(p.specs.bathrooms),
     areaM2: String(p.specs.areaM2),
     garages: p.specs.parkingSpaces === undefined ? '' : String(p.specs.parkingSpaces),
+    maxGuests: p.specs.maxGuests === undefined ? '' : String(p.specs.maxGuests),
+    pricePerDay: p.specs.pricePerDayUsd === undefined ? '' : String(p.specs.pricePerDayUsd),
+    pricePerWeek: p.specs.pricePerWeekUsd === undefined ? '' : String(p.specs.pricePerWeekUsd),
+    pricePerMonth: p.specs.pricePerMonthUsd === undefined ? '' : String(p.specs.pricePerMonthUsd),
+    pricePerDayWinter: p.specs.pricePerDayWinterUsd === undefined ? '' : String(p.specs.pricePerDayWinterUsd),
+    pricePerWeekWinter: p.specs.pricePerWeekWinterUsd === undefined ? '' : String(p.specs.pricePerWeekWinterUsd),
+    pricePerMonthWinter: p.specs.pricePerMonthWinterUsd === undefined ? '' : String(p.specs.pricePerMonthWinterUsd),
     featured: p.featured ?? false,
     photos: p.photos,
   };
@@ -182,6 +203,14 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
           country: form.country.trim(),
         },
         specs: {
+          ...initial?.specs, // keep stored fields the form does not edit
+          maxGuests: Number(form.maxGuests) || undefined,
+          pricePerDayUsd: Number(form.pricePerDay) || undefined,
+          pricePerWeekUsd: Number(form.pricePerWeek) || undefined,
+          pricePerMonthUsd: Number(form.pricePerMonth) || undefined,
+          pricePerDayWinterUsd: Number(form.pricePerDayWinter) || undefined,
+          pricePerWeekWinterUsd: Number(form.pricePerWeekWinter) || undefined,
+          pricePerMonthWinterUsd: Number(form.pricePerMonthWinter) || undefined,
           bedrooms: Number(form.bedrooms) || 0,
           bathrooms: Number(form.bathrooms) || 0,
           areaM2: Number(form.areaM2) || 0,
@@ -335,6 +364,36 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
               <div>
                 <label htmlFor="p-garages" className={labelClass}>Garages</label>
                 <input id="p-garages" type="number" min={0} className={inputClass} value={form.garages} onChange={(e) => set('garages', e.target.value)} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="p-guests" className={labelClass}>Max guests</label>
+                <input id="p-guests" type="number" min={1} className={inputClass} value={form.maxGuests} onChange={(e) => set('maxGuests', e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-day" className={labelClass}>Summer price per day (USD)</label>
+                <input id="p-day" type="number" min={0} step="any" className={inputClass} value={form.pricePerDay} onChange={(e) => set('pricePerDay', e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-week" className={labelClass}>Summer price per week (USD)</label>
+                <input id="p-week" type="number" min={0} step="any" className={inputClass} value={form.pricePerWeek} onChange={(e) => set('pricePerWeek', e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-month" className={labelClass}>Summer price per month (USD)</label>
+                <input id="p-month" type="number" min={0} step="any" className={inputClass} value={form.pricePerMonth} onChange={(e) => set('pricePerMonth', e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-day-winter" className={labelClass}>Winter price per day (USD)</label>
+                <input id="p-day-winter" type="number" min={0} step="any" className={inputClass} value={form.pricePerDayWinter} onChange={(e) => set('pricePerDayWinter', e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-week-winter" className={labelClass}>Winter price per week (USD)</label>
+                <input id="p-week-winter" type="number" min={0} step="any" className={inputClass} value={form.pricePerWeekWinter} onChange={(e) => set('pricePerWeekWinter', e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-month-winter" className={labelClass}>Winter price per month (USD)</label>
+                <input id="p-month-winter" type="number" min={0} step="any" className={inputClass} value={form.pricePerMonthWinter} onChange={(e) => set('pricePerMonthWinter', e.target.value)} />
               </div>
             </div>
           </div>

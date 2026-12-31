@@ -38,7 +38,7 @@ function Dashboard() {
       <header className="bg-white border-b border-[#000000]/5">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link href="/" className="font-semibold tracking-tight">Coastal.</Link>
+            <Link href="/" className="font-semibold tracking-tight">Magellan.</Link>
             <span className="text-xs text-[#515154] uppercase tracking-widest">Dashboard</span>
           </div>
           <div className="flex items-center gap-4 text-sm">

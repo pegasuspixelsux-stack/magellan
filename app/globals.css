@@ -24,3 +24,15 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Square corners across the whole site. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* Slideshow dots stay round. */
+.dot {
+  border-radius: 9999px !important;
+}

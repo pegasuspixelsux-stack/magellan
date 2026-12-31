@@ -61,7 +61,7 @@ export default function PropertyContactCard({ property }: { property: Property }
         </div>
         <div>
           <p className="text-xs uppercase tracking-wider text-[#515154] font-semibold">Agente a cargo</p>
-          <p className="font-medium">{property.agentName || 'Asesoría Coastal'}</p>
+          <p className="font-medium">{property.agentName || 'Asesoría Magellan'}</p>
         </div>
       </div>
 

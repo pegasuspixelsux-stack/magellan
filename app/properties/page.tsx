@@ -6,24 +6,22 @@ import RecommendedProperties from '@/src/components/RecommendedProperties';
 import SiteFooter from '@/src/components/SiteFooter';
 
 export const metadata: Metadata = {
-  title: 'Propiedades | Coastal',
-  description: 'Recorra todas las residencias de la colección Coastal y filtre por ubicación, dormitorios y precio.',
+  title: 'Propiedades | Magellan',
+  description: 'Recorra todas las residencias de la colección Magellan y filtre por ubicación, dormitorios y precio.',
 };
 
 // Rebuilt at most once a minute, like the homepage.
 export const revalidate = 60;
 
-type Props = { searchParams: Promise<{ q?: string | string[]; advanced?: string | string[] }> };
-
-const parsePrice = (price: string) => Number(price.replace(/[^0-9]/g, ''));
+type Props = { searchParams: Promise<{ q?: string | string[]; advanced?: string | string[]; max?: string | string[]; period?: string | string[]; season?: string | string[]; type?: string | string[]; guests?: string | string[] }> };
 
 export default async function PropertiesPage({ searchParams }: Props) {
-  const { q, advanced } = await searchParams;
+  const { q, advanced, max, period, season, type, guests } = await searchParams;
   const { properties } = await loadHomeData();
   const all = properties.length ? properties : fallbackProperties;
   // Spotlight the priciest listings; the inventory grid above already shows everything.
   const recommended = [...all]
-    .sort((a, b) => parsePrice(b.price) - parsePrice(a.price))
+    .sort((a, b) => (b.pricePerDayUsd ?? 0) - (a.pricePerDayUsd ?? 0))
     .slice(0, 5);
 
   return (
@@ -38,6 +36,11 @@ export default async function PropertiesPage({ searchParams }: Props) {
           properties={all}
           initialQuery={typeof q === 'string' ? q : ''}
           initialFiltersOpen={advanced !== undefined}
+          initialSeason={typeof season === 'string' ? season : ''}
+          initialPeriod={typeof period === 'string' ? period : ''}
+          initialMaxPrice={Number(max) || 0}
+          initialType={typeof type === 'string' ? type : ''}
+          initialGuests={Number(guests) || 0}
         />
       </main>
       <RecommendedProperties properties={recommended} />

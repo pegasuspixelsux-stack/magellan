@@ -4,7 +4,7 @@ import RequireAuth from '@/src/components/RequireAuth';
 import DashboardShell from '@/src/components/dashboard/DashboardShell';
 
 export const metadata: Metadata = {
-  title: 'Dashboard | Coastal Web',
+  title: 'Dashboard | Magellan Web',
   robots: { index: false, follow: false },
 };
 

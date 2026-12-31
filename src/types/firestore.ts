@@ -1,5 +1,5 @@
 /**
- * Firestore data models for Coastal.
+ * Firestore data models for Magellan.
  *
  * Collections:
  *   users/{uid}       -> Agent      (document id = Firebase Auth uid)
@@ -53,6 +53,17 @@ export interface PropertySpecs {
   lotM2?: number;
   parkingSpaces?: number;
   yearBuilt?: number;
+  /** How many guests can stay. */
+  maxGuests?: number;
+  /** Nightly rental price in US dollars. */
+  pricePerDayUsd?: number;
+  /** Weekly and monthly rental prices in US dollars. */
+  pricePerWeekUsd?: number;
+  pricePerMonthUsd?: number;
+  /** Winter rental prices in US dollars; the fields without "Winter" are the summer prices. */
+  pricePerDayWinterUsd?: number;
+  pricePerWeekWinterUsd?: number;
+  pricePerMonthWinterUsd?: number;
 }
 
 export interface PropertyPhoto {

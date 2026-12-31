@@ -2,6 +2,13 @@ import Link from 'next/link';
 
 const linkClass = 'hover:text-white transition-colors';
 
+// lucide-react has no brand icons, so these are drawn here.
+const socialLinks = [
+  { name: 'Instagram', icon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></> },
+  { name: 'Facebook', icon: <path d="M15 3h-2a4 4 0 0 0-4 4v3H6v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z" /> },
+  { name: 'WhatsApp', icon: <><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.5z" /><path d="M9 8.5c0 4 2.500 6.500 6.500 6.500l1-1.500-2-1-1 1c-1.200-.500-2-1.300-2.500-2.500l1-1-1-2z" /></> },
+];
+
 /** The four-column site footer, shared by the homepage and the property pages. */
 export default function SiteFooter() {
   return (
@@ -9,9 +16,9 @@ export default function SiteFooter() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
         {/* Column 1: Brand */}
         <div className="space-y-4">
-          <span className="text-lg font-semibold tracking-tight text-white">Coastal.</span>
+          <span className="text-lg font-semibold tracking-tight text-white">Magellan.</span>
           <p className="text-xs text-white/60 leading-relaxed font-light">
-            Redefinimos la compra de propiedades de autor en Punta del Este con precisión, criterio y elegancia.
+            Alquileres en la costa y el campo de Uruguay, por día, semana o mes.
           </p>
         </div>
 
@@ -30,10 +37,10 @@ export default function SiteFooter() {
         <div className="space-y-4">
           <p className="text-xs uppercase tracking-widest text-white/40 font-semibold">Empresa</p>
           <ul className="space-y-2.5 text-xs text-white/80 font-light">
-            <li><Link href="/#vision" className={linkClass}>Nuestra visión</Link></li>
-            <li><Link href="/#contact" className={linkClass}>Equipo asesor</Link></li>
-            <li><Link href="/#contact" className={linkClass}>Prensa y premios</Link></li>
-            <li><Link href="/#contact" className={linkClass}>Trabaje con nosotros</Link></li>
+            <li><Link href="/contacto#vision" className={linkClass}>Nuestra visión</Link></li>
+            <li><Link href="/contacto#contact" className={linkClass}>Equipo asesor</Link></li>
+            <li><Link href="/contacto#contact" className={linkClass}>Prensa y premios</Link></li>
+            <li><Link href="/contacto#contact" className={linkClass}>Trabaje con nosotros</Link></li>
           </ul>
         </div>
 
@@ -41,8 +48,6 @@ export default function SiteFooter() {
         <div className="space-y-4">
           <p className="text-xs uppercase tracking-widest text-white/40 font-semibold">Legal</p>
           <ul className="space-y-2.5 text-xs text-white/80 font-light">
-            <li><a href="#" className={linkClass}>Política de privacidad</a></li>
-            <li><a href="#" className={linkClass}>Términos y condiciones</a></li>
             <li><a href="#" className={linkClass}>Corredor inmobiliario matriculado</a></li>
             <li><Link href="/admin/login" className={linkClass}>Administración</Link></li>
           </ul>
@@ -52,14 +57,42 @@ export default function SiteFooter() {
       {/* Wordmark */}
       <div className="max-w-7xl mx-auto mb-16 select-none" aria-hidden="true">
         <p className="text-[22vw] md:text-[18vw] lg:text-[14rem] leading-none font-semibold tracking-tighter text-white/25 text-center">
-          Coastal
+          Magellan
         </p>
       </div>
 
+      {/* Language and social media, on opposite sides of one row */}
+      <div className="max-w-7xl mx-auto py-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
+        {/* English is disabled until the site is translated. */}
+        <select aria-label="Idioma" defaultValue="es" className="bg-black border border-white/20 px-3 py-2 text-white">
+          <option value="es">Español</option>
+          <option value="en" disabled>English (próximamente)</option>
+        </select>
+        {/* Add the real profile addresses before going live. */}
+        <ul className="flex gap-3 text-white/80">
+          {socialLinks.map(({ name, icon }) => (
+            <li key={name}>
+              <a href="#" aria-label={name} className={`flex w-10 h-10 items-center justify-center ${linkClass}`}>
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {icon}
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Legal links. The pages do not exist yet. */}
+      <ul className="max-w-7xl mx-auto py-6 border-t border-white/10 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-white/60">
+        {['Política de privacidad', 'Gestionar cookies', 'Términos de uso', 'Términos y condiciones', 'Mapa del sitio'].map((label) => (
+          <li key={label}><a href="#" className={linkClass}>{label}</a></li>
+        ))}
+      </ul>
+
       {/* Bottom Bar */}
       <div className="max-w-7xl mx-auto pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between text-xs text-white/40 font-light">
-        <p>&copy; {new Date().getFullYear()} Coastal. Todos los derechos reservados.</p>
-        <p className="mt-4 md:mt-0">Punta del Este, Uruguay</p>
+        <p>&copy; {new Date().getFullYear()} Magellan. Todos los derechos reservados.</p>
+        <p className="mt-4 md:mt-0">Diseño por Pegasus Pixels</p>
       </div>
     </footer>
   );

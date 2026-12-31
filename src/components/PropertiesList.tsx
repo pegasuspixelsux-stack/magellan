@@ -4,27 +4,45 @@ import { useRef, useState } from 'react';
 import { ArrowUpRight, Bath, Bed, ChevronLeft, ChevronRight, Maximize, Search, SlidersHorizontal } from 'lucide-react';
 import type { HomeProperty } from '@/src/lib/homeData';
 import PropertyImage from '@/src/components/PropertyImage';
+import { isPeriod, isSeason, periods, seasons, type Period, type Season } from '@/src/lib/searchOptions';
+import { typeLabels } from '@/src/utils/format';
 
-const parsePrice = (price: string) => Number(price.replace(/[^0-9]/g, ''));
 const PAGE_SIZES = [12, 24, 36, 48];
-const priceOptions = [8_000_000, 10_000_000, 12_000_000, 15_000_000];
 
 /** Properties page body: search, filters and the property grid. */
 export default function PropertiesList({
   properties,
   initialQuery = '',
   initialFiltersOpen = false,
+  initialSeason = '',
+  initialPeriod = '',
+  initialMaxPrice = 0,
+  initialType = '',
+  initialGuests = 0,
 }: {
   properties: HomeProperty[];
   initialQuery?: string;
   /** Opens the filter row on mobile (it is always visible on md+). */
   initialFiltersOpen?: boolean;
+  initialSeason?: string;
+  initialPeriod?: string;
+  initialMaxPrice?: number;
+  initialType?: string;
+  initialGuests?: number;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [filtersOpen, setFiltersOpen] = useState(initialFiltersOpen);
   const [locationFilter, setLocationFilter] = useState('all');
   const [minBeds, setMinBeds] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(0); // 0 = any
+  const [season, setSeason] = useState<Season>(isSeason(initialSeason) ? initialSeason : 'summer');
+  const startPeriod: Period = isPeriod(initialPeriod) ? initialPeriod : 'day';
+  const [period, setPeriod] = useState<Period>(startPeriod);
+  const priceOptions: readonly number[] = periods[period].prices;
+  const [maxPrice, setMaxPrice] = useState(
+    (periods[startPeriod].prices as readonly number[]).includes(initialMaxPrice) ? initialMaxPrice : 0 // 0 = any
+  );
+  const [typeFilter, setTypeFilter] = useState(initialType in typeLabels ? initialType : '');
+  const [guests, setGuests] = useState(initialGuests);
   const [pageSize, setPageSize] = useState(12);
   const [page, setPage] = useState(1);
   const gridTop = useRef<HTMLDivElement>(null);
@@ -36,8 +54,13 @@ export default function PropertiesList({
       !normalizedQuery || `${p.title} ${p.location}`.toLowerCase().includes(normalizedQuery);
     const matchesLocation = locationFilter === 'all' || p.location === locationFilter;
     const matchesBeds = p.beds >= minBeds;
-    const matchesPrice = maxPrice === 0 || parsePrice(p.price) <= maxPrice;
-    return matchesQuery && matchesLocation && matchesBeds && matchesPrice;
+    // Listings without a price for the period or a guest limit yet stay visible.
+    const price = p[periods[period].fields[season]];
+    const matchesPrice = maxPrice === 0 || !price || price <= maxPrice;
+    const matchesGuests = !guests || !p.maxGuests || p.maxGuests >= guests;
+    // The built-in sample listings carry no type; they are all houses.
+    const matchesType = !typeFilter || (p.type ?? 'house') === typeFilter;
+    return matchesQuery && matchesLocation && matchesBeds && matchesPrice && matchesType && matchesGuests;
   });
   const totalPages = Math.max(1, Math.ceil(filteredProperties.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -48,12 +71,14 @@ export default function PropertiesList({
     gridTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const hasActiveFilters =
-    normalizedQuery !== '' || locationFilter !== 'all' || minBeds !== 0 || maxPrice !== 0;
+    normalizedQuery !== '' || locationFilter !== 'all' || minBeds !== 0 || maxPrice !== 0 || typeFilter !== '' || guests !== 0;
   const resetFilters = () => {
     setQuery('');
     setLocationFilter('all');
     setMinBeds(0);
     setMaxPrice(0);
+    setTypeFilter('');
+    setGuests(0);
     setPage(1);
   };
 
@@ -118,16 +143,56 @@ export default function PropertiesList({
             ))}
           </select>
           <select
+            value={season}
+            onChange={(e) => { setSeason(e.target.value as Season); setPage(1); }}
+            aria-label="Temporada"
+            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 font-semibold text-[#1D1D1F] outline-none cursor-pointer"
+          >
+            {Object.entries(seasons).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+          <select
+            value={period}
+            onChange={(e) => { setPeriod(e.target.value as Period); setMaxPrice(0); setPage(1); }}
+            aria-label="Precio por día, semana o mes"
+            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+          >
+            {Object.entries(periods).map(([value, option]) => (
+              <option key={value} value={value}>{option.label}</option>
+            ))}
+          </select>
+          <select
             value={maxPrice}
             onChange={(e) => { setMaxPrice(Number(e.target.value)); setPage(1); }}
-            aria-label="Precio máximo"
+            aria-label={`Precio máximo ${periods[period].unit}`}
             className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
           >
             <option value={0}>Cualquier precio</option>
             {priceOptions.map((n) => (
-              <option key={n} value={n}>Hasta USD {n / 1_000_000} M</option>
+              <option key={n} value={n}>Hasta US$ {n} {periods[period].unit}</option>
             ))}
           </select>
+          <select
+            value={typeFilter}
+            onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
+            aria-label="Tipo de propiedad"
+            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+          >
+            <option value="">Cualquier tipo</option>
+            {Object.entries(typeLabels).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+          <input
+            type="number"
+            min={1}
+            value={guests || ''}
+            onChange={(e) => { setGuests(Number(e.target.value)); setPage(1); }}
+            placeholder="Huéspedes"
+            aria-label="Número de huéspedes"
+            className="w-32 bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none"
+          />
           <span className="text-[#515154] ml-auto">
             {filteredProperties.length} de {properties.length} residencias
           </span>

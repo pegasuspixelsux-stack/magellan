@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Coastal | Propiedades exclusivas en Punta del Este",
+  title: "Magellan | Propiedades exclusivas en Punta del Este",
   description:
-    "Residencias de autor en Punta del Este, La Barra, José Ignacio y Manantiales, representadas con absoluta discreción.",
+    "Alquiler de casas y apartamentos en la costa y el campo de Uruguay, por día, semana o mes.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

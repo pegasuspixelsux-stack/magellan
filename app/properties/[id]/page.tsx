@@ -1,3 +1,4 @@
+import { seasonalPrice } from '@/src/lib/searchOptions';
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { MapPin } from 'lucide-react';
@@ -31,11 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const property = await loadProperty(id);
   if (!property) {
-    return { title: 'Propiedad no encontrada | Coastal', robots: { index: false, follow: false } };
+    return { title: 'Propiedad no encontrada | Magellan', robots: { index: false, follow: false } };
   }
 
   const place = [property.location.neighborhood, property.location.city].filter(Boolean).join(', ');
-  const price = formatPriceWithCode(property.price, property.currency);
+  const price = seasonalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
   const title = `${property.title} | ${price}`;
   const description =
     `${operationLabels[property.operation]} · ${typeLabels[property.type]} en ${place}. ` +
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       title,
       description,
-      siteName: 'Coastal Web',
+      siteName: 'Magellan Web',
       images: image ? [{ url: image, width: 1200, height: 630, alt: property.title }] : undefined,
     },
     twitter: {
@@ -68,6 +69,7 @@ export default async function PropertyPage({ params }: Props) {
 
   // A failure here must never break the page, so fall back to no suggestions.
   const similar = await getSimilarProperties(property).catch(() => []);
+  const price = seasonalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
 
   return (
     <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased">
@@ -78,7 +80,7 @@ export default async function PropertyPage({ params }: Props) {
           <MapPin className="w-4 h-4" />
           <span>{[property.location.neighborhood, property.location.city].filter(Boolean).join(', ') || property.location.country}</span>
           <span aria-hidden="true" className="text-white/40">·</span>
-          <span className="text-white">{formatPriceWithCode(property.price, property.currency)}</span>
+          <span className="text-white">{price}</span>
         </p>
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight max-w-3xl">{property.title}</h1>
       </PropertyGallery>

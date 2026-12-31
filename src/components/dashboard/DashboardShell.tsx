@@ -48,7 +48,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     <div className="flex h-full flex-col">
       <div className="px-6 h-16 flex items-center justify-between shrink-0">
         <Link href="/dashboard" className="font-semibold text-lg tracking-tight">
-          Coastal.
+          Magellan.
         </Link>
         <button
           onClick={() => setMenuOpen(false)}
