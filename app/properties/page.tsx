@@ -15,12 +15,15 @@ export const metadata: Metadata = pageMeta({
 // Rebuilt at most once a minute, like the homepage.
 export const revalidate = 60;
 
-type Props = { searchParams: Promise<{ q?: string | string[]; advanced?: string | string[]; max?: string | string[]; min?: string | string[]; period?: string | string[]; type?: string | string[]; guests?: string | string[]; quick?: string | string[]; department?: string | string[]; category?: string | string[] }> };
+type Props = { searchParams: Promise<{ q?: string | string[]; advanced?: string | string[]; max?: string | string[]; min?: string | string[]; period?: string | string[]; type?: string | string[]; guests?: string | string[]; quick?: string | string[]; department?: string | string[]; category?: string | string[]; modo?: string | string[] }> };
 
 export default async function PropertiesPage({ searchParams }: Props) {
-  const { q, advanced, max, min, period, type, guests, quick, department, category } = await searchParams;
+  const { q, advanced, max, min, period, type, guests, quick, department, category, modo } = await searchParams;
   const { properties } = await loadHomeData();
-  const all = properties.length ? properties : fallbackProperties;
+  const everything = properties.length ? properties : fallbackProperties;
+  // Advisors may only be shown listings whose owner opted in; everything else is excluded here.
+  const advisors = modo === 'asesores';
+  const all = advisors ? everything.filter((p) => p.availableForAdvisors === true) : everything;
   // Spotlight the priciest listings; the inventory grid above already shows everything.
   const recommended = [...all]
     .sort((a, b) => (b.pricePerDayUsd ?? 0) - (a.pricePerDayUsd ?? 0))
@@ -32,7 +35,15 @@ export default async function PropertiesPage({ searchParams }: Props) {
       <main className="pt-28 pb-32 px-6 max-w-7xl mx-auto">
         <div className="max-w-xl mb-10">
           <h1 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Propiedades</h1>
-          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Todas las propiedades</p>
+          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{advisors ? 'Opciones para Asesores Independientes' : 'Todas las propiedades'}</p>
+          {advisors && (
+            <p className="mt-4 bg-surface p-4 text-sm">
+              Solo aparecen las propiedades cuyo propietario aceptó estar en este listado. Los asesores son terceros
+              independientes: se contratan y se abonan directamente. Magellan no cobra comisiones ni interviene.{' '}
+              {all.length === 0 && <strong>Todavía no hay propiedades incluidas. </strong>}
+              <a href="/properties" className="text-secondary underline">Ver todas las propiedades</a>
+            </p>
+          )}
         </div>
         <PropertiesList
           properties={all}
@@ -48,7 +59,7 @@ export default async function PropertiesPage({ searchParams }: Props) {
           initialGuests={Number(guests) || 0}
         />
       </main>
-      <RecommendedProperties properties={recommended} />
+      {!advisors && <RecommendedProperties properties={recommended} />}
       <SiteFooter />
     </div>
   );

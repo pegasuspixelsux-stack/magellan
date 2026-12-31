@@ -35,7 +35,7 @@ export interface Agent {
 export type PropertyType = 'apartment' | 'house' | 'land' | 'commercial';
 export type PropertyOperation = 'sale' | 'rent' | 'seasonal';
 /** Only `active` properties are publicly readable. */
-export type PropertyStatus = 'active' | 'reserved' | 'sold';
+export type PropertyStatus = 'active' | 'reserved' | 'sold' | 'suspended';
 
 export interface PropertyLocation {
   city: string;
@@ -103,6 +103,10 @@ export interface Property extends TravelDetails {
   /** Agent contact details copied onto the listing, because agent profiles are not publicly readable. */
   agentName?: string;
   agentPhone?: string;
+  /** The owner's own WhatsApp; guests contact this number, never Magellan's. */
+  ownerPhone?: string;
+  /** Owner opt-in: only these listings are offered to independent advisors. */
+  availableForAdvisors?: boolean;
   createdAt: number;
   updatedAt: number;
 }
@@ -121,6 +125,8 @@ export interface Lead {
   id: string;
   /** Property the client asked about; empty for general inquiries. */
   propertyId: string;
+  /** The listing owner who answers it; absent on general enquiries to Magellan. */
+  ownerId?: string;
   clientName: string;
   email: string;
   phone: string;

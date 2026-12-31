@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { MAX_FEATURED } from '../../lib/featured';
 import { countFeaturedProperties } from '../../services/dbService';
 import ImageUpload from '../ImageUpload';
+import { parsePoint } from '../../lib/geo';
 import { MIN_NIGHT_USD, MIN_PRICE_HELP, MIN_WEEKEND_USD } from '../../lib/searchOptions';
 import TravelFields from './TravelFields';
 import type { TravelDetails } from '../../lib/travel';
@@ -36,6 +37,7 @@ interface FormState {
   city: string;
   neighborhood: string;
   address: string;
+  coordinates: string;
   country: string;
   bedrooms: string;
   bathrooms: string;
@@ -50,6 +52,7 @@ interface FormState {
   featured: boolean;
   registrationNumber: string;
   ownerId: string;
+  ownerPhone: string;
   photos: PropertyPhoto[];
 }
 
@@ -65,6 +68,7 @@ const emptyForm: FormState = {
   city: '',
   neighborhood: '',
   address: '',
+  coordinates: '',
   country: '',
   bedrooms: '',
   bathrooms: '',
@@ -79,6 +83,7 @@ const emptyForm: FormState = {
   featured: false,
   registrationNumber: '',
   ownerId: '',
+  ownerPhone: '',
   photos: [],
 };
 
@@ -98,6 +103,7 @@ function fromProperty(p: Property): FormState {
     city: p.location.city,
     neighborhood: p.location.neighborhood ?? '',
     address: p.location.address ?? '',
+    coordinates: p.location.coordinates ? `${p.location.coordinates.lat}, ${p.location.coordinates.lng}` : '',
     country: p.location.country,
     bedrooms: String(p.specs.bedrooms),
     bathrooms: String(p.specs.bathrooms),
@@ -121,6 +127,7 @@ function fromProperty(p: Property): FormState {
     featured: p.featured ?? false,
     registrationNumber: p.registrationNumber ?? '',
     ownerId: p.ownerId ?? '',
+    ownerPhone: p.ownerPhone ?? '',
     photos: p.photos,
   };
 }
@@ -187,6 +194,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
     if (form.pricePerWeekend !== '' && Number(form.pricePerWeekend) < MIN_WEEKEND_USD)
       return { step: 1, message: `El precio por fin de semana (2 noches) parte de USD ${MIN_WEEKEND_USD}.` };
     if (!form.city.trim()) return { step: 1, message: 'Add the city.' };
+    if (form.coordinates.trim() && !parsePoint(form.coordinates)) return { step: 1, message: 'Coordinates must look like -34.91, -54.86.' };
     if (!form.country.trim()) return { step: 1, message: 'Add the country.' };
     return null;
   };
@@ -223,6 +231,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
           city: form.city.trim(),
           neighborhood: form.neighborhood.trim() || undefined,
           address: form.address.trim() || undefined,
+          coordinates: parsePoint(form.coordinates),
           state: form.department || undefined,
           country: form.country.trim(),
         },
@@ -251,6 +260,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
         featured: form.featured,
         registrationNumber: form.registrationNumber.trim(),
         ownerId: form.ownerId.trim(),
+        ownerPhone: form.ownerPhone.trim(),
         declarationAcceptedAt: initial?.declarationAcceptedAt ?? new Date().toISOString(),
         agentId: initial?.agentId ?? agent.id,
         // Public pages cannot read agent profiles, so the contact details live on the listing.
@@ -347,6 +357,11 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
               </p>
             </div>
             <div>
+              <label htmlFor="p-owner-phone" className={labelClass}>WhatsApp del propietario</label>
+              <input id="p-owner-phone" type="tel" maxLength={30} className={inputClass} value={form.ownerPhone} onChange={(e) => set('ownerPhone', e.target.value)} />
+              <p className="mt-2 text-xs text-muted">Se muestra en la ficha. Las consultas van al propietario, nunca a Magellan.</p>
+            </div>
+            <div>
               <label htmlFor="p-owner" className={labelClass}>Código del propietario (opcional)</label>
               <input id="p-owner" className={inputClass} value={form.ownerId} onChange={(e) => set('ownerId', e.target.value)} />
               <p className="mt-2 text-xs text-muted">El propietario lo ve al ingresar en /panel. Con él puede editar disponibilidad, servicios y tarifas.</p>
@@ -395,6 +410,11 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
               <div>
                 <label htmlFor="p-addr" className={labelClass}>Address (optional)</label>
                 <input id="p-addr" className={inputClass} value={form.address} onChange={(e) => set('address', e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-coords" className={labelClass}>Coordenadas para el mapa (opcional)</label>
+                <input id="p-coords" placeholder="-34.91, -54.86" className={inputClass} value={form.coordinates} onChange={(e) => set('coordinates', e.target.value)} />
+                <p className="mt-2 text-xs text-muted">En Google Maps, mantené apretado sobre la casa y copiá los dos números. Se muestran en la ficha.</p>
               </div>
               <div>
                 <label htmlFor="p-country" className={labelClass}>Country</label>

@@ -12,7 +12,7 @@ import TeamSection from '@/src/components/TeamSection';
 import SiteFooter from '@/src/components/SiteFooter';
 import SubscribeForm from '@/src/components/SubscribeForm';
 import HomeHero from '@/src/components/HomeHero';
-import HomeShowcase from '@/src/components/HomeShowcase';
+import HomeShowcase, { ServicesBand, sheet } from '@/src/components/HomeShowcase';
 import {
   ArrowUpRight,
   MessageCircle,
@@ -30,8 +30,8 @@ import {
 const services = [
   {
     icon: Key,
-    title: "Búsqueda a medida",
-    description: "Encontramos la casa indicada para sus fechas y nos ocupamos de la reserva de principio a fin.",
+    title: "Búsqueda simple",
+    description: "Filtre por zona, presupuesto y fechas, y escriba directamente al propietario.",
   },
   {
     icon: Home,
@@ -45,18 +45,18 @@ const services = [
   },
   {
     icon: Compass,
-    title: "Visitas privadas",
-    description: "Visitas coordinadas y personalizadas con un especialista que conoce cada propiedad en detalle.",
+    title: "Trato directo",
+    description: "Las preguntas y las visitas se acuerdan con el propietario de cada propiedad.",
   },
   {
     icon: ShieldCheck,
-    title: "Reserva segura",
-    description: "Coordinamos las condiciones, la seña y la entrega de llaves.",
+    title: "Solicitudes claras",
+    description: "Una solicitud no es una reserva hasta que el propietario la confirme.",
   },
   {
     icon: Sparkles,
-    title: "Concierge durante la estadía",
-    description: "Acompañamiento durante su estadía: limpieza, traslados y lo que vaya necesitando.",
+    title: "Servicios locales",
+    description: "Proveedores independientes de limpieza, ropa blanca y mantenimiento.",
   },
 ];
 
@@ -96,10 +96,10 @@ const reviews = [
 // --- MOBILE FAQS ---
 // Draft answers: confirm they match how the business works.
 const faqs = [
-  { question: "¿Puedo alquilar por día, semana o mes?", answer: "Sí. Consúltenos las fechas y le enviaremos las opciones disponibles." },
-  { question: "¿Cómo hago una reserva?", answer: "Envíenos una consulta con sus fechas y la cantidad de huéspedes, y un asesor le confirmará la disponibilidad, el precio y las condiciones antes de reservar." },
-  { question: "¿Se pide seña o depósito?", answer: "Las condiciones dependen de cada propiedad. Se las detallamos antes de confirmar." },
-  { question: "¿Qué incluye el precio?", answer: "Varía según la propiedad. Le indicamos qué servicios están incluidos, como limpieza, ropa de cama o internet." },
+  { question: "¿Puedo alquilar por día, semana o mes?", answer: "Sí. Cada propietario fija sus opciones: consúltele las fechas desde la ficha." },
+  { question: "¿Cómo solicito una estadía?", answer: "Envíe una solicitud desde la ficha con sus fechas y la cantidad de huéspedes. No es una reserva: no es válida hasta que el propietario la confirme." },
+  { question: "¿Se pide seña o depósito?", answer: "Depende de cada propietario. Consúltele las condiciones antes de confirmar." },
+  { question: "¿Qué incluye el precio?", answer: "Varía según la propiedad. La ficha indica los servicios incluidos; confirme los detalles con el propietario." },
   { question: "Tengo una propiedad, ¿puedo publicarla?", answer: "Sí. Escríbanos y conversemos sobre cómo publicar su casa o apartamento." },
   { question: "¿Cuándo conviene viajar?", answer: "De diciembre a febrero es la temporada alta, con playas y pueblos llenos de vida. En primavera y otoño hay más calma, ideal para descansar." },
   { question: "¿Qué debo confirmar antes de llegar?", answer: "El horario de entrada, cómo recibir las llaves y qué incluye la propiedad, como ropa de cama, limpieza o internet." },
@@ -112,10 +112,10 @@ const faqs = [
       </span>
     )),
   },
-  { question: "¿Qué hace su concierge personal?", answer: "Le ayudamos a organizar traslados, compras antes de su llegada, limpieza, chef a domicilio o reservas en restaurantes. Los servicios disponibles y su costo dependen de la propiedad y la fecha." },
+  { question: "¿Magellan responde consultas sobre una propiedad?", answer: "No. Las preguntas y las reservas las responde el propietario. Magellan solo publica el anuncio." },
 ];
 
-const whatsappHref = whatsappUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '', 'Hola, quisiera hablar con un asesor.');
+const whatsappHref = whatsappUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '', 'Hola, tengo una consulta sobre Magellan.');
 
 export default function MagellanWebHome({
   initialProperties = [],
@@ -128,12 +128,12 @@ export default function MagellanWebHome({
   const [properties] = useState<HomeProperty[]>(initialProperties.length ? initialProperties : fallbackProperties);
   const [showMoreZones, setShowMoreZones] = useState(false);
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-white font-sans antialiased">
+    <div className="min-h-screen overflow-x-hidden text-foreground selection:bg-primary selection:text-white font-sans antialiased">
 
       {/* --- NAVIGATION --- */}
       {/* Solid, so it is readable over the photo and every section without waiting for JavaScript. */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-primary text-white">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <header className="fixed top-0 left-0 right-0 z-[100] bg-primary/85 text-white backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <span className="font-semibold text-lg tracking-tight">Magellan.</span>
           <nav className="hidden md:flex items-center space-x-8 text-sm text-white/80">
             <Link href="/properties" className="hover:text-white transition-colors">Propiedades</Link>
@@ -152,25 +152,27 @@ export default function MagellanWebHome({
       <HomeHero />
       <HomeShowcase properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)} />
 
+      {/* Everything else travels on one more sheet, shading from salt white to sand to Atlantic mist. */}
+      <div className={`${sheet} z-[45] bg-gradient-to-b from-[#FAF9F7] via-[#EDE6DC] to-[#E6EEF2] pt-4 pb-10 md:pb-14`}>
       {/* --- WHAT WE DO, ZONES AND HIGHLIGHT BOXES (mobile) --- */}
       <div className="md:hidden">
-        <section className="bg-surface/40 px-6 py-10 space-y-4">
+        <section className="bg-surface/40 px-4 md:px-6 py-6 space-y-4">
           <h2 className="text-xs uppercase tracking-widest text-muted font-semibold">Qué hacemos</h2>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
             Alquile en la Costa y el Campo uruguayo, por día, semana o mes.
           </p>
           <p className="text-muted font-light leading-relaxed">
-            Casas, apartamentos y chacras con trato local. Le acompañamos desde la primera
-            consulta hasta el final de su estadía.
+            Casas, apartamentos y chacras con trato local. Usted habla directamente con el
+            propietario, desde la primera consulta.
           </p>
         </section>
 
-        <section className="bg-white py-10">
-          <div className="px-6 mb-6">
+        <section className="bg-white py-6">
+          <div className="px-4 md:px-6 mb-6">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Zonas</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Zonas exclusivas de la costa</p>
           </div>
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-6 px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {zones.filter((z) => !z.more).map((zone) => (
               <a
                 key={zone.name}
@@ -188,7 +190,7 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-surface/40 px-6 py-10 grid grid-cols-1 gap-3">
+        <section className="bg-surface/40 px-4 md:px-6 py-6 grid grid-cols-1 gap-3">
           <div className="mb-3">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Cómo alquilar</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Una opción para cada estadía</p>
@@ -204,10 +206,10 @@ export default function MagellanWebHome({
           ))}
         </section>
 
-        <section className="bg-surface/40 px-6 py-10">
+        <section className="bg-surface/40 px-4 md:px-6 py-6">
           <figure className="mb-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/punta-del-este.jpg" alt="Vista aérea de la península de Punta del Este al atardecer" width={1280} height={774} loading="lazy" className="w-full h-auto" />
+            <img src="/images/punta-del-este.jpg" alt="Vista aérea de la península de Punta del Este al atardecer" width={1280} height={774} loading="lazy" className="w-full h-auto rounded-2xl" />
             <figcaption className="mt-1 text-[10px] text-muted">
               Foto:{' '}
               <a href="https://commons.wikimedia.org/wiki/File:Punta_del_Este_in_amazing_colors.jpg" target="_blank" rel="noopener noreferrer" className="text-secondary underline">Jimmy Baikovicius</a>
@@ -244,12 +246,12 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-surface/40 px-6 py-10">
+        <section className="bg-surface/40 px-4 md:px-6 py-6">
           <p className="mb-6 text-3xl font-semibold tracking-tight text-primary">Magellan.</p>
           <div className="mb-6">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Asesoramiento</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Hable con un asesor</p>
-            <p className="mt-3 text-muted font-light leading-relaxed">Después de reservar, cada cliente puede contar con un asesor dedicado, si lo prefiere.</p>
+            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">¿Dudas sobre Magellan?</p>
+            <p className="mt-3 text-muted font-light leading-relaxed">Respondemos sobre la plataforma y cómo publicar. Las consultas sobre una propiedad van a su propietario.</p>
           </div>
           <a href="/contacto#contact" className="flex items-center justify-center gap-2 bg-primary text-white py-3 text-sm font-medium">
             <MessageCircle className="w-4 h-4" aria-hidden="true" />
@@ -264,12 +266,12 @@ export default function MagellanWebHome({
           )}
         </section>
 
-        <section className="bg-surface/40 py-10">
-          <div className="px-6 mb-6">
+        <section className="bg-surface/40 py-6">
+          <div className="px-4 md:px-6 mb-6">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Estilos</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Explore por estilo</p>
           </div>
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-6 px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {categories.map((category) => (
               <a
                 key={category.title}
@@ -287,7 +289,7 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-surface/40 px-6 py-10">
+        <section className="bg-surface/40 px-4 md:px-6 py-6">
           <div className="mb-4">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Destinos</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Todos los destinos</p>
@@ -301,8 +303,8 @@ export default function MagellanWebHome({
           </ul>
         </section>
 
-        <section className="bg-white py-10">
-          <div className="px-6 mb-6">
+        <section className="bg-white py-6">
+          <div className="px-4 md:px-6 mb-6">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Reseñas</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Lo que dicen nuestros huéspedes</p>
             <p className="mt-3 text-sm text-muted">
@@ -314,7 +316,7 @@ export default function MagellanWebHome({
               </span>
             </p>
           </div>
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-6 px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {reviews.map((review) => (
               <figure
                 key={review.id}
@@ -335,10 +337,10 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-surface/40 px-6 py-10">
+        <section className="bg-surface/40 px-4 md:px-6 py-6">
           <div className="mb-6">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Preguntas frecuentes</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Antes de reservar</p>
+            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Antes de solicitar</p>
           </div>
           <div className="divide-y divide-border">
             {faqs.map((faq) => (
@@ -353,7 +355,7 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-white px-6 py-10">
+        <section className="bg-white px-4 md:px-6 py-6">
           <div className="mb-6">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Novedades</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Suscríbase</p>
@@ -445,7 +447,7 @@ export default function MagellanWebHome({
           </Link>
           <Link
             href="/properties?advanced"
-            className="justify-self-center inline-flex items-center space-x-2 bg-primary text-white text-xs font-medium px-6 py-3 rounded-full hover:bg-primary/90 transition-all"
+            className="justify-self-center inline-flex items-center space-x-2 bg-primary text-white text-xs font-medium px-4 md:px-6 py-3 rounded-full hover:bg-primary/90 transition-all"
           >
             <Search className="w-4 h-4" />
             <span>Búsqueda avanzada</span>
@@ -509,9 +511,9 @@ export default function MagellanWebHome({
       <TeamSection className="hidden md:block" />
 
       {/* --- CALL TO ACTION & CONTACT FORM --- */}
-      <ContactSection properties={properties} className="hidden md:block" />
+      <ContactSection className="hidden md:block" />
 
-        <section className="md:hidden bg-white px-6 py-10">
+        <section className="md:hidden bg-white px-4 md:px-6 py-6">
           <div className="mb-6">
             <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Certificados y premios</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Reconocimientos</p>
@@ -530,7 +532,12 @@ export default function MagellanWebHome({
           </ul>
         </section>
 
-      <SiteFooter />
+      </div>
+
+      <div className={`${sheet} z-50 bg-[#0F2942]`}>
+        <ServicesBand />
+        <SiteFooter />
+      </div>
 
     </div>
   );

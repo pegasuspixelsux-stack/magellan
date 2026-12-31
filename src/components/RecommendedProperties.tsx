@@ -82,7 +82,7 @@ export default function RecommendedProperties({
         {properties.map((p) => {
           // Square card: a 4:3 photo takes the top 75%, the text gets the remaining 25%.
           const cardClass =
-            'group aspect-square rounded-2xl overflow-hidden bg-white border border-border flex flex-col transition-transform duration-500 hover:-translate-y-1';
+            'lift group aspect-square rounded-2xl overflow-hidden bg-white border border-border flex flex-col transition-transform duration-500 hover:-translate-y-1';
           const content = (
             <>
               <div className="relative w-full aspect-[4/3] shrink-0 overflow-hidden bg-surface">

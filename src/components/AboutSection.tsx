@@ -16,8 +16,8 @@ export default function AboutSection({ className = '' }: { className?: string })
             clientes a la vez, para dedicar toda nuestra atención a cada estadía.
           </p>
           <p className="text-muted font-light leading-relaxed">
-            Nuestro equipo combina un profundo conocimiento local con pasión por el diseño, y
-            acompaña a cada huésped en todos los pasos con discreción, precisión y cuidado.
+            Publicamos con conocimiento local y pasión por el diseño. Cada huésped trata
+            directamente con el propietario, que responde sus consultas y confirma la estadía.
           </p>
           <a
             href="#contact"

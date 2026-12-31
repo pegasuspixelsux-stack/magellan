@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { jsonLd, SITE_TITLE, SITE_URL } from "@/src/lib/seo";
+import MotionProvider from "@/src/components/MotionProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(website)} />
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

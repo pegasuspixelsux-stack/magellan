@@ -15,7 +15,7 @@ export default function TripDetails({ property }: { property: Property }) {
     { icon: Car, label: 'Estacionamiento', value: property.parkingType },
     { icon: Route, label: 'Acceso', value: property.roadAccess },
     { icon: Umbrella, label: 'Playa', value: property.beachDistance },
-    { icon: Sparkles, label: property.experienceCategory ?? 'Comodidades', value: property.amenities?.join(' · ') || (property.experienceCategory && 'Categoría principal') },
+    { icon: Sparkles, label: 'Experiencia', value: property.experienceCategory },
     { icon: Wallet, label: 'Medios de pago', value: property.paymentMethods?.join(' · ') },
   ].filter((row) => row.value);
   if (!rows.length) return null;

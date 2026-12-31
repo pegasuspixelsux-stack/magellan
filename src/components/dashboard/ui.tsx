@@ -34,6 +34,7 @@ const statusStyles: Record<PropertyStatus, string> = {
   active: 'bg-success/10 text-success',
   reserved: 'bg-accent/20 text-amber-700',
   sold: 'bg-surface text-muted',
+  suspended: 'bg-red-100 text-red-700',
 };
 
 export function StatusPill({ status }: { status: PropertyStatus }) {

@@ -10,3 +10,4 @@ zonas/punta-ballena.jpg - Romerito Pontes from São Carlos, CC BY 2.0 - https://
 zonas/laguna-garzon.jpg - Casaseneleste, CC BY-SA 3.0 - https://commons.wikimedia.org/wiki/File:Agua_que_brilla.JPG
 zonas/peninsula.jpg - Elvis Boaventura, CC BY 3.0 - https://commons.wikimedia.org/wiki/File:Puerto_de_Punta_del_Este_-_panoramio.jpg
 zonas/la-floresta.jpg - Eligna, CC BY-SA 4.0 - https://commons.wikimedia.org/wiki/File:Playa,_La_Floresta._Uruguay.jpg
+vinedo.jpg - Ezarate, CC BY-SA 4.0 - https://commons.wikimedia.org/wiki/File:Vi%C3%B1edo-LasPiedrasUY-1.jpg

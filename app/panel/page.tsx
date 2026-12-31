@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -11,6 +11,10 @@ import {
 } from 'firebase/auth';
 import { auth } from '@/src/lib/firebase';
 import { getOwnerProperties } from '@/src/services/dbService';
+import AdvisorsTab from '@/src/components/panel/AdvisorsTab';
+import OwnersTab from '@/src/components/panel/OwnersTab';
+import { getAllListings, isMagellanAdmin } from '@/src/services/directoryService';
+import OwnerRequests from '@/src/components/OwnerRequests';
 import OwnerTools from '@/src/components/OwnerTools';
 import OwnerListingEditor from '@/src/components/OwnerListingEditor';
 import { PublicHeader } from '@/src/components/PublicChrome';
@@ -83,6 +87,38 @@ function Listings({ user }: { user: User }) {
     });
   }, [user.uid]);
 
+  // Admins get every listing; owners and co-hosts only the ones linked to their account.
+  const [admin, setAdmin] = useState(false);
+  const [all, setAll] = useState<Property[]>([]);
+  const [tab, setTab] = useState<'mine' | 'owners' | 'advisors'>('mine');
+  const loadAll = useCallback(() => {
+    getAllListings().then(setAll).catch((err) => console.error('Loading all listings failed:', err));
+  }, []);
+  useEffect(() => {
+    isMagellanAdmin(user.uid).then((yes) => {
+      if (!yes) return;
+      setAdmin(true);
+      setTab('owners');
+      loadAll();
+    });
+  }, [user.uid, loadAll]);
+
+  const options: [typeof tab, string][] = [
+    ['mine', 'Mis propiedades'],
+    // A co-host manages several listings; a single owner does not need this list.
+    ...(admin || (listings?.length ?? 0) > 1 ? [['owners', 'Propietarios'] as [typeof tab, string]] : []),
+    ['advisors', 'Asesores Independientes'],
+  ];
+  const tabs = (
+    <nav aria-label="Secciones del panel" className="flex flex-wrap gap-2">
+      {options.map(([value, label]) => (
+        <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className={`border border-border px-4 py-2.5 text-sm font-medium ${tab === value ? 'bg-primary text-white' : 'bg-white'}`}>
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -91,14 +127,18 @@ function Listings({ user }: { user: User }) {
       </div>
       {failed && <p role="alert" className="text-sm text-red-600">No se pudieron cargar tus publicaciones.</p>}
       {!failed && !listings && <p className="text-sm text-muted">Cargando…</p>}
-      {listings?.length === 0 && (
+      {tabs}
+      {tab === 'mine' && listings?.length === 0 && (
         <div className="border border-border bg-white p-5 text-sm space-y-2">
           <p>Todavía no hay ninguna publicación asociada a tu cuenta.</p>
           <p>Enviá este código para que vinculemos tu propiedad:</p>
           <p className="font-mono select-all break-all bg-surface p-3">{user.uid}</p>
         </div>
       )}
-      {listings && listings.length > 1 && (
+      {tab === 'mine' && listings && listings.length > 0 && (
+        <OwnerRequests ownerId={user.uid} titles={Object.fromEntries(listings.map((p) => [p.id, p.title]))} />
+      )}
+      {tab === 'mine' && listings && listings.length > 1 && (
         <label className="block text-sm font-semibold">
           Propiedad ({listings.length})
           <select value={selected || listings[0].id} onChange={(e) => setSelected(e.target.value)} className={`${field} mt-1 font-normal`}>
@@ -108,13 +148,15 @@ function Listings({ user }: { user: User }) {
       )}
       {/* All stay mounted, so switching never loses unsaved or just-saved changes. */}
       {listings?.map((property) => (
-        <div key={property.id} hidden={property.id !== (selected || listings[0].id)}>
+        <div key={property.id} hidden={tab !== 'mine' || property.id !== (selected || listings[0].id)}>
           <OwnerListingEditor property={property} />
           <div className="mt-6 border border-border bg-white p-5 md:p-8">
             <OwnerTools property={property} />
           </div>
         </div>
       ))}
+      {tab === 'owners' && <OwnersTab listings={admin ? all : (listings ?? [])} admin={admin} onChanged={loadAll} />}
+      {tab === 'advisors' && <AdvisorsTab admin={admin} />}
     </div>
   );
 }

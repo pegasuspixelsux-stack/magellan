@@ -83,6 +83,8 @@ function toProperty(id: string, d: DocumentData): Property {
     registrationNumber: d.registrationNumber ?? undefined,
     declarationAcceptedAt: d.declarationAcceptedAt ?? undefined,
     ownerId: d.ownerId ?? undefined,
+    ownerPhone: d.ownerPhone || undefined,
+    availableForAdvisors: d.availableForAdvisors === true,
     services: Array.isArray(d.services) ? d.services : undefined,
     bookedDates: Array.isArray(d.bookedDates) ? d.bookedDates : undefined,
     calendarUpdatedAt: toMillis(d.calendarUpdatedAt) || undefined,
@@ -159,7 +161,7 @@ export async function getOwnerProperties(ownerId: string): Promise<Property[]> {
 /** The only fields an owner may change (the Firestore rules enforce the same list). A null price removes it. */
 export async function updateOwnerListing(
   id: string,
-  { prices, bookedDates, ...changes }: Pick<Property, 'bookedDates' | 'photos' | 'services' | 'registrationNumber'> & { prices: Record<string, number | null> }
+  { prices, bookedDates, ...changes }: Pick<Property, 'bookedDates' | 'photos' | 'services' | 'registrationNumber' | 'ownerPhone' | 'availableForAdvisors'> & { prices: Record<string, number | null> }
 ): Promise<void> {
   await updateDoc(doc(requireDb(), PROPERTIES, id), {
     ...changes,
@@ -295,12 +297,15 @@ export interface NewLeadInput {
   email: string;
   message: string;
   channel?: LeadChannel;
+  /** Set for requests about a listing: its owner reads and answers them. */
+  ownerId?: string;
 }
 
 /** Public lead capture (no sign-in needed): the security rules allow creating, not reading. */
 export async function createLead(input: NewLeadInput): Promise<void> {
   await addDoc(collection(requireDb(), LEADS), {
     propertyId: input.propertyId,
+    ...(input.ownerId && { ownerId: input.ownerId }),
     clientName: input.clientName.trim(),
     phone: input.phone.trim(),
     email: input.email.trim(),
@@ -319,6 +324,7 @@ function toLead(id: string, d: DocumentData): Lead {
   return {
     id,
     propertyId: d.propertyId ?? d.property ?? '',
+    ownerId: d.ownerId ?? undefined,
     clientName: d.clientName ?? d.name ?? '',
     email: d.email ?? '',
     phone: d.phone ?? '',
@@ -336,7 +342,21 @@ export async function getLeads(maxResults = 100): Promise<Lead[]> {
   const snap = await getDocs(
     query(collection(requireDb(), LEADS), orderBy('createdAt', 'desc'), limitTo(maxResults))
   );
-  return snap.docs.map((d) => toLead(d.id, d.data()));
+  // Requests about a listing belong to its owner, so Magellan's dashboard leaves them out.
+  return snap.docs.map((d) => toLead(d.id, d.data())).filter((l) => !l.ownerId);
+}
+
+/** Live requests for one owner's listings, newest first. */
+export function subscribeToOwnerLeads(
+  ownerId: string,
+  onLeads: (leads: Lead[]) => void,
+  onError?: (error: Error) => void
+): Unsubscribe {
+  return onSnapshot(
+    query(collection(requireDb(), LEADS), where('ownerId', '==', ownerId), limitTo(200)),
+    (snap) => onLeads(snap.docs.map((d) => toLead(d.id, d.data())).sort((a, b) => b.createdAt - a.createdAt)),
+    (err) => onError?.(err)
+  );
 }
 
 export async function updateLeadStatus(leadId: string, status: LeadStatus): Promise<void> {
@@ -359,7 +379,7 @@ export function subscribeToLeads(
   );
   return onSnapshot(
     q,
-    (snap) => onLeads(snap.docs.map((d) => toLead(d.id, d.data()))),
+    (snap) => onLeads(snap.docs.map((d) => toLead(d.id, d.data())).filter((l) => !l.ownerId)),
     (err) => onError?.(err)
   );
 }

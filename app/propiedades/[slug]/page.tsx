@@ -18,6 +18,8 @@ import CalendarFreshness from '@/src/components/CalendarFreshness';
 import PropertyEngagement from '@/src/components/PropertyEngagement';
 import PropertyReviews from '@/src/components/PropertyReviews';
 import { getReviews } from '@/src/services/reviewService';
+import PropertyFeatures from '@/src/components/PropertyFeatures';
+import PropertyLocation from '@/src/components/PropertyLocation';
 import ListingNotices from '@/src/components/ListingNotices';
 import { PublicHeader } from '@/src/components/PublicChrome';
 import SimilarProperties from '@/src/components/SimilarProperties';
@@ -108,18 +110,6 @@ export default async function PropertyPage({ params }: Props) {
           <div className="lg:col-span-2 space-y-10 min-w-0">
             <PropertySpecs property={property} showHeader={false} />
 
-            <TripDetails property={property} />
-
-            {/* Shown once the owner has saved a calendar, so an untouched one never reads as "all free". */}
-            {property.bookedDates && (
-              <section aria-label="Disponibilidad" className="max-w-sm">
-                <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Disponibilidad</h2>
-                {property.calendarUpdatedAt && <div className="mb-3"><CalendarFreshness updatedAt={property.calendarUpdatedAt} /></div>}
-                <AvailabilityCalendar booked={property.bookedDates} />
-                <p className="mt-2 text-xs text-muted">Calendario administrado por el propietario. Confirmá las fechas con tu consulta.</p>
-              </section>
-            )}
-
             {property.description && (
               <section aria-label="Sobre esta propiedad">
                 <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Sobre esta propiedad</h2>
@@ -128,6 +118,26 @@ export default async function PropertyPage({ params }: Props) {
                 </p>
               </section>
             )}
+
+            <PropertyFeatures property={property} />
+            <TripDetails property={property} />
+
+            <section aria-label="Disponibilidad" className="max-w-sm">
+              <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Disponibilidad</h2>
+              {property.calendarUpdatedAt ? (
+                <div className="mb-3"><CalendarFreshness updatedAt={property.calendarUpdatedAt} /></div>
+              ) : !property.bookedDates && (
+                <p className="mb-3 bg-surface p-3 text-sm">El propietario todavía no cargó su calendario. Consultale las fechas.</p>
+              )}
+              <AvailabilityCalendar booked={property.bookedDates ?? []} unknown={!property.bookedDates} />
+              <p className="mt-2 text-xs text-muted">
+                Calendario orientativo del propietario. No hay reservas en línea: enviás una solicitud y no es válida hasta
+                que el propietario la confirme.
+              </p>
+            </section>
+
+            <PropertyLocation property={property} />
+
             <PropertyReviews reviews={reviews} />
           </div>
 

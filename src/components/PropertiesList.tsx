@@ -263,7 +263,7 @@ export default function PropertiesList({
         )}
         {visibleProperties.map((prop) => {
           const cardClass =
-            'group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-8 transition-transform duration-500 hover:-translate-y-1';
+            'lift group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-8 transition-transform duration-500 hover:-translate-y-1';
           const content = (
             <>
               <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">

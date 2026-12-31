@@ -1,7 +1,7 @@
 import { rentalPrice } from '@/src/lib/searchOptions';
-import { Bath, Bed, Building2, Car, Maximize, MapPin, Tag } from 'lucide-react';
+import { Bath, Bed, Building2, Car, Maximize, MapPin, Users } from 'lucide-react';
 import type { Property } from '../types/firestore';
-import { formatPriceWithCode, operationLabels, typeLabels } from '../utils/format';
+import { formatPriceWithCode, typeLabels } from '../utils/format';
 
 /** Location header, price badge and the high-density attribute bar. */
 export default function PropertySpecs({
@@ -14,7 +14,7 @@ export default function PropertySpecs({
 }) {
   const place = [p.location.neighborhood, p.location.city].filter(Boolean).join(', ');
   const metrics = [
-    { label: 'Operación', value: operationLabels[p.operation], icon: Tag },
+    { label: 'Huéspedes', value: p.specs.maxGuests ? String(p.specs.maxGuests) : 'A consultar', icon: Users },
     { label: 'Tipo', value: typeLabels[p.type], icon: Building2 },
     { label: 'Superficie total', value: `${p.specs.areaM2.toLocaleString('es-UY')} m²`, icon: Maximize },
     { label: 'Dormitorios', value: String(p.specs.bedrooms), icon: Bed },

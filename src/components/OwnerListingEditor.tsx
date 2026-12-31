@@ -26,6 +26,8 @@ export default function OwnerListingEditor({ property }: { property: Property })
   const [mode, setMode] = useState<'busy' | 'free'>('busy');
   const [start, setStart] = useState<string | null>(null);
   const [services, setServices] = useState<ExtraService[]>(property.services ?? []);
+  const [phone, setPhone] = useState(property.ownerPhone ?? '');
+  const [forAdvisors, setForAdvisors] = useState(property.availableForAdvisors === true);
   const [registration, setRegistration] = useState(property.registrationNumber ?? '');
   const [rates, setRates] = useState(() => Object.fromEntries(prices.map(([key]) => [key, String(property.specs[key] ?? '')])));
   const [state, setState] = useState<'idle' | 'dirty' | 'saving' | 'saved' | 'error'>('idle');
@@ -69,6 +71,8 @@ export default function OwnerListingEditor({ property }: { property: Property })
         photos,
         services,
         registrationNumber: registration.trim(),
+        ownerPhone: phone.trim(),
+        availableForAdvisors: forAdvisors,
         prices: Object.fromEntries(prices.map(([key]) => [key, Number(rates[key]) > 0 ? Number(rates[key]) : null])),
       });
       setCalendarDirty(false);
@@ -85,6 +89,27 @@ export default function OwnerListingEditor({ property }: { property: Property })
         <h2 className="text-2xl font-semibold tracking-tight">{property.title}</h2>
         <Link href={propertyPath(property)} className="text-secondary text-sm underline">Ver la ficha pública</Link>
       </div>
+
+      <section>
+        <h3 className={heading}>Contacto</h3>
+        <label className="block text-sm font-semibold">
+          Tu WhatsApp (se muestra en la ficha)
+          <input type="tel" maxLength={30} placeholder="+598 99 000 000" value={phone} onChange={(e) => setPhone(e.target.value)} className={`${field} mt-1 font-normal`} />
+        </label>
+        <p className="mt-2 text-xs text-muted">Los huéspedes te escriben a este número para avisarte de cada solicitud. Magellan no responde por vos.</p>
+      </section>
+
+      <section>
+        <h3 className={heading}>Asesores Independientes</h3>
+        <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold">
+          <input type="checkbox" role="switch" checked={forAdvisors} onChange={(e) => setForAdvisors(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" />
+          Incluir esta propiedad en las opciones de Asesores Independientes
+        </label>
+        <p className="mt-2 text-xs text-muted">
+          Los asesores son terceros independientes contratados y pagados directamente por el viajero que busca propiedad.
+          Si no activás esta opción, tu propiedad no aparecerá en el listado de los asesores.
+        </p>
+      </section>
 
       <section>
         <h3 className={heading}>Disponibilidad</h3>

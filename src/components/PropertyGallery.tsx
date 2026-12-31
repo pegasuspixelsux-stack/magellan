@@ -60,6 +60,7 @@ export default function PropertyGallery({ photos, title, children }: PropertyGal
   };
 
   return (
+    <>
     <section
       aria-label={`${title} photos`}
       className="relative w-full h-[75vh] md:h-[88vh] overflow-hidden bg-primary"
@@ -230,5 +231,22 @@ export default function PropertyGallery({ photos, title, children }: PropertyGal
         </div>
       )}
     </section>
+
+    {/* Every photo, each opening the full-screen viewer. */}
+    {count > 1 && (
+      <section aria-label="Todas las fotos" className="max-w-7xl mx-auto px-6 pt-10">
+        <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Fotos ({count})</h2>
+        <ul className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+          {photos.map((photo, i) => (
+            <li key={photo.url}>
+              <button type="button" onClick={() => { setIndex(i); setOpen(true); }} aria-label={`Ver foto ${i + 1}`} className="relative block w-full aspect-square bg-surface cursor-zoom-in">
+                <NextImage src={ikUrl(photo.url, IK.thumb)} alt="" fill unoptimized sizes="(min-width: 1024px) 16vw, 33vw" className="object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    </>
   );
 }

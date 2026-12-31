@@ -34,6 +34,7 @@ export const statusLabels: Record<PropertyStatus, string> = {
   active: 'Activa',
   reserved: 'Reservada',
   sold: 'Vendida',
+  suspended: 'Suspendida',
 };
 
 /** Builds a click-to-chat link. Returns null if the number has no usable digits. */

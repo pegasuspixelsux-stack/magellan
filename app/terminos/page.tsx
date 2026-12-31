@@ -35,6 +35,11 @@ export default function TermsPage() {
 
       <LegalSection title="3. Ausencia de mediación y responsabilidad">
         <p>
+          <strong>No hay reservas en línea.</strong> Los mensajes enviados desde una publicación son solicitudes. No son
+          válidas como reserva hasta que el propietario las confirme. Las responde el propietario: Magellan no contesta
+          consultas ni reservas sobre una propiedad.
+        </p>
+        <p>
           <strong>Intercambio directo.</strong> Magellan no ofrece seguros, garantías ni promesas de respaldo ficticio. El
           propietario evita pagar comisiones de intermediación a cambio de asumir el 100% de la responsabilidad sobre su
           propiedad y sus acuerdos; el visitante accede a trato y precio directo aceptando esa misma regla. Todo reclamo,
@@ -94,6 +99,15 @@ export default function TermsPage() {
           <li>Son públicas y Magellan no las edita ni las modera.</li>
           <li>Para enviar una reseña es <strong>obligatorio adjuntar al menos una imagen</strong>.</li>
         </ul>
+      </LegalSection>
+
+      <LegalSection title="8. Asesores Independientes">
+        <p>
+          Los Asesores Independientes son proveedores externos, sin vínculo laboral ni societario con Magellan. Su tarifa
+          se acuerda y abona exclusivamente entre el asesor y quien contrata sus servicios. Magellan no cobra comisiones,
+          no interviene en ese acuerdo ni responde por su servicio. Solo las propiedades cuyo propietario lo activó en su
+          panel aparecen en el listado para asesores.
+        </p>
       </LegalSection>
 
       <LegalSection title="Consultas">

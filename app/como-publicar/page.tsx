@@ -133,7 +133,7 @@ export default function HowToPublishPage() {
       </div>
 
       <LegalSection title="¿Listo para publicar?">
-        <Link href="/contacto#contact" className="inline-block bg-accent-cta hover:bg-accent-cta-hover text-white text-sm font-semibold px-6 py-3">
+        <Link href="/contacto#contact" className="btn inline-block rounded-full bg-accent-cta hover:bg-accent-cta-hover text-white text-sm font-semibold px-6 py-3">
           Quiero publicar mi propiedad
         </Link>
       </LegalSection>

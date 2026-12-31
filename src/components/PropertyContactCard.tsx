@@ -6,33 +6,36 @@ import ContactConsent from './ContactConsent';
 import { countStat } from '../services/statsService';
 import { createLead } from '../services/dbService';
 import type { Property } from '../types/firestore';
+import { whatsappUrl } from '../utils/format';
 
 const inputClass =
   'w-full bg-background border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary transition-colors';
 const labelClass = 'block text-xs uppercase tracking-wider font-semibold text-muted mb-2';
 
-/** The listing's agent phone, or a site-wide fallback number from the environment. */
-function whatsappLink(property: Property): string | null {
-  const phone = property.agentPhone || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '';
-  let digits = phone.replace(/\D/g, '');
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  if (digits.length < 8) return null;
-  const text = `Hola, estoy interesado en la propiedad: ${property.title} (ID: ${property.id})`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
-}
+const intro = (property: Property) =>
+  `Hola, quiero solicitar una estadía en: ${property.title} (ID: ${property.id}). Entiendo que no es válida hasta que la confirmes.`;
+
+const empty = { name: '', phone: '', email: '', checkIn: '', checkOut: '', message: '' };
 
 export default function PropertyContactCard({ property }: { property: Property }) {
-  const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
+  const [form, setForm] = useState(empty);
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [formError, setFormError] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
-  const wa = whatsappLink(property);
+  // Only the owner's own channels: Magellan does not answer about a listing.
+  const wa = whatsappUrl(property.ownerPhone ?? '', intro(property));
+  /** After sending, the guest alerts the owner with the same details. */
+  const [alertLink, setAlertLink] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!accepted) return;
     if (!form.name.trim()) {
       setFormError('Ingrese su nombre.');
+      return;
+    }
+    if (form.checkIn && form.checkOut && form.checkOut <= form.checkIn) {
+      setFormError('La salida debe ser posterior a la entrada.');
       return;
     }
     if (!form.email.trim() && !form.phone.trim()) {
@@ -48,10 +51,14 @@ export default function PropertyContactCard({ property }: { property: Property }
         clientName: form.name,
         phone: form.phone,
         email: form.email,
-        message: form.message,
+        // Dates travel inside the message: they are a request, not a booking.
+        message: [form.checkIn && `Entrada: ${form.checkIn}`, form.checkOut && `Salida: ${form.checkOut}`, form.message].filter(Boolean).join('\n'),
         channel: 'Portal',
+        ownerId: property.ownerId,
       });
-      setForm({ name: '', phone: '', email: '', message: '' });
+      const dates = [form.checkIn && `Entrada: ${form.checkIn}`, form.checkOut && `Salida: ${form.checkOut}`].filter(Boolean).join(', ');
+      setAlertLink(whatsappUrl(property.ownerPhone ?? '', `${intro(property)} Soy ${form.name.trim()}.${dates ? ` ${dates}.` : ''} Te envié la solicitud por Magellan.`));
+      setForm(empty);
       setState('sent');
     } catch {
       setState('error');
@@ -62,13 +69,18 @@ export default function PropertyContactCard({ property }: { property: Property }
     <aside className="bg-white rounded-2xl border border-border shadow-sm p-6 md:p-8 lg:sticky lg:top-24">
       <div className="flex items-center gap-4 mb-6">
         <div className="w-12 h-12 rounded-full bg-primary text-white font-medium flex items-center justify-center">
-          {(property.agentName || 'C').charAt(0).toUpperCase()}
+          P
         </div>
         <div>
           <p className="text-xs uppercase tracking-wider text-muted font-semibold">Publicado por</p>
-          <p className="font-medium">{property.agentName || 'Propietario'}</p>
+          <p className="font-medium">Propietario</p>
         </div>
       </div>
+
+      <p className="mb-4 bg-surface p-3 text-sm">
+        Es una solicitud, no una reserva: no es válida hasta que el propietario la confirme. El propietario responde las
+        consultas; Magellan no responde sobre propiedades ni reservas.
+      </p>
 
       <div className="mb-4">
         <ContactConsent checked={accepted} onChange={setAccepted} />
@@ -90,18 +102,26 @@ export default function PropertyContactCard({ property }: { property: Property }
         </a>
       ) : (
         <p className="text-xs text-muted bg-surface rounded-xl px-4 py-3">
-          WhatsApp no está disponible para esta propiedad. Podés enviar tu consulta abajo.
+          {property.ownerId
+            ? 'El propietario no publicó su WhatsApp. Podés enviarle tu solicitud abajo.'
+            : 'El propietario todavía no activó los contactos de esta publicación.'}
         </p>
       )}
 
+      {property.ownerId && (<>
       <div className="flex items-center gap-3 my-6 text-xs uppercase tracking-widest text-muted">
         <span className="h-px flex-1 bg-border" /> o <span className="h-px flex-1 bg-border" />
       </div>
 
       {state === 'sent' ? (
-        <p role="status" className="text-sm text-success bg-success/10 rounded-xl px-4 py-4">
-          Gracias: recibimos tu consulta.
-        </p>
+        <div role="status" className="space-y-3 text-sm bg-success/10 px-4 py-4">
+          <p className="text-success">Tu solicitud quedó en el panel del propietario. No hay reserva hasta que la confirme.</p>
+          {alertLink && (
+            <a href={alertLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] py-3 font-semibold text-[#0B2E17]">
+              <MessageCircle className="w-4 h-4" /> Avisar al propietario por WhatsApp
+            </a>
+          )}
+        </div>
       ) : (
         <form onSubmit={submit} className="space-y-5" noValidate>
           <div>
@@ -116,6 +136,16 @@ export default function PropertyContactCard({ property }: { property: Property }
             <div>
               <label htmlFor="c-email" className={labelClass}>Correo electrónico</label>
               <input id="c-email" type="email" autoComplete="email" className={inputClass} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="c-in" className={labelClass}>Entrada</label>
+              <input id="c-in" type="date" className={inputClass} value={form.checkIn} onChange={(e) => setForm({ ...form, checkIn: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="c-out" className={labelClass}>Salida</label>
+              <input id="c-out" type="date" min={form.checkIn || undefined} className={inputClass} value={form.checkOut} onChange={(e) => setForm({ ...form, checkOut: e.target.value })} />
             </div>
           </div>
           <div>
@@ -141,11 +171,12 @@ export default function PropertyContactCard({ property }: { property: Property }
             disabled={state === 'sending' || !accepted}
             className="w-full bg-white border border-primary text-foreground py-3.5 rounded-xl text-sm font-medium hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            <span>{state === 'sending' ? 'Enviando…' : 'Enviar consulta'}</span>
+            <span>{state === 'sending' ? 'Enviando…' : 'Enviar solicitud'}</span>
             <Send className="w-4 h-4" />
           </button>
         </form>
       )}
+      </>)}
     </aside>
   );
 }

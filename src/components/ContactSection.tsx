@@ -4,20 +4,14 @@ import { useState } from 'react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { MapPin, Mail, Phone, Send } from 'lucide-react';
 import { db } from '@/lib/firebase';
-import ContactConsent from '@/src/components/ContactConsent';
-import type { HomeProperty } from '@/src/lib/homeData';
 
 /** Contact details and enquiry form. On the homepage (desktop) and on the contact page. */
-export default function ContactSection({ properties, className = '' }: { properties: HomeProperty[]; className?: string }) {
-  const [lead, setLead] = useState({ name: '', email: '', property: '', message: '' });
+export default function ContactSection({ className = '' }: { className?: string }) {
+  const [lead, setLead] = useState({ name: '', email: '', message: '' });
   const [leadState, setLeadState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-
-  const [accepted, setAccepted] = useState(false);
-  const needsConsent = lead.property !== '' && !accepted;
 
   const submitLead = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (needsConsent) return;
     if (!db) {
       setLeadState('error');
       return;
@@ -27,13 +21,12 @@ export default function ContactSection({ properties, className = '' }: { propert
       await addDoc(collection(db, 'leads'), {
         name: lead.name.trim(),
         email: lead.email.trim(),
-        property: lead.property || 'Consulta general',
+        property: 'Consulta general',
         message: lead.message.trim(),
         status: 'new',
         createdAt: serverTimestamp(),
       });
-      setLead({ name: '', email: '', property: '', message: '' });
-      setAccepted(false);
+      setLead({ name: '', email: '', message: '' });
       setLeadState('sent');
     } catch {
       setLeadState('error');
@@ -48,10 +41,10 @@ export default function ContactSection({ properties, className = '' }: { propert
         <div>
           <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Consultas</h2>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight mb-6">
-            Planifique su estadía junto al mar.
+            Consultas sobre Magellan
           </p>
           <p className="text-muted font-light leading-relaxed mb-12">
-            Nuestros asesores le ayudan a elegir la casa indicada en la costa uruguaya. Escríbanos para consultar fechas o para publicar su propiedad en alquiler.
+            Escríbanos sobre la plataforma o para publicar su propiedad en alquiler. Las fechas, precios y reservas se consultan con cada propietario.
           </p>
 
           <div className="space-y-6 pt-6 border-t border-border">
@@ -110,35 +103,23 @@ export default function ContactSection({ properties, className = '' }: { propert
                 className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary transition-colors"
               />
             </div>
-            <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-muted mb-2">Propiedad de interés</label>
-              <select
-                value={lead.property}
-                onChange={(e) => { setLead({ ...lead, property: e.target.value }); setAccepted(false); }}
-                className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary transition-colors text-foreground"
-              >
-                <option value="">Consulta general</option>
-                {properties.map((p) => (
-                  <option key={p.id} value={`${p.title}, ${p.location}`}>
-                    {p.title}, {p.location}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <p className="bg-surface p-3 text-sm">
+              Magellan no responde consultas ni reservas sobre una propiedad: escribile al propietario desde su ficha.
+              Este formulario es para consultas sobre la plataforma o para publicar.
+            </p>
             <div>
               <label className="block text-xs uppercase tracking-wider font-semibold text-muted mb-2">Mensaje</label>
               <textarea
                 rows={4}
                 value={lead.message}
                 onChange={(e) => setLead({ ...lead, message: e.target.value })}
-                placeholder="Cuéntenos sus fechas, cuántos son y qué necesitan..."
+                placeholder="¿En qué podemos ayudarle con la plataforma?"
                 className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary transition-colors resize-none"
               />
             </div>
-            {lead.property && <ContactConsent checked={accepted} onChange={setAccepted} />}
             <button
               type="submit"
-              disabled={leadState === 'sending' || needsConsent}
+              disabled={leadState === 'sending'}
               className="w-full bg-primary text-white py-3.5 rounded-xl text-sm font-medium hover:bg-primary/90 transition-all flex items-center justify-center space-x-2 shadow-sm disabled:opacity-50"
             >
               <span>{leadState === 'sending' ? 'Enviando…' : 'Enviar consulta'}</span>

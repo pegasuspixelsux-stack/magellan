@@ -24,6 +24,8 @@ export type HeroSlide = {
 };
 
 export type HomeProperty = {
+  /** Owner opted in to independent advisors. */
+  availableForAdvisors?: boolean;
   /** Paid "Destacado" placement. */
   featured?: boolean;
   /** Trip details, for the search filters. */
@@ -76,6 +78,7 @@ function toSlide(p: Property): HeroSlide {
 
 function toHomeProperty(p: Property): HomeProperty {
   return {
+    availableForAdvisors: p.availableForAdvisors,
     featured: p.featured,
     id: p.id,
     href: propertyPath(p),
