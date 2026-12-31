@@ -25,7 +25,7 @@ function Photo({ src, className = 'absolute inset-0 h-full w-full object-cover' 
 /** Large cards. Paid "Destacado" listings come first. */
 function FeaturedSheet({ properties }: { properties: HomeProperty[] }) {
   return (
-    <section className={`${sheet} z-10 bg-[#FAF9F7] pt-4 md:pt-6 pb-14 md:pb-20`}>
+    <section id="destacados" className={`${sheet} scroll-mt-16 z-10 bg-[#FAF9F7] pt-4 md:pt-6 pb-14 md:pb-20`}>
       <div className={inner}>
         <div className="mb-6"><HomeSearch /></div>
         <Reveal>
@@ -102,7 +102,7 @@ export default function HomeShowcase({ properties, listings }: { properties: Hom
     <>
       <FeaturedSheet properties={properties} />
 
-      <section className={`${sheet} z-20 flex min-h-[70svh] flex-col justify-end bg-primary pt-24 pb-14 md:pb-20`}>
+      <section id="cerca" className={`${sheet} scroll-mt-16 z-20 flex min-h-[70svh] flex-col justify-end bg-primary pt-24 pb-14 md:pb-20`}>
         <Photo src="/images/zonas/la-floresta.jpg" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0D2330]/90 via-[#163A4D]/45 to-transparent" />
         <div className={`${inner} text-white`}>
@@ -117,7 +117,7 @@ export default function HomeShowcase({ properties, listings }: { properties: Hom
         </div>
       </section>
 
-      <section className={`${sheet} z-30 bg-[#F2ECE3] pt-6 md:pt-6 pb-14 md:pb-20`}>
+      <section id="experiencias" className={`${sheet} scroll-mt-16 z-30 bg-[#F2ECE3] pt-6 md:pt-6 pb-14 md:pb-20`}>
         <div className={inner}>
           <Reveal>
           <h2 className={`${eyebrow} text-muted`}>Zonas y experiencias</h2>
@@ -141,7 +141,7 @@ export default function HomeShowcase({ properties, listings }: { properties: Hom
             ))}
           </ul>
 
-          <h3 className="mt-6 md:mt-10 text-2xl font-semibold tracking-tight text-primary">Escapadas todo el año</h3>
+          <h3 id="temporada" className="scroll-mt-20 mt-6 md:mt-10 text-2xl font-semibold tracking-tight text-primary">Escapadas todo el año</h3>
           <ul className="mt-4 grid gap-4 md:gap-6 md:grid-cols-3">
             {seasons.map(({ name, text, href, icon: Icon, tone }) => (
               <li key={name}>
