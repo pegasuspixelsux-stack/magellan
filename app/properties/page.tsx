@@ -33,11 +33,11 @@ export default async function PropertiesPage({ searchParams }: Props) {
     <div className="min-h-screen bg-background text-foreground font-sans antialiased">
       <PublicHeader />
       <main className="pt-28 pb-32 px-6 max-w-7xl mx-auto">
-        <div className="max-w-xl mb-10">
-          <h1 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Propiedades</h1>
+        <div className="max-w-xl mb-5 md:mb-10">
+          <h1 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Propiedades</h1>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{advisors ? 'Opciones para Asesores Independientes' : 'Todas las propiedades'}</p>
           {advisors && (
-            <p className="mt-4 bg-surface p-4 text-sm">
+            <p className="mt-2 md:mt-4 bg-surface p-2 md:p-4 text-sm">
               Solo aparecen las propiedades cuyo propietario aceptó estar en este listado. Los asesores son terceros
               independientes: se contratan y se abonan directamente. Magellan no cobra comisiones ni interviene.{' '}
               {all.length === 0 && <strong>Todavía no hay propiedades incluidas. </strong>}

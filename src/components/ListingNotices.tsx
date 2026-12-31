@@ -2,7 +2,7 @@ import { extraServices, type ExtraService } from '@/src/lib/ownerServices';
 
 /** Notices shown next to the contact card of a listing. */
 export default function ListingNotices({ registrationNumber, services = [] }: { registrationNumber?: string; services?: ExtraService[] }) {
-  const box = 'border border-border bg-white p-5 text-xs leading-relaxed text-muted';
+  const box = 'border border-border bg-white p-3 md:p-5 text-xs leading-relaxed text-muted';
   const heading = 'mb-2 text-xs uppercase tracking-wider font-semibold text-foreground';
   return (
     <>
@@ -22,7 +22,7 @@ export default function ListingNotices({ registrationNumber, services = [] }: { 
       </section>
       <section className={box}>
         <h2 className={heading}>Seguridad para viajeros</h2>
-        <ul className="list-disc space-y-1 pl-4">
+        <ul className="list-disc space-y-1 pl-2 md:pl-4">
           <li>No transfieras señas sin una videollamada o una visita previa.</li>
           <li>Usá transferencias bancarias trazables, nunca giros anónimos.</li>
           <li>Desconfiá de precios muy por debajo de la referencia de la zona.</li>

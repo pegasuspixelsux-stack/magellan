@@ -68,8 +68,8 @@ export default function PropertyContactCard({ property }: { property: Property }
   };
 
   return (
-    <aside className="bg-white rounded-2xl border border-border shadow-sm p-6 md:p-8 lg:sticky lg:top-24">
-      <div className="flex items-center gap-4 mb-6">
+    <aside className="bg-white rounded-2xl border border-border shadow-sm p-3 md:p-8 lg:sticky lg:top-24">
+      <div className="flex items-center gap-2 md:gap-4 mb-3 md:mb-6">
         <div className="w-12 h-12 rounded-full bg-primary text-white font-medium flex items-center justify-center">
           P
         </div>
@@ -79,12 +79,12 @@ export default function PropertyContactCard({ property }: { property: Property }
         </div>
       </div>
 
-      <p className="mb-4 bg-surface p-3 text-sm">
+      <p className="mb-2 md:mb-4 bg-surface p-2 md:p-3 text-sm">
         Es una solicitud, no una reserva: no es válida hasta que el propietario la confirme. El propietario responde las
         consultas; Magellan no responde sobre propiedades ni reservas.
       </p>
 
-      <div className="mb-4">
+      <div className="mb-2 md:mb-4">
         <ContactConsent checked={accepted} onChange={setAccepted} />
       </div>
 
@@ -103,7 +103,7 @@ export default function PropertyContactCard({ property }: { property: Property }
           <MessageCircle className="w-4 h-4" /> Contactar propietario
         </a>
       ) : (
-        <p className="text-xs text-muted bg-surface rounded-xl px-4 py-3">
+        <p className="text-xs text-muted bg-surface rounded-xl px-2 md:px-4 py-2 md:py-3">
           {property.ownerId
             ? 'El propietario no publicó su WhatsApp. Podés enviarle tu solicitud abajo.'
             : 'El propietario todavía no activó los contactos de esta publicación.'}
@@ -111,26 +111,26 @@ export default function PropertyContactCard({ property }: { property: Property }
       )}
 
       {property.ownerId && (<>
-      <div className="flex items-center gap-3 my-6 text-xs uppercase tracking-widest text-muted">
+      <div className="flex items-center gap-2 md:gap-3 my-3 md:my-6 text-xs uppercase tracking-widest text-muted">
         <span className="h-px flex-1 bg-border" /> o <span className="h-px flex-1 bg-border" />
       </div>
 
       {state === 'sent' ? (
-        <div role="status" className="space-y-3 text-sm bg-success/10 px-4 py-4">
+        <div role="status" className="space-y-2 md:space-y-3 text-sm bg-success/10 px-2 md:px-4 py-2 md:py-4">
           <p className="text-success">Tu solicitud quedó en el panel del propietario. No hay reserva hasta que la confirme.</p>
           {alertLink && (
-            <a href={alertLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] py-3 font-semibold text-[#0B2E17]">
+            <a href={alertLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] py-2 md:py-3 font-semibold text-[#0B2E17]">
               <MessageCircle className="w-4 h-4" /> Avisar al propietario por WhatsApp
             </a>
           )}
         </div>
       ) : (
-        <form onSubmit={submit} className="space-y-5" noValidate>
+        <form onSubmit={submit} className="space-y-3 md:space-y-5" noValidate>
           <div>
             <label htmlFor="c-name" className={labelClass}>Nombre completo</label>
             <input id="c-name" autoComplete="name" className={inputClass} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 md:gap-5">
             <div>
               <label htmlFor="c-phone" className={labelClass}>Teléfono</label>
               <input id="c-phone" type="tel" autoComplete="tel" className={inputClass} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
@@ -140,7 +140,7 @@ export default function PropertyContactCard({ property }: { property: Property }
               <input id="c-email" type="email" autoComplete="email" className={inputClass} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2 md:gap-3">
             <div>
               <label htmlFor="c-in" className={labelClass}>Entrada</label>
               <input id="c-in" type="date" className={inputClass} value={form.checkIn} onChange={(e) => setForm({ ...form, checkIn: e.target.value })} />

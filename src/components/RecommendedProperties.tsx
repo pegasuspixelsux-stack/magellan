@@ -10,7 +10,7 @@ export default function RecommendedProperties({
   properties,
   eyebrow = 'También le puede interesar',
   title = 'Propiedades similares',
-  className = 'pb-28 md:pb-40',
+  className = 'pb-14 md:pb-40',
 }: {
   properties: HomeProperty[];
   eyebrow?: string;
@@ -46,13 +46,13 @@ export default function RecommendedProperties({
   if (!properties.length) return null;
 
   return (
-    <section aria-label={title} className={`max-w-7xl mx-auto px-6 ${className}`}>
-      <div className="flex items-end justify-between gap-4 mb-10">
+    <section aria-label={title} className={`max-w-7xl mx-auto px-3 md:px-6 ${className}`}>
+      <div className="flex items-end justify-between gap-2 md:gap-4 mb-5 md:mb-10">
         <div>
-          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">{eyebrow}</h2>
+          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">{eyebrow}</h2>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{title}</p>
         </div>
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-2 md:gap-3">
           <button
             type="button"
             onClick={() => scroll(-1)}
@@ -77,7 +77,7 @@ export default function RecommendedProperties({
       <ul
         ref={track}
         onScroll={update}
-        className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-2 -mx-6 px-6 scroll-px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-3 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-2 -mx-3 md:-mx-6 px-3 md:px-6 scroll-px-3 md:scroll-px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {properties.map((p) => {
           // Square card: a 4:3 photo takes the top 75%, the text gets the remaining 25%.
@@ -101,10 +101,10 @@ export default function RecommendedProperties({
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="flex-1 min-h-0 flex flex-col justify-center px-3 leading-4">
+              <div className="flex-1 min-h-0 flex flex-col justify-center px-2 md:px-3 leading-4">
                 <h3 className="truncate text-sm font-semibold tracking-tight">{p.title}</h3>
                 <p className="truncate text-[10px] text-muted font-medium tracking-wide uppercase">{p.location}</p>
-                <div className="flex items-center gap-x-3 overflow-hidden whitespace-nowrap text-[10px] text-muted font-medium">
+                <div className="flex items-center gap-x-2 md:gap-x-3 overflow-hidden whitespace-nowrap text-[10px] text-muted font-medium">
                   <div className="flex items-center space-x-1">
                     <Bed className="w-3 h-3" />
                     <span>{p.beds} Dorm.</span>

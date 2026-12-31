@@ -115,7 +115,7 @@ export default function PropertyGallery({ photos, title, children }: PropertyGal
 
       {/* Overlaid property info */}
       {children && (
-        <div className="pointer-events-none relative z-10 max-w-7xl mx-auto h-full px-6 flex flex-col justify-end pb-16 md:pb-20 text-white">
+        <div className="pointer-events-none relative z-10 max-w-7xl mx-auto h-full px-3 md:px-6 flex flex-col justify-end pb-8 md:pb-20 text-white">
           {children}
         </div>
       )}
@@ -123,7 +123,7 @@ export default function PropertyGallery({ photos, title, children }: PropertyGal
       {/* Controls */}
       {count > 1 && (
         <>
-          <div className="absolute top-1/2 -translate-y-1/2 right-6 z-20 flex flex-col items-center gap-3">
+          <div className="absolute top-1/2 -translate-y-1/2 right-6 z-20 flex flex-col items-center gap-2 md:gap-3">
             {photos.slice(0, 12).map((photo, i) => (
               <button
                 key={photo.url}
@@ -138,7 +138,7 @@ export default function PropertyGallery({ photos, title, children }: PropertyGal
             ))}
           </div>
 
-          <div className="absolute bottom-8 right-6 z-20 hidden md:flex items-center gap-3">
+          <div className="absolute bottom-8 right-6 z-20 hidden md:flex items-center gap-2 md:gap-3">
             <span className="inline-flex items-center gap-2 text-white text-xs tracking-widest font-mono mr-1">
               <Expand className="w-3.5 h-3.5" /> {index + 1} / {count}
             </span>
@@ -234,8 +234,8 @@ export default function PropertyGallery({ photos, title, children }: PropertyGal
 
     {/* Every photo, each opening the full-screen viewer. */}
     {count > 1 && (
-      <section aria-label="Todas las fotos" className="max-w-7xl mx-auto px-6 pt-10">
-        <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Fotos ({count})</h2>
+      <section aria-label="Todas las fotos" className="max-w-7xl mx-auto px-3 md:px-6 pt-5 md:pt-10">
+        <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-4">Fotos ({count})</h2>
         <ul className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
           {photos.map((photo, i) => (
             <li key={photo.url}>

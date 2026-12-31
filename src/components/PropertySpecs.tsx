@@ -25,16 +25,16 @@ export default function PropertySpecs({
   return (
     <section aria-label="Características de la propiedad">
       {showHeader && (
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-2 md:gap-4">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-sm text-muted font-medium tracking-wide uppercase mb-3">
+          <p className="flex items-center gap-2 text-sm text-muted font-medium tracking-wide uppercase mb-2 md:mb-3">
             <MapPin className="w-4 h-4" />
             <span>{place || p.location.country}</span>
             {p.location.state && <span className="text-muted">· {p.location.state}</span>}
           </p>
           <h1 className="text-primary text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight">{p.title}</h1>
         </div>
-        <div className="bg-primary text-white rounded-2xl px-6 py-4 shrink-0">
+        <div className="bg-primary text-white rounded-2xl px-3 md:px-6 py-2 md:py-4 shrink-0">
           <p className="text-xs uppercase tracking-widest text-white/60 font-semibold mb-1">
             {p.operation === 'sale' ? 'Precio' : p.operation === 'rent' ? 'Alquiler / mes' : 'Tarifa de temporada'}
           </p>
@@ -47,8 +47,8 @@ export default function PropertySpecs({
 
       <dl className={`${showHeader ? 'mt-8' : ''} grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px rounded-2xl overflow-hidden bg-surface/60 border border-border`}>
         {metrics.map(({ label, value, icon: Icon }) => (
-          <div key={label} className="bg-white p-5">
-            <Icon className="w-4 h-4 text-muted mb-3" />
+          <div key={label} className="bg-white p-3 md:p-5">
+            <Icon className="w-4 h-4 text-muted mb-2 md:mb-3" />
             <dd className="text-lg font-semibold tracking-tight text-primary">{value}</dd>
             <dt className="text-xs uppercase tracking-wider text-muted font-semibold mt-1">{label}</dt>
           </div>

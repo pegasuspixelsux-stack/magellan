@@ -98,7 +98,7 @@ export default async function PropertyPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(listingData)} />
 
       <PropertyGallery photos={property.photos} title={property.title}>
-        <p className="flex flex-wrap items-center gap-x-2 text-white/80 text-sm font-medium tracking-wide uppercase mb-3">
+        <p className="flex flex-wrap items-center gap-x-2 text-white/80 text-sm font-medium tracking-wide uppercase mb-2 md:mb-3">
           <MapPin className="w-4 h-4" />
           <span>{[property.location.neighborhood, property.location.city].filter(Boolean).join(', ') || property.location.country}</span>
           <span aria-hidden="true" className="text-white/40">·</span>
@@ -107,14 +107,14 @@ export default async function PropertyPage({ params }: Props) {
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight max-w-3xl">{property.title}</h1>
       </PropertyGallery>
 
-      <main className="max-w-7xl mx-auto px-6 py-16 md:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-2 space-y-10 min-w-0">
+      <main className="max-w-7xl mx-auto px-3 md:px-6 py-8 md:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-10 lg:gap-12 items-start">
+          <div className="lg:col-span-2 space-y-5 md:space-y-10 min-w-0">
             <PropertySpecs property={property} showHeader={false} />
 
             {property.description && (
               <section aria-label="Sobre esta propiedad">
-                <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Sobre esta propiedad</h2>
+                <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-4">Sobre esta propiedad</h2>
                 <p className="text-muted font-light leading-relaxed whitespace-pre-line max-w-2xl">
                   {property.description}
                 </p>
@@ -126,11 +126,11 @@ export default async function PropertyPage({ params }: Props) {
             <TripDetails property={property} />
 
             <section aria-label="Disponibilidad" className="max-w-sm">
-              <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Disponibilidad</h2>
+              <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-4">Disponibilidad</h2>
               {property.calendarUpdatedAt ? (
-                <div className="mb-3"><CalendarFreshness updatedAt={property.calendarUpdatedAt} /></div>
+                <div className="mb-2 md:mb-3"><CalendarFreshness updatedAt={property.calendarUpdatedAt} /></div>
               ) : !property.bookedDates && (
-                <p className="mb-3 bg-surface p-3 text-sm">El propietario todavía no cargó su calendario. Consultale las fechas.</p>
+                <p className="mb-2 md:mb-3 bg-surface p-2 md:p-3 text-sm">El propietario todavía no cargó su calendario. Consultale las fechas.</p>
               )}
               <AvailabilityCalendar booked={property.bookedDates ?? []} unknown={!property.bookedDates} />
               <p className="mt-2 text-xs text-muted">
@@ -144,7 +144,7 @@ export default async function PropertyPage({ params }: Props) {
             <PropertyReviews reviews={reviews} />
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-2 md:space-y-4">
             <PropertyEngagement propertyId={property.id} />
             <PropertyContactCard property={property} />
             <ListingNotices registrationNumber={property.registrationNumber} services={property.services} />

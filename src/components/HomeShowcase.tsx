@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { Bath, Bed } from 'lucide-react';
+import { HomeSearch } from './HomeHero';
 import PropertyImage from './PropertyImage';
 import Reveal from './Reveal';
 import type { HomeProperty } from '@/src/lib/homeData';
 import { driveLabel, quickFilters } from '@/src/lib/travel';
 
 /** A stacked "folder" sheet: each one covers the bottom edge of the one above. */
-export const sheet = 'relative w-full overflow-hidden -mt-10 md:-mt-14 rounded-t-[20px] md:rounded-t-[28px] shadow-[0_-12px_40px_rgba(15,41,66,0.14)]';
+export const sheet = 'relative w-full overflow-hidden -mt-5 md:-mt-14 rounded-t-[20px] md:rounded-t-[28px] shadow-[0_-12px_40px_rgba(15,41,66,0.14)]';
 
 const inner = 'relative mx-auto w-full max-w-7xl px-4 md:px-6';
-const eyebrow = 'text-xs uppercase tracking-widest font-semibold mb-3';
+const eyebrow = 'text-xs uppercase tracking-widest font-semibold mb-2 md:mb-3';
 const title = 'text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-balance';
 const cta = 'btn inline-block rounded-full bg-accent-cta px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-cta-hover';
 // Frosted tags stay dark: listing photos are often bright.
@@ -24,13 +25,15 @@ function Photo({ src, className = 'absolute inset-0 h-full w-full object-cover' 
 /** Large cards. Paid "Destacado" listings come first. */
 function FeaturedSheet({ properties }: { properties: HomeProperty[] }) {
   return (
-    <section className={`${sheet} z-10 bg-[#FAF9F7] pt-[6.75rem] md:pt-[5.875rem] pb-14 md:pb-20`}>
+    <section className={`${sheet} z-10 bg-[#FAF9F7] pt-4 md:pt-6 pb-14 md:pb-20`}>
       <div className={inner}>
+        <div className="mb-6"><HomeSearch /></div>
         <Reveal>
-          <h2 className={`${eyebrow} text-muted`}>Destacados</h2>
-        <p className={`${title} text-primary`}>Lujosas villas en la Costa Uruguaya</p>
+          <h2 className={`${eyebrow} text-muted`}>Alquileres temporarios</h2>
+        <p className={`${title} text-primary`}>Vacaciones cerca, sin complicaciones</p>
+          <p className="mt-2 max-w-2xl text-muted">En la costa uruguaya, con opciones para cada presupuesto.</p>
           </Reveal>
-        <nav aria-label="Escapadas en auto" className="mt-4 -mx-4 md:-mx-6 flex gap-2 overflow-x-auto px-4 md:px-6 text-xs [scrollbar-width:none]">
+        <nav aria-label="Escapadas en auto" className="mt-2 md:mt-4 -mx-4 md:-mx-6 flex gap-4 overflow-x-auto px-4 md:px-6 text-xs [scrollbar-width:none]">
           {Object.entries(quickFilters).map(([key, { label }]) => (
             <a key={key} href={`/properties?quick=${key}`} className="btn shrink-0 rounded-full border border-border bg-white/80 px-4 py-2.5 font-medium backdrop-blur-xl">{label}</a>
           ))}
@@ -44,24 +47,26 @@ function FeaturedSheet({ properties }: { properties: HomeProperty[] }) {
             return (
               <li key={p.id}>
                 <Reveal delay={(i % 3) * 0.07}>
-                <a href={p.href ?? '/properties'} className="lift group block rounded-3xl bg-white p-4 md:p-6 shadow-[0_20px_50px_rgba(15,41,66,0.12)]">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
+                <a href={p.href ?? '/properties'} className="lift group block overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_rgba(15,41,66,0.12)]">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface">
                     <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105">
                       <PropertyImage src={p.image} alt={`${p.title}, ${p.location}`} variant="card" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
                     </div>
                     {p.featured && <span className="absolute top-3 left-3 rounded-full bg-accent-cta px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">Destacado</span>}
-                    <div className="absolute bottom-3 left-3 right-3 flex flex-wrap gap-2 text-[11px] font-semibold">
+                    <div className="absolute bottom-3 left-3 right-3 flex flex-wrap gap-4 text-[11px] font-semibold">
                       <span className={tag}>{price}</span>
                       {stove && <span className={tag}>Estufa a leña</span>}
                       {drive && <span className={tag}>{driveLabel(drive, 'MVD').replace(/^a /, 'A ')}</span>}
                     </div>
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold tracking-tight text-primary">{p.title}</h3>
-                  <p className="mt-1 flex items-center gap-4 text-sm text-muted">
+                  <div className="p-4 md:p-6">
+                  <h3 className="text-lg font-semibold tracking-tight text-primary">{p.title}</h3>
+                  <p className="mt-1 flex items-center gap-4 md:gap-4 text-sm text-muted">
                     <span className="min-w-0 truncate">{p.location}</span>
                     <span className="ml-auto flex shrink-0 items-center gap-1"><Bed className="w-4 h-4 text-secondary" />{p.beds}</span>
                     <span className="flex shrink-0 items-center gap-1"><Bath className="w-4 h-4 text-secondary" />{p.baths}</span>
                   </p>
+                  </div>
                 </a>
                 </Reveal>
               </li>
@@ -92,8 +97,8 @@ export default function HomeShowcase({ properties }: { properties: HomeProperty[
         <div className={`${inner} text-white`}>
           <Reveal>
           <h2 className={`${title} max-w-2xl`}>A menos de 2 horas de Montevideo</h2>
-          <p className="mt-4 max-w-xl text-base sm:text-lg text-white/95">La Floresta, Neptunia, Piriápolis y Punta del Este: playa cerca para el finde.</p>
-          <div className="mt-4 md:mt-6 flex flex-wrap gap-3">
+          <p className="mt-2 md:mt-4 max-w-xl text-base sm:text-lg text-white/95">La Floresta, Neptunia, Piriápolis y Punta del Este: playa cerca para el finde.</p>
+          <div className="mt-2 md:mt-6 flex flex-wrap gap-4 md:gap-3">
             <Link href="/properties?quick=mvd2" className={cta}>Ver escapadas cercanas</Link>
             <Link href="/properties?department=Canelones" className="btn rounded-full border border-white/30 bg-white/20 px-7 py-3.5 text-sm font-semibold backdrop-blur-md">Canelones</Link>
           </div>
@@ -101,7 +106,7 @@ export default function HomeShowcase({ properties }: { properties: HomeProperty[
         </div>
       </section>
 
-      <section className={`${sheet} z-30 bg-[#F2ECE3] pt-5 md:pt-6 pb-14 md:pb-20`}>
+      <section className={`${sheet} z-30 bg-[#F2ECE3] pt-6 md:pt-6 pb-14 md:pb-20`}>
         <div className={inner}>
           <Reveal>
           <h2 className={`${eyebrow} text-muted`}>Zonas y experiencias</h2>
@@ -111,7 +116,7 @@ export default function HomeShowcase({ properties }: { properties: HomeProperty[
             {experiences.map((e, i) => (
               <li key={e.name}>
                 <Reveal delay={i * 0.07}>
-                <Link href={`/properties?category=${encodeURIComponent(e.category)}`} className="lift group relative flex aspect-square items-end overflow-hidden rounded-3xl bg-primary p-4 md:p-6 shadow-[0_20px_50px_rgba(15,41,66,0.12)]">
+                <Link href={`/properties?category=${encodeURIComponent(e.category)}`} className="lift group relative flex aspect-square items-end overflow-hidden rounded-3xl bg-primary p-2 md:p-6 shadow-[0_20px_50px_rgba(15,41,66,0.12)]">
                   <Photo src={e.image} className={zoom} />
                   <span className={`absolute inset-0 bg-gradient-to-t ${e.shade} to-transparent`} />
                   <span className="relative text-white">
@@ -126,15 +131,15 @@ export default function HomeShowcase({ properties }: { properties: HomeProperty[
         </div>
       </section>
 
-      <section className={`${sheet} z-40 bg-[#163A4D] pt-10 md:pt-14 pb-20 md:pb-28 text-white`}>
+      <section className={`${sheet} z-40 bg-[#163A4D] pt-5 md:pt-14 pb-10 md:pb-28 text-white`}>
         <Photo src="/images/la-paloma.jpg" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#163A4D] via-[#163A4D]/90 to-[#163A4D]/60" />
         <div className={`${inner}`}>
           <Reveal>
           <p className={`${eyebrow} text-accent`}>Propietarios</p>
           <h2 className={`${title} max-w-3xl`}>¿Tenés casa en la costa o el campo?</h2>
-          <p className="mt-4 max-w-xl text-base sm:text-lg text-white/95">Publicá en Magellan con 0% comisión y gestioná todo desde tu panel.</p>
-          <Link href="/como-publicar" className={`mt-4 md:mt-6 ${cta}`}>Publicar mi propiedad</Link>
+          <p className="mt-2 md:mt-4 max-w-xl text-base sm:text-lg text-white/95">Publicá en Magellan con 0% comisión y gestioná todo desde tu panel.</p>
+          <Link href="/como-publicar" className={`mt-2 md:mt-6 ${cta}`}>Publicar mi propiedad</Link>
           </Reveal>
         </div>
       </section>
@@ -145,7 +150,7 @@ export default function HomeShowcase({ properties }: { properties: HomeProperty[
 /** Services directory band, the opening of the dark footer sheet. */
 export function ServicesBand() {
   return (
-    <section className="relative pt-10 md:pt-14 pb-10 md:pb-14 text-white">
+    <section className="relative pt-5 md:pt-14 pb-5 md:pb-14 text-white">
       <Photo src="/images/casa-jose-ignacio.jpg" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0F2942]/95 via-[#0F2942]/80 to-[#0F2942]/55" />
       <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0F2942] to-transparent" />
@@ -153,8 +158,8 @@ export function ServicesBand() {
         <Reveal>
         <p className={`${eyebrow} text-accent`}>Directorio de Servicios</p>
         <h2 className={`${title} max-w-2xl`}>Servicios locales para propietarios y huéspedes</h2>
-        <p className="mt-4 max-w-xl text-base text-white/90">Ropa blanca, limpieza, piscinas, mantenimiento y empresas administradoras independientes.</p>
-        <Link href="/servicios" className={`mt-4 md:mt-6 ${cta}`}>Ver servicios</Link>
+        <p className="mt-2 md:mt-4 max-w-xl text-base text-white/90">Ropa blanca, limpieza, piscinas, mantenimiento y empresas administradoras independientes.</p>
+        <Link href="/servicios" className={`mt-2 md:mt-6 ${cta}`}>Ver servicios</Link>
         </Reveal>
       </div>
     </section>

@@ -7,6 +7,30 @@ import { updateProperty } from '@/src/services/dbService';
 import { legacyReplacements } from '@/src/data/sampleProperties';
 import { PageHeader, cardClass } from '@/src/components/dashboard/ui';
 
+/** Listings whose title or text described something the photo does not show. Photos stay. */
+const photoFixes = [
+  {
+    current: 'Apartamento Penthouse Vista Isla de Lobos',
+    title: 'Apartamento en complejo residencial',
+    description: 'Unidad en un complejo de casas en hilera, con garaje y balcón.',
+  },
+  {
+    current: 'Departamento Suite en Torre Trump',
+    title: 'Casa de un nivel con piscina',
+    description: 'Casa de una planta con grandes ventanales, terraza y piscina.',
+  },
+  {
+    current: 'Chalet Colonial en Cantegril',
+    title: 'Casa moderna con piscina en Cantegril',
+    description: 'Casa de líneas rectas en dos niveles, con grandes ventanales, terraza y piscina.',
+  },
+  {
+    current: 'Apartamento Económico cerca del Seaview',
+    title: 'Apartamento luminoso cerca del Seaview',
+    description: 'Apartamento de un dormitorio, luminoso, con cocina integrada al living comedor.',
+  },
+];
+
 /** One-click fix: renames the imported English sample listings to the Punta del Este ones. */
 export default function LocalizePage() {
   const { items, loading, error, reload } = useProperties();
@@ -18,6 +42,26 @@ export default function LocalizePage() {
     const rep = legacyReplacements.find((r) => r.legacyTitle === p.title);
     return rep ? [{ property: p, rep }] : [];
   });
+
+  const fixes = items.flatMap((p) => {
+    const fix = photoFixes.find((f) => f.current === p.title);
+    return fix ? [{ property: p, fix }] : [];
+  });
+
+  const applyFixes = async () => {
+    setRunning(true);
+    setFailed(null);
+    try {
+      for (const { property, fix } of fixes) {
+        await updateProperty(property.id, { title: fix.title, description: fix.description });
+      }
+      await reload();
+    } catch (err) {
+      setFailed(err instanceof Error ? err.message : 'No se pudo actualizar.');
+    } finally {
+      setRunning(false);
+    }
+  };
 
   const apply = async () => {
     setRunning(true);
@@ -82,6 +126,22 @@ export default function LocalizePage() {
               {running ? 'Actualizando…' : `Actualizar ${matches.length} propiedades`}
             </button>
           </>
+        )}
+        {fixes.length > 0 && (
+          <div className="border-t border-border pt-5 space-y-3">
+            <h2 className="text-sm font-semibold">Títulos y textos que no coinciden con la foto</h2>
+            <ul className="divide-y divide-border text-sm">
+              {fixes.map(({ property, fix }) => (
+                <li key={property.id} className="py-3">
+                  <span className="text-muted">{property.title}</span> → <span className="font-medium">{fix.title}</span>
+                  <span className="block text-muted">{fix.description}</span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={applyFixes} disabled={running} className="bg-primary text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-primary/90 transition-all disabled:opacity-50">
+              {running ? 'Actualizando…' : `Corregir ${fixes.length} propiedades`}
+            </button>
+          </div>
         )}
         {failed && <p role="alert" className="text-sm text-red-600">{failed}</p>}
         <Link href="/dashboard/properties" className="text-secondary inline-block text-sm text-muted hover:text-foreground underline underline-offset-4">

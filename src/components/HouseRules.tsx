@@ -17,10 +17,10 @@ export default function HouseRules({ property }: { property: Property }) {
   ];
   return (
     <section aria-label="Reglas de la casa">
-      <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Reglas de la casa</h2>
+      <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-4">Reglas de la casa</h2>
       <ul className="divide-y divide-border border-y border-border">
         {rules.map(({ icon: Icon, label, value }) => (
-          <li key={label} className="flex gap-4 py-3 text-sm">
+          <li key={label} className="flex gap-2 md:gap-4 py-2 md:py-3 text-sm">
             <Icon className="mt-0.5 w-5 h-5 shrink-0 text-secondary" aria-hidden="true" />
             <span>
               <span className="block text-xs uppercase tracking-wider font-semibold text-muted">{label}</span>

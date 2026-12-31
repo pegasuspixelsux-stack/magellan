@@ -109,9 +109,9 @@ export default function PropertiesList({
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className="bg-white rounded-2xl shadow-lg border border-border p-3 flex flex-col gap-3"
+        className="bg-white rounded-2xl shadow-lg border border-border p-2 md:p-3 flex flex-col gap-2 md:gap-3"
       >
-        <div className="flex items-center gap-2 pl-3">
+        <div className="flex items-center gap-2 pl-2 md:pl-3">
           <Search className="hidden md:block w-5 h-5 text-muted shrink-0" />
           <input
             type="search"
@@ -119,7 +119,7 @@ export default function PropertiesList({
             onChange={(e) => { setQuery(e.target.value); setPage(1); }}
             placeholder="Buscar por nombre o ubicación…"
             aria-label="Buscar propiedades"
-            className="min-w-0 flex-1 bg-transparent px-2 md:px-4 py-3 text-sm text-foreground placeholder:text-muted outline-none"
+            className="min-w-0 flex-1 bg-transparent px-2 md:px-4 py-2 md:py-3 text-sm text-foreground placeholder:text-muted outline-none"
           />
           <button
             type="button"
@@ -138,7 +138,7 @@ export default function PropertiesList({
           </button>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto px-3 pb-1 text-xs [scrollbar-width:none]">
+        <div className="flex gap-2 overflow-x-auto px-2 md:px-3 pb-1 text-xs [scrollbar-width:none]">
           {Object.entries(quickFilters).map(([key, { label }]) => (
             <button
               key={key}
@@ -154,7 +154,7 @@ export default function PropertiesList({
 
         <div
           id="search-filters"
-          className={`${filtersOpen ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-3 px-3 pb-1 pt-3 border-t border-border text-xs`}
+          className={`${filtersOpen ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-2 md:gap-3 px-2 md:px-3 pb-1 pt-2 md:pt-3 border-t border-border text-xs`}
         >
           <select value={department} onChange={(e) => { setDepartment(e.target.value); setPage(1); }} aria-label="Departamento" className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer">
             <option value="">Todos los departamentos</option>
@@ -255,7 +255,7 @@ export default function PropertiesList({
         </div>
       </form>
 
-      <div ref={gridTop} className="mt-10 scroll-mt-24 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div ref={gridTop} className="mt-5 md:mt-10 scroll-mt-24 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
         {filteredProperties.length === 0 && (
           <p className="col-span-full text-center text-muted text-sm">
             Ninguna residencia coincide con su búsqueda y filtros.
@@ -263,7 +263,7 @@ export default function PropertiesList({
         )}
         {visibleProperties.map((prop) => {
           const cardClass =
-            'lift group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-8 transition-transform duration-500 hover:-translate-y-1';
+            'lift group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-4 md:p-8 transition-transform duration-500 hover:-translate-y-1';
           const content = (
             <>
               <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
@@ -285,8 +285,8 @@ export default function PropertiesList({
               </div>
               <div className="relative z-10 text-white">
                 <p className="text-xs text-white/70 font-medium tracking-wide uppercase mb-1">{prop.location}</p>
-                <h3 className="text-2xl font-semibold tracking-tight mb-4">{prop.title}</h3>
-                <div className="flex items-center space-x-6 pt-4 border-t border-white/20 text-xs text-white/80 font-medium">
+                <h3 className="text-2xl font-semibold tracking-tight mb-2 md:mb-4">{prop.title}</h3>
+                <div className="flex items-center space-x-3 md:space-x-6 pt-2 md:pt-4 border-t border-white/20 text-xs text-white/80 font-medium">
                   <div className="flex items-center space-x-1.5">
                     <Bed className="w-4 h-4" />
                     <span>{prop.beds} Dorm.</span>
@@ -319,7 +319,7 @@ export default function PropertiesList({
       {filteredProperties.length > 0 && (
         <nav
           aria-label="Paginación"
-          className="mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-sm"
+          className="mt-5 md:mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-2 md:gap-4 text-sm"
         >
           <label className="justify-self-center md:justify-self-start inline-flex items-center gap-2 text-xs text-muted">
             Por página
@@ -342,7 +342,7 @@ export default function PropertiesList({
             {pageStart + 1}–{Math.min(pageStart + pageSize, filteredProperties.length)} de {filteredProperties.length} propiedades
           </p>
 
-          <div className="justify-self-center md:justify-self-end inline-flex items-center gap-3">
+          <div className="justify-self-center md:justify-self-end inline-flex items-center gap-2 md:gap-3">
             <button
               type="button"
               onClick={() => goToPage(currentPage - 1)}

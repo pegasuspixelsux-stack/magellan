@@ -135,12 +135,12 @@ export default function MagellanWebHome({
       <header className="fixed top-0 left-0 right-0 z-[100] bg-primary/85 text-white backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <span className="font-semibold text-lg tracking-tight">Magellan.</span>
-          <nav className="hidden md:flex items-center space-x-8 text-sm text-white/80">
+          <nav className="hidden md:flex items-center space-x-4 md:space-x-8 text-sm text-white/80">
             <Link href="/properties" className="hover:text-white transition-colors">Propiedades</Link>
             <a href="#vision" className="hover:text-white transition-colors">Nosotros</a>
             <a href="#contact" className="hover:text-white transition-colors">Contacto</a>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             <a href="/contacto#contact" className="bg-white text-primary text-xs font-medium px-4 py-2 rounded-full">
               Consulta privada
             </a>
@@ -153,10 +153,10 @@ export default function MagellanWebHome({
       <HomeShowcase properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)} />
 
       {/* Everything else travels on one more sheet, shading from salt white to sand to Atlantic mist. */}
-      <div className={`${sheet} z-[45] bg-gradient-to-b from-[#FAF9F7] via-[#EDE6DC] to-[#E6EEF2] pt-4 pb-10 md:pb-14`}>
+      <div className={`${sheet} z-[45] bg-gradient-to-b from-[#FAF9F7] via-[#EDE6DC] to-[#E6EEF2] pt-2 md:pt-4 pb-5 md:pb-14`}>
       {/* --- WHAT WE DO, ZONES AND HIGHLIGHT BOXES (mobile) --- */}
       <div className="md:hidden">
-        <section className="bg-surface/40 px-4 md:px-6 py-6 space-y-4">
+        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6 space-y-2 md:space-y-4">
           <h2 className="text-xs uppercase tracking-widest text-muted font-semibold">Qué hacemos</h2>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
             Alquile en la Costa y el Campo uruguayo, por día, semana o mes.
@@ -167,17 +167,17 @@ export default function MagellanWebHome({
           </p>
         </section>
 
-        <section className="bg-white py-6">
-          <div className="px-4 md:px-6 mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Zonas</h2>
+        <section className="bg-white py-3 md:py-6">
+          <div className="px-4 md:px-6 mb-3 md:mb-6">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Zonas</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Zonas exclusivas de la costa</p>
           </div>
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-4 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {zones.filter((z) => !z.more).map((zone) => (
               <a
                 key={zone.name}
                 href={`/properties?q=${encodeURIComponent(zone.search)}`}
-                className="relative shrink-0 snap-start w-[70%] aspect-[4/5] rounded-2xl overflow-hidden bg-surface bg-cover bg-center flex items-end p-5"
+                className="relative shrink-0 snap-start w-[70%] aspect-[4/5] rounded-2xl overflow-hidden bg-surface bg-cover bg-center flex items-end p-3 md:p-5"
                 style={{ backgroundImage: `url(${zone.image})` }}
               >
                 <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
@@ -190,14 +190,14 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-surface/40 px-4 md:px-6 py-6 grid grid-cols-1 gap-3">
-          <div className="mb-3">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Cómo alquilar</h2>
+        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6 grid grid-cols-1 gap-4 md:gap-3">
+          <div className="mb-2 md:mb-3">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Cómo alquilar</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Una opción para cada estadía</p>
           </div>
           {highlightBoxes.map((box) => (
-            <div key={box.title} className="py-3">
-              <span className="mb-3 block">
+            <div key={box.title} className="py-2 md:py-3">
+              <span className="mb-2 md:mb-3 block">
                 <box.icon className="w-10 h-10 text-secondary" strokeWidth={1.5} aria-hidden="true" />
               </span>
               <h3 className="text-xl font-semibold tracking-tight mb-2">{box.title}</h3>
@@ -206,8 +206,8 @@ export default function MagellanWebHome({
           ))}
         </section>
 
-        <section className="bg-surface/40 px-4 md:px-6 py-6">
-          <figure className="mb-6">
+        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6">
+          <figure className="mb-3 md:mb-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/punta-del-este.jpg" alt="Vista aérea de la península de Punta del Este al atardecer" width={1280} height={774} loading="lazy" className="w-full h-auto rounded-2xl" />
             <figcaption className="mt-1 text-[10px] text-muted">
@@ -216,8 +216,8 @@ export default function MagellanWebHome({
               , <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer" className="text-secondary underline">CC BY-SA 2.0</a>
             </figcaption>
           </figure>
-          <div className="mb-4">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Uruguay</h2>
+          <div className="mb-2 md:mb-4">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Uruguay</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">El lujo de unas vacaciones en Uruguay</p>
           </div>
           <div className="text-muted font-light leading-relaxed">
@@ -225,12 +225,12 @@ export default function MagellanWebHome({
               Playas abiertas, sierras, viñedos, pueblos con historia y una mesa que se disfruta sin
               apuro. En Uruguay, cada rincón tiene algo propio.
             </p>
-            <details className="group mt-3">
+            <details className="group mt-2 md:mt-3">
               <summary className="text-secondary cursor-pointer list-none text-sm font-medium text-foreground underline underline-offset-4 [&::-webkit-details-marker]:hidden">
                 <span className="group-open:hidden">Leer más</span>
                 <span className="hidden group-open:inline">Leer menos</span>
               </summary>
-              <div className="mt-3 space-y-3">
+              <div className="mt-2 md:mt-3 space-y-2 md:space-y-3">
                 <p>
                   Alójese en José Ignacio o Punta del Este para vivir el mar con estilo, o en las sierras de
                   Maldonado para visitar bodegas y estar en plena naturaleza. En Rocha, La Pedrera y Punta del
@@ -246,37 +246,37 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-surface/40 px-4 md:px-6 py-6">
-          <p className="mb-6 text-3xl font-semibold tracking-tight text-primary">Magellan.</p>
-          <div className="mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Asesoramiento</h2>
+        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6">
+          <p className="mb-3 md:mb-6 text-3xl font-semibold tracking-tight text-primary">Magellan.</p>
+          <div className="mb-3 md:mb-6">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Asesoramiento</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">¿Dudas sobre Magellan?</p>
-            <p className="mt-3 text-muted font-light leading-relaxed">Respondemos sobre la plataforma y cómo publicar. Las consultas sobre una propiedad van a su propietario.</p>
+            <p className="mt-2 md:mt-3 text-muted font-light leading-relaxed">Respondemos sobre la plataforma y cómo publicar. Las consultas sobre una propiedad van a su propietario.</p>
           </div>
-          <a href="/contacto#contact" className="flex items-center justify-center gap-2 bg-primary text-white py-3 text-sm font-medium">
+          <a href="/contacto#contact" className="flex items-center justify-center gap-4 bg-primary text-white py-2 md:py-3 text-sm font-medium">
             <MessageCircle className="w-4 h-4" aria-hidden="true" />
             Enviar consulta
           </a>
           {/* Uses NEXT_PUBLIC_WHATSAPP_NUMBER; hidden until that number is set. */}
           {whatsappHref && (
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 bg-[#25D366] text-[#0B2E17] py-3 text-sm font-semibold">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-2 md:mt-3 flex items-center justify-center gap-4 bg-[#25D366] text-[#0B2E17] py-2 md:py-3 text-sm font-semibold">
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               Conectar por WhatsApp
             </a>
           )}
         </section>
 
-        <section className="bg-surface/40 py-6">
-          <div className="px-4 md:px-6 mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Estilos</h2>
+        <section className="bg-surface/40 py-3 md:py-6">
+          <div className="px-4 md:px-6 mb-3 md:mb-6">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Estilos</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Explore por estilo</p>
           </div>
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-4 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {categories.map((category) => (
               <a
                 key={category.title}
                 href={category.href}
-                className="relative shrink-0 snap-start w-[calc((100%+0.5rem)/1.5)] aspect-[4/5] rounded-2xl overflow-hidden bg-surface bg-cover bg-center flex items-end p-5"
+                className="relative shrink-0 snap-start w-[calc((100%+0.5rem)/1.5)] aspect-[4/5] rounded-2xl overflow-hidden bg-surface bg-cover bg-center flex items-end p-3 md:p-5"
                 style={{ backgroundImage: `url(${category.image})` }}
               >
                 <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
@@ -289,25 +289,25 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-surface/40 px-4 md:px-6 py-6">
-          <div className="mb-4">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Destinos</h2>
+        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6">
+          <div className="mb-2 md:mb-4">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Destinos</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Todos los destinos</p>
           </div>
           <ul className="divide-y divide-border">
             {zones.map((zone) => (
               <li key={zone.name}>
-                <a href={`/properties?q=${encodeURIComponent(zone.search)}`} className="block py-3 text-sm">{zone.name}</a>
+                <a href={`/properties?q=${encodeURIComponent(zone.search)}`} className="block py-2 md:py-3 text-sm">{zone.name}</a>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="bg-white py-6">
-          <div className="px-4 md:px-6 mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Reseñas</h2>
+        <section className="bg-white py-3 md:py-6">
+          <div className="px-4 md:px-6 mb-3 md:mb-6">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Reseñas</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Lo que dicen nuestros huéspedes</p>
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-2 md:mt-3 text-sm text-muted">
               Reseñas de{' '}
               <span className="text-lg font-medium" aria-label="Google">
                 {[['G', '#4285F4'], ['o', '#EA4335'], ['o', '#FBBC05'], ['g', '#4285F4'], ['l', '#34A853'], ['e', '#EA4335']].map(([letter, color], n) => (
@@ -316,13 +316,13 @@ export default function MagellanWebHome({
               </span>
             </p>
           </div>
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-4 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {reviews.map((review) => (
               <figure
                 key={review.id}
-                className="shrink-0 snap-start w-[85%] flex flex-col justify-between gap-4"
+                className="shrink-0 snap-start w-[85%] flex flex-col justify-between gap-4 md:gap-4"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4 md:gap-3">
                   <span className="flex gap-0.5" role="img" aria-label="5 de 5 estrellas">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Star key={n} className="w-4 h-4 fill-[#FBBC04] text-[#FBBC04]" aria-hidden="true" />
@@ -337,39 +337,39 @@ export default function MagellanWebHome({
           </div>
         </section>
 
-        <section className="bg-surface/40 px-4 md:px-6 py-6">
-          <div className="mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Preguntas frecuentes</h2>
+        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6">
+          <div className="mb-3 md:mb-6">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Preguntas frecuentes</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Antes de solicitar</p>
           </div>
           <div className="divide-y divide-border">
             {faqs.map((faq) => (
               <details key={faq.question} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 md:gap-4 py-2 md:py-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
                   {faq.question}
                   <span aria-hidden="true" className="text-lg font-light text-muted transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="pb-4 text-sm text-muted font-light leading-relaxed">{faq.answer}</p>
+                <p className="pb-2 md:pb-4 text-sm text-muted font-light leading-relaxed">{faq.answer}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <section className="bg-white px-4 md:px-6 py-6">
-          <div className="mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Novedades</h2>
+        <section className="bg-white px-4 md:px-6 py-3 md:py-6">
+          <div className="mb-3 md:mb-6">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Novedades</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Suscríbase</p>
-            <p className="mt-3 text-muted font-light leading-relaxed">Reciba nuevas propiedades y novedades por correo.</p>
+            <p className="mt-2 md:mt-3 text-muted font-light leading-relaxed">Reciba nuevas propiedades y novedades por correo.</p>
           </div>
           <SubscribeForm />
         </section>
       </div>
 
       {/* --- INTRO --- */}
-      <section className="hidden md:block bg-surface/40 py-20 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-20 items-stretch">
-          <div className="flex flex-col justify-between gap-8">
-            <div className="space-y-4">
+      <section className="hidden md:block bg-surface/40 py-10 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-20 items-stretch">
+          <div className="flex flex-col justify-between gap-4 md:gap-8">
+            <div className="space-y-2 md:space-y-4">
               <h2 className="text-xs uppercase tracking-widest text-muted font-semibold">Vivir en Punta del Este</h2>
               <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
                 Casas de autor, elegidas con criterio.
@@ -383,7 +383,7 @@ export default function MagellanWebHome({
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="space-y-5 text-muted font-light leading-relaxed md:pt-8">
+          <div className="space-y-3 md:space-y-5 text-muted font-light leading-relaxed md:pt-8">
             <p>
               Desde Punta del Este hasta José Ignacio, ofrecemos en alquiler una colección acotada de residencias de diseño excepcional, con entorno y privacidad únicos. Cada casa se
               elige tanto por cómo se asienta en el paisaje como por su arquitectura, desde
@@ -399,18 +399,18 @@ export default function MagellanWebHome({
 
       {/* --- FOCUS AREAS --- */}
       <section id="areas" className="hidden md:block bg-surface/40py-20 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">
-        <div className="max-w-xl mb-16">
-          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Zonas en las que trabajamos</h2>
+        <div className="max-w-xl mb-8 md:mb-16">
+          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Zonas en las que trabajamos</h2>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
             Seis zonas exclusivas de la costa, conocidas a fondo.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
           {zones.filter((z) => !z.more).map((zone) => (
             <a
               key={zone.name}
               href={`/properties?q=${encodeURIComponent(zone.search)}`}
-              className="group relative aspect-square rounded-2xl overflow-hidden bg-surface text-left p-8 flex flex-col justify-end transition-transform duration-500 hover:-translate-y-1"
+              className="group relative aspect-square rounded-2xl overflow-hidden bg-surface text-left p-4 md:p-8 flex flex-col justify-end transition-transform duration-500 hover:-translate-y-1"
             >
               <div
                 className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
@@ -437,7 +437,7 @@ export default function MagellanWebHome({
         </div>
 
         {/* Inventory links */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-sm">
+        <div className="mt-5 md:mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-4 md:gap-4 text-sm">
           <Link
             href="/properties"
             className="justify-self-center md:justify-self-start inline-flex items-center space-x-2 font-medium text-foreground hover:text-muted transition-colors"
@@ -464,7 +464,7 @@ export default function MagellanWebHome({
         </div>
 
         {showMoreZones && (
-          <ul className="mt-6 flex flex-wrap justify-center md:justify-end gap-x-6 gap-y-2 text-sm">
+          <ul className="mt-3 md:mt-6 flex flex-wrap justify-center md:justify-end gap-x-3 md:gap-x-6 gap-y-2 text-sm">
             {zones.filter((z) => z.more).map((zone) => (
               <li key={zone.name}>
                 <Link
@@ -484,18 +484,18 @@ export default function MagellanWebHome({
       <AboutSection className="hidden md:block" />
 
       {/* --- SERVICES --- */}
-      <section id="services" className="hidden md:block bg-surface/40 py-20 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">
-        <div className="max-w-xl mb-16">
-          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Nuestros servicios</h2>
+      <section id="services" className="hidden md:block bg-surface/40 py-10 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">
+        <div className="max-w-xl mb-8 md:mb-16">
+          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Nuestros servicios</h2>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
             Todo lo que necesita, resuelto con cuidado.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
           {services.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="aspect-[4/3] flex flex-col rounded-2xl bg-white border border-border p-8 shadow-sm transition-transform duration-500 hover:-translate-y-1"
+              className="aspect-[4/3] flex flex-col rounded-2xl bg-white border border-border p-4 md:p-8 shadow-sm transition-transform duration-500 hover:-translate-y-1"
             >
               <span className="w-11 h-11 rounded-full bg-surface flex items-center justify-center mb-auto">
                 <Icon className="w-5 h-5 text-secondary" />
@@ -513,17 +513,17 @@ export default function MagellanWebHome({
       {/* --- CALL TO ACTION & CONTACT FORM --- */}
       <ContactSection className="hidden md:block" />
 
-        <section className="md:hidden bg-white px-4 md:px-6 py-6">
-          <div className="mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Certificados y premios</h2>
+        <section className="md:hidden bg-white px-4 md:px-6 py-3 md:py-6">
+          <div className="mb-3 md:mb-6">
+            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Certificados y premios</h2>
             <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Reconocimientos</p>
-            <p className="mt-3 text-muted font-light leading-relaxed">
+            <p className="mt-2 md:mt-3 text-muted font-light leading-relaxed">
               Aquí presentaremos las certificaciones y los premios que respaldan nuestro trabajo.
             </p>
           </div>
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="grid grid-cols-2 gap-4 md:gap-3">
             {awards.map((award) => (
-              <li key={award.name} className="flex flex-col items-center gap-2 text-center">
+              <li key={award.name} className="flex flex-col items-center gap-4 text-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={award.logo} alt={award.name} className="h-10 w-full object-contain" />
                 <span className="text-[11px] text-muted">Ejemplo</span>

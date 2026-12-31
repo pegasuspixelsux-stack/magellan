@@ -42,13 +42,13 @@ export default function SimilarProperties({ properties }: { properties: Property
   const oneZone = properties.every((p) => zoneOf(p) === zoneOf(properties[0]));
 
   return (
-    <section aria-label="Propiedades similares" className="max-w-7xl mx-auto px-6 pb-28 md:pb-40">
-      <div className="flex items-end justify-between gap-4 mb-10">
+    <section aria-label="Propiedades similares" className="max-w-7xl mx-auto px-3 md:px-6 pb-14 md:pb-40">
+      <div className="flex items-end justify-between gap-2 md:gap-4 mb-5 md:mb-10">
         <div>
-          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Alternativas</h2>
+          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Alternativas</h2>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{oneZone ? `Similares en ${zoneOf(properties[0])}` : 'Propiedades similares'}</p>
         </div>
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-2 md:gap-3">
           <button
             type="button"
             onClick={() => scroll(-1)}
@@ -73,7 +73,7 @@ export default function SimilarProperties({ properties }: { properties: Property
       <ul
         ref={track}
         onScroll={update}
-        className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-2 -mx-6 px-6 scroll-px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-3 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-2 -mx-3 md:-mx-6 px-3 md:px-6 scroll-px-3 md:scroll-px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {properties.map((p) => (
           <li key={p.id} className="snap-start shrink-0 w-[58%] sm:w-[calc(33.333%-16px)] lg:w-[calc(20%-19.2px)]">
@@ -81,7 +81,7 @@ export default function SimilarProperties({ properties }: { properties: Property
             <a
               href={propertyPath(p)}
               aria-label={`Ver ${p.title}`}
-              className="group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-4 transition-transform duration-500 hover:-translate-y-1"
+              className="group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-2 md:p-4 transition-transform duration-500 hover:-translate-y-1"
             >
               <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
                 <PropertyImage
@@ -107,7 +107,7 @@ export default function SimilarProperties({ properties }: { properties: Property
                   {[p.location.neighborhood, p.location.city].filter(Boolean).join(', ')}
                 </p>
                 <h3 className="text-base font-semibold tracking-tight mb-2 leading-snug">{p.title}</h3>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-white/20 text-[10px] text-white/80 font-medium">
+                <div className="flex flex-wrap items-center gap-x-2 md:gap-x-3 gap-y-1 pt-2 border-t border-white/20 text-[10px] text-white/80 font-medium">
                   <div className="flex items-center space-x-1">
                     <Bed className="w-3 h-3" />
                     <span>{p.specs.bedrooms} Dorm.</span>

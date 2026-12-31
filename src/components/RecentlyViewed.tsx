@@ -20,19 +20,19 @@ export default function RecentlyViewed({ current }: { current: Viewed }) {
 
   if (!others.length) return null;
   return (
-    <section aria-label="Propiedades que ya viste" className="max-w-7xl mx-auto px-4 md:px-6 pb-16">
-      <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Tu recorrido</h2>
-      <p className="mb-4 text-primary text-2xl sm:text-3xl font-semibold tracking-tight">Vistas y solicitadas por vos</p>
-      <ul className="-mx-4 md:-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none]">
+    <section aria-label="Propiedades que ya viste" className="max-w-7xl mx-auto px-2 md:px-6 pb-8 md:pb-16">
+      <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Tu recorrido</h2>
+      <p className="mb-2 md:mb-4 text-primary text-2xl sm:text-3xl font-semibold tracking-tight">Vistas y solicitadas por vos</p>
+      <ul className="-mx-2 md:-mx-6 flex snap-x snap-mandatory gap-2 md:gap-4 overflow-x-auto scroll-px-2 md:scroll-px-4 px-2 md:px-6 pb-2 [scrollbar-width:none]">
         {others.map((v) => (
           <li key={v.id} className="w-[70%] shrink-0 snap-start sm:w-72">
-            <a href={v.href} className="lift group block rounded-3xl bg-white p-4 shadow-sm">
+            <a href={v.href} className="lift group block rounded-3xl bg-white p-2 md:p-4 shadow-sm">
               <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element -- address saved from the listing */}
                 {v.image && <img src={v.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />}
                 {v.requested && <span className="absolute left-3 top-3 rounded-full bg-accent-cta px-3 py-1 text-[11px] font-semibold text-white">Ya solicitada</span>}
               </span>
-              <span className="mt-4 block truncate font-semibold text-primary">{v.title}</span>
+              <span className="mt-2 md:mt-4 block truncate font-semibold text-primary">{v.title}</span>
               <span className="block truncate text-sm text-muted">{v.place}</span>
               <span className="mt-1 block text-sm font-semibold">{v.price}</span>
             </a>
