@@ -37,15 +37,16 @@ export default function SimilarProperties({ properties }: { properties: Property
 
   if (!properties.length) return null;
 
-  // Every item shares the zone of the listing being viewed.
-  const zone = properties[0].location.neighborhood || properties[0].location.city;
+  // The heading only names a zone when every alternative is in it.
+  const zoneOf = (p: Property) => p.location.neighborhood || p.location.city;
+  const oneZone = properties.every((p) => zoneOf(p) === zoneOf(properties[0]));
 
   return (
-    <section aria-label="Alternativas en la zona" className="max-w-7xl mx-auto px-6 pb-28 md:pb-40">
+    <section aria-label="Propiedades similares" className="max-w-7xl mx-auto px-6 pb-28 md:pb-40">
       <div className="flex items-end justify-between gap-4 mb-10">
         <div>
-          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">En la misma zona</h2>
-          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Alternativas en {zone}</p>
+          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Alternativas</h2>
+          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{oneZone ? `Similares en ${zoneOf(properties[0])}` : 'Propiedades similares'}</p>
         </div>
         <div className="hidden sm:flex items-center gap-3">
           <button

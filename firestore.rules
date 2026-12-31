@@ -35,11 +35,16 @@ service cloud.firestore {
       let next = request.resource.data;
       let rates = ['pricePerDayUsd', 'pricePerWeekUsd', 'pricePerMonthUsd', 'pricePerWeekendUsd'];
       return next.diff(resource.data).affectedKeys()
-          .hasOnly(['bookedDates', 'calendarUpdatedAt', 'photos', 'services', 'registrationNumber', 'ownerPhone', 'availableForAdvisors', 'specs', 'updatedAt'])
+          .hasOnly(['bookedDates', 'calendarUpdatedAt', 'photos', 'services', 'registrationNumber', 'ownerPhone', 'availableForAdvisors', 'partiesAllowed', 'depositRequired', 'depositNote', 'ownerOnSite',
+                    'specs', 'updatedAt'])
+        && next.get('partiesAllowed', 'none') in ['none', 'quiet', 'agreement']
+        && next.get('depositRequired', false) is bool && next.get('ownerOnSite', false) is bool
+        && next.get('depositNote', '') is string && next.get('depositNote', '').size() <= 200
         && next.get('availableForAdvisors', false) is bool
         && next.get('ownerPhone', '') is string && next.get('ownerPhone', '').size() <= 30
         && next.get('photos', []) is list && next.get('photos', []).size() <= 60
-        && next.specs.diff(resource.data.specs).affectedKeys().hasOnly(rates)
+        && next.specs.diff(resource.data.specs).affectedKeys().hasOnly(rates.concat(['maxGuests']))
+        && next.specs.get('maxGuests', 1) is int && next.specs.get('maxGuests', 1) >= 1 && next.specs.get('maxGuests', 1) <= 50
         && next.specs.get('pricePerDayUsd', 1) is number
         && next.specs.get('pricePerWeekUsd', 1) is number
         && next.specs.get('pricePerMonthUsd', 1) is number

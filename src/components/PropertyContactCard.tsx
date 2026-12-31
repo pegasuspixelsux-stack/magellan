@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { MessageCircle, Send } from 'lucide-react';
 import ContactConsent from './ContactConsent';
+import { markRequested } from '../lib/viewed';
 import { countStat } from '../services/statsService';
 import { createLead } from '../services/dbService';
 import type { Property } from '../types/firestore';
@@ -59,6 +60,7 @@ export default function PropertyContactCard({ property }: { property: Property }
       const dates = [form.checkIn && `Entrada: ${form.checkIn}`, form.checkOut && `Salida: ${form.checkOut}`].filter(Boolean).join(', ');
       setAlertLink(whatsappUrl(property.ownerPhone ?? '', `${intro(property)} Soy ${form.name.trim()}.${dates ? ` ${dates}.` : ''} Te envié la solicitud por Magellan.`));
       setForm(empty);
+      markRequested(property.id);
       setState('sent');
     } catch {
       setState('error');

@@ -18,10 +18,12 @@ import CalendarFreshness from '@/src/components/CalendarFreshness';
 import PropertyEngagement from '@/src/components/PropertyEngagement';
 import PropertyReviews from '@/src/components/PropertyReviews';
 import { getReviews } from '@/src/services/reviewService';
+import HouseRules from '@/src/components/HouseRules';
 import PropertyFeatures from '@/src/components/PropertyFeatures';
 import PropertyLocation from '@/src/components/PropertyLocation';
 import ListingNotices from '@/src/components/ListingNotices';
 import { PublicHeader } from '@/src/components/PublicChrome';
+import RecentlyViewed from '@/src/components/RecentlyViewed';
 import SimilarProperties from '@/src/components/SimilarProperties';
 import SiteFooter from '@/src/components/SiteFooter';
 
@@ -120,6 +122,7 @@ export default async function PropertyPage({ params }: Props) {
             )}
 
             <PropertyFeatures property={property} />
+            <HouseRules property={property} />
             <TripDetails property={property} />
 
             <section aria-label="Disponibilidad" className="max-w-sm">
@@ -150,6 +153,16 @@ export default async function PropertyPage({ params }: Props) {
       </main>
 
       <SimilarProperties properties={similar} />
+      <RecentlyViewed
+        current={{
+          id: property.id,
+          href: propertyPath(property),
+          title: property.title,
+          place: [property.location.neighborhood, property.location.city].filter(Boolean).join(', '),
+          price,
+          image: property.photos[0] ? ikUrl(property.photos[0].url, IK.thumb) : undefined,
+        }}
+      />
 
       <SiteFooter />
     </div>

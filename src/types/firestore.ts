@@ -11,6 +11,8 @@ import type { TravelDetails } from '../lib/travel';
  * Firestore Timestamps.
  */
 
+import type { PartyPolicy } from '../lib/houseRules';
+
 export type Currency = 'USD' | 'UYU';
 
 // ---------------------------------------------------------------- Agents
@@ -107,6 +109,11 @@ export interface Property extends TravelDetails {
   ownerPhone?: string;
   /** Owner opt-in: only these listings are offered to independent advisors. */
   availableForAdvisors?: boolean;
+  /** House rules, set by the owner. */
+  partiesAllowed?: PartyPolicy;
+  depositRequired?: boolean;
+  depositNote?: string;
+  ownerOnSite?: boolean;
   createdAt: number;
   updatedAt: number;
 }

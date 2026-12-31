@@ -38,7 +38,7 @@ export default function AvailabilityCalendar({ booked, selected, onPick, unknown
         <button type="button" className={arrow} disabled={offset === 0} onClick={() => setOffset(offset - 1)} aria-label="Mes anterior">
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <p className="text-sm font-semibold capitalize" aria-live="polite">{title}</p>
+        <p className="text-sm font-semibold first-letter:uppercase" aria-live="polite">{title}</p>
         <button type="button" className={arrow} disabled={offset >= 17} onClick={() => setOffset(offset + 1)} aria-label="Mes siguiente">
           <ChevronRight className="w-4 h-4" />
         </button>

@@ -91,6 +91,12 @@ export default function TermsPage() {
           definitiva la publicación para proteger la integridad de la plataforma y la experiencia de la comunidad, sin
           obligación de reembolso.
         </p>
+        <p>
+          El riesgo de incumplimiento de reglas (como fiestas no autorizadas) es inherente al alquiler entre
+          particulares. Si una fiesta no permitida es reportada o una propiedad acumula quejas por descontrol o
+          incumplimiento de sus propias normas, Magellan se reserva el derecho de dar de baja definitivamente al huésped
+          o la publicación responsable para cuidar la reputación de la plataforma.
+        </p>
       </LegalSection>
 
       <LegalSection title="7. Reseñas con foto obligatoria">

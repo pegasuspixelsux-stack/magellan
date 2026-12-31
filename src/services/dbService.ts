@@ -85,6 +85,10 @@ function toProperty(id: string, d: DocumentData): Property {
     ownerId: d.ownerId ?? undefined,
     ownerPhone: d.ownerPhone || undefined,
     availableForAdvisors: d.availableForAdvisors === true,
+    partiesAllowed: d.partiesAllowed || undefined,
+    depositRequired: typeof d.depositRequired === 'boolean' ? d.depositRequired : undefined,
+    depositNote: d.depositNote || undefined,
+    ownerOnSite: d.ownerOnSite === true,
     services: Array.isArray(d.services) ? d.services : undefined,
     bookedDates: Array.isArray(d.bookedDates) ? d.bookedDates : undefined,
     calendarUpdatedAt: toMillis(d.calendarUpdatedAt) || undefined,
@@ -161,10 +165,11 @@ export async function getOwnerProperties(ownerId: string): Promise<Property[]> {
 /** The only fields an owner may change (the Firestore rules enforce the same list). A null price removes it. */
 export async function updateOwnerListing(
   id: string,
-  { prices, bookedDates, ...changes }: Pick<Property, 'bookedDates' | 'photos' | 'services' | 'registrationNumber' | 'ownerPhone' | 'availableForAdvisors'> & { prices: Record<string, number | null> }
+  { prices, bookedDates, maxGuests, ...changes }: Pick<Property, 'bookedDates' | 'photos' | 'services' | 'registrationNumber' | 'ownerPhone' | 'availableForAdvisors' | 'partiesAllowed' | 'depositRequired' | 'depositNote' | 'ownerOnSite'> & { prices: Record<string, number | null>; maxGuests: number }
 ): Promise<void> {
   await updateDoc(doc(requireDb(), PROPERTIES, id), {
     ...changes,
+    'specs.maxGuests': maxGuests,
     // Only a real calendar change (or confirmation) renews its date.
     ...(bookedDates && { bookedDates, calendarUpdatedAt: serverTimestamp() }),
     ...Object.fromEntries(Object.entries(prices).map(([key, value]) => [`specs.${key}`, value ?? deleteField()])),
@@ -201,16 +206,16 @@ export async function getActiveProperties(maxResults = 300): Promise<Property[]>
  * Active properties most similar to `base` (same area, type, operation and a close price),
  * best match first. Uses one simple query (no index needed) and ranks the results here.
  */
-export async function getSimilarProperties(base: Property, maxResults = 5): Promise<Property[]> {
+export async function getSimilarProperties(base: Property, maxResults = 8): Promise<Property[]> {
   const snap = await getDocs(
     query(collection(requireDb(), PROPERTIES), where('status', '==', 'active'), limitTo(60))
   );
 
-  // Alternatives must be in the same zone: the neighbourhood, or the town when there is none.
+  // The same zone (neighbourhood, or town) always ranks first; other similar listings fill the rest.
   const zoneOf = (p: Property) => (p.location.neighborhood || p.location.city).trim().toLowerCase();
 
   const score = (p: Property) => {
-    let points = 0;
+    let points = zoneOf(p) === zoneOf(base) ? 20 : 0;
     if (p.location.city && p.location.city === base.location.city) points += 3;
     if (p.location.neighborhood && p.location.neighborhood === base.location.neighborhood) points += 2;
     if (p.type === base.type) points += 2;
@@ -226,7 +231,6 @@ export async function getSimilarProperties(base: Property, maxResults = 5): Prom
   return snap.docs
     .filter((d) => d.id !== base.id)
     .map((d) => toProperty(d.id, d.data()))
-    .filter((p) => zoneOf(p) === zoneOf(base))
     .sort((a, b) => score(b) - score(a) || b.createdAt - a.createdAt)
     .slice(0, maxResults);
 }

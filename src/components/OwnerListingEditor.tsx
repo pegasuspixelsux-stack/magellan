@@ -7,6 +7,7 @@ import ImageUpload from './ImageUpload';
 import { MIN_NIGHT_USD, MIN_PRICE_HELP, MIN_WEEKEND_USD } from '../lib/searchOptions';
 import AvailabilityCalendar, { datesBetween, todayInUruguay } from './AvailabilityCalendar';
 import { confirmCalendar, updateOwnerListing } from '../services/dbService';
+import { partyPolicies, type PartyPolicy } from '../lib/houseRules';
 import { baseServices, extraServices, type ExtraService } from '../lib/ownerServices';
 import type { Property } from '../types/firestore';
 
@@ -28,6 +29,11 @@ export default function OwnerListingEditor({ property }: { property: Property })
   const [services, setServices] = useState<ExtraService[]>(property.services ?? []);
   const [phone, setPhone] = useState(property.ownerPhone ?? '');
   const [forAdvisors, setForAdvisors] = useState(property.availableForAdvisors === true);
+  const [guests, setGuests] = useState(String(property.specs.maxGuests ?? ''));
+  const [parties, setParties] = useState<PartyPolicy>(property.partiesAllowed ?? 'none');
+  const [deposit, setDeposit] = useState(property.depositRequired === true);
+  const [depositNote, setDepositNote] = useState(property.depositNote ?? '');
+  const [onSite, setOnSite] = useState(property.ownerOnSite === true);
   const [registration, setRegistration] = useState(property.registrationNumber ?? '');
   const [rates, setRates] = useState(() => Object.fromEntries(prices.map(([key]) => [key, String(property.specs[key] ?? '')])));
   const [state, setState] = useState<'idle' | 'dirty' | 'saving' | 'saved' | 'error'>('idle');
@@ -73,6 +79,11 @@ export default function OwnerListingEditor({ property }: { property: Property })
         registrationNumber: registration.trim(),
         ownerPhone: phone.trim(),
         availableForAdvisors: forAdvisors,
+        maxGuests: Number(guests),
+        partiesAllowed: parties,
+        depositRequired: deposit,
+        depositNote: deposit ? depositNote.trim() : '',
+        ownerOnSite: onSite,
         prices: Object.fromEntries(prices.map(([key]) => [key, Number(rates[key]) > 0 ? Number(rates[key]) : null])),
       });
       setCalendarDirty(false);
@@ -109,6 +120,31 @@ export default function OwnerListingEditor({ property }: { property: Property })
           Los asesores son terceros independientes contratados y pagados directamente por el viajero que busca propiedad.
           Si no activás esta opción, tu propiedad no aparecerá en el listado de los asesores.
         </p>
+      </section>
+
+      <section className="space-y-4">
+        <h3 className={heading}>Reglas de la casa</h3>
+        <label className="block text-sm font-semibold">
+          Máximo de personas
+          <input type="number" required min={1} max={50} step={1} inputMode="numeric" value={guests} onChange={(e) => setGuests(e.target.value)} className={`${field} mt-1 font-normal`} />
+        </label>
+        <label className="block text-sm font-semibold">
+          Fiestas y eventos
+          <select value={parties} onChange={(e) => setParties(e.target.value as PartyPolicy)} className={`${field} mt-1 font-normal`}>
+            {Object.entries(partyPolicies).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold">
+          <input type="checkbox" role="switch" checked={deposit} onChange={(e) => setDeposit(e.target.checked)} className="h-5 w-5" />
+          Solicito garantía o depósito
+        </label>
+        {deposit && (
+          <input maxLength={200} aria-label="Detalle de la garantía" placeholder="Se solicita garantía o firma de acuerdo al entregar las llaves" value={depositNote} onChange={(e) => setDepositNote(e.target.value)} className={field} />
+        )}
+        <label className="flex cursor-pointer items-start gap-3 text-sm">
+          <input type="checkbox" checked={onSite} onChange={(e) => setOnSite(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" />
+          El propietario vive en la misma propiedad o al lado / casa al fondo
+        </label>
       </section>
 
       <section>
