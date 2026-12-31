@@ -86,7 +86,12 @@ const experiences = [
 ];
 
 /** The stacked sheets between the hero and the rest of the homepage. */
-export default function HomeShowcase({ properties }: { properties: HomeProperty[] }) {
+export default function HomeShowcase({ properties, listings }: { properties: HomeProperty[]; listings: HomeProperty[] }) {
+  // Same match as the category filter the card opens, so the number is what the visitor finds.
+  const countLabel = (category: string) => {
+    const n = listings.filter((p) => p.travel?.experienceCategory === category).length;
+    return n === 0 ? 'Próximamente' : `${n} ${n === 1 ? 'propiedad' : 'propiedades'}`;
+  };
   return (
     <>
       <FeaturedSheet properties={properties} />
@@ -119,6 +124,7 @@ export default function HomeShowcase({ properties }: { properties: HomeProperty[
                 <Link href={`/properties?category=${encodeURIComponent(e.category)}`} className="lift group relative flex aspect-square items-end overflow-hidden rounded-3xl bg-primary p-4 md:p-6 shadow-[0_20px_50px_rgba(15,41,66,0.12)]">
                   <Photo src={e.image} className={zoom} />
                   <span className={`absolute inset-0 bg-gradient-to-t ${e.shade} to-transparent`} />
+                  <span className="absolute top-4 left-4 md:top-6 md:left-6 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-primary">{countLabel(e.category)}</span>
                   <span className="relative text-white">
                     <span className="block text-3xl font-semibold tracking-tight">{e.name}</span>
                     <span className="mt-2 block text-sm text-white/95">{e.text}</span>

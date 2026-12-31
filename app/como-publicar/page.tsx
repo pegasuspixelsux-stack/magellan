@@ -65,6 +65,10 @@ export default function HowToPublishPage() {
 
       <LegalSection title="4. Planes y precios">
         <p><strong>0% de comisión y 3 meses gratis durante el lanzamiento.</strong></p>
+        <p>
+          Sin comisiones ni imposiciones: vos hablás por WhatsApp con el viajero, acordás la seña (transferencia, link o
+          efectivo al llegar) y manejás tu alquiler a tu manera. Magellan solo publica y conecta.
+        </p>
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-primary text-foreground">

@@ -16,12 +16,30 @@ export default function TermsPage() {
       title="Términos y condiciones"
       intro="Publicamos. Vos gestionás. Al usar Magellan o publicar en la plataforma, aceptás las siguientes condiciones."
     >
-      <LegalSection title="1. Naturaleza del servicio">
+      <LegalSection title="1. Naturaleza del servicio y deslinde de responsabilidad">
         <p>
           Magellan actúa <strong>únicamente como editor y directorio digital</strong> de alquileres en Uruguay
           y de proveedores de servicios locales.
         </p>
-        <p>Magellan no es una inmobiliaria, agencia de viajes, operador turístico ni intermediario financiero.</p>
+        <p>
+          Magellan funciona exclusivamente como un directorio digital de publicación que facilita el contacto directo
+          (teléfono / WhatsApp) entre propietarios y viajeros.
+        </p>
+        <p>
+          Magellan no es inmobiliaria, agente de viajes, operador turístico ni intermediario financiero: no interviene en
+          reservas, no procesa pagos ni señas, no redacta contratos y no tiene control ni conocimiento sobre si un
+          alquiler se concreta o no.
+        </p>
+        <p>
+          Toda transacción (transferencia bancaria, link de pago, seña previa o pago en efectivo al llegar), así como las
+          condiciones y responsabilidades del acuerdo, ocurren exclusivamente entre las dos partes.
+        </p>
+        <p>
+          <strong>Obligaciones tributarias (DGI / RUT).</strong> Cada propietario es el único responsable de cumplir con
+          sus obligaciones fiscales ante la DGI (contar con número de RUT cuando corresponda según su actividad) y con
+          cualquier normativa vigente. Magellan no efectúa reportes fiscales ni verifica la situación tributaria
+          individual de los anunciantes.
+        </p>
       </LegalSection>
 
       <LegalSection title="2. Transacciones directas y cero comisión">

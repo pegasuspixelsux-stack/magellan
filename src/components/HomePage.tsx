@@ -150,7 +150,7 @@ export default function MagellanWebHome({
       </header>
 
       <HomeHero />
-      <HomeShowcase properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)} />
+      <HomeShowcase properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)} listings={initialProperties} />
 
       {/* Everything else travels on one more sheet, shading from salt white to sand to Atlantic mist. */}
       <div className={`${sheet} z-[45] bg-gradient-to-b from-[#FAF9F7] via-[#EDE6DC] to-[#E6EEF2] pt-2 md:pt-4 pb-5 md:pb-14`}>

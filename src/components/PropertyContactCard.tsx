@@ -110,6 +110,11 @@ export default function PropertyContactCard({ property }: { property: Property }
         </p>
       )}
 
+      <p className="mt-2 text-xs text-muted">
+        Contacto y acuerdo 100% directo con el propietario. Magellan solo publica el anuncio y no interviene en pagos,
+        reservas ni obligaciones fiscales.
+      </p>
+
       {property.ownerId && (<>
       <div className="flex items-center gap-2 md:gap-3 my-3 md:my-6 text-xs uppercase tracking-widest text-muted">
         <span className="h-px flex-1 bg-border" /> o <span className="h-px flex-1 bg-border" />
