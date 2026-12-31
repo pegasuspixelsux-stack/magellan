@@ -1,5 +1,6 @@
 'use client';
 
+import { propertyPath } from '@/src/lib/seo';
 import { rentalPrice } from '@/src/lib/searchOptions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bath, Bed, ChevronLeft, ChevronRight, Maximize } from 'lucide-react';
@@ -43,8 +44,8 @@ export default function SimilarProperties({ properties }: { properties: Property
     <section aria-label="Alternativas en la zona" className="max-w-7xl mx-auto px-6 pb-28 md:pb-40">
       <div className="flex items-end justify-between gap-4 mb-10">
         <div>
-          <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-3">En la misma zona</h2>
-          <p className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Alternativas en {zone}</p>
+          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">En la misma zona</h2>
+          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Alternativas en {zone}</p>
         </div>
         <div className="hidden sm:flex items-center gap-3">
           <button
@@ -52,7 +53,7 @@ export default function SimilarProperties({ properties }: { properties: Property
             onClick={() => scroll(-1)}
             disabled={!canPrev}
             aria-label="Propiedades anteriores"
-            className="w-11 h-11 rounded-full bg-white border border-[#000000]/5 flex items-center justify-center hover:bg-[#F5F5F7] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -61,7 +62,7 @@ export default function SimilarProperties({ properties }: { properties: Property
             onClick={() => scroll(1)}
             disabled={!canNext}
             aria-label="Propiedades siguientes"
-            className="w-11 h-11 rounded-full bg-white border border-[#000000]/5 flex items-center justify-center hover:bg-[#F5F5F7] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -77,9 +78,9 @@ export default function SimilarProperties({ properties }: { properties: Property
           <li key={p.id} className="snap-start shrink-0 w-[58%] sm:w-[calc(33.333%-16px)] lg:w-[calc(20%-19.2px)]">
             {/* Plain anchor on purpose: a full page load works on every browser, including iPhones. */}
             <a
-              href={`/properties/${p.id}`}
+              href={propertyPath(p)}
               aria-label={`Ver ${p.title}`}
-              className="group relative aspect-square rounded-2xl overflow-hidden bg-[#E5E5EA] flex flex-col justify-end p-4 transition-transform duration-500 hover:-translate-y-1"
+              className="group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-4 transition-transform duration-500 hover:-translate-y-1"
             >
               <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
                 <PropertyImage

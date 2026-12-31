@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { MAX_FEATURED } from '../../lib/featured';
 import { countFeaturedProperties } from '../../services/dbService';
 import ImageUpload from '../ImageUpload';
+import { MIN_NIGHT_USD, MIN_PRICE_HELP, MIN_WEEKEND_USD } from '../../lib/searchOptions';
 import TravelFields from './TravelFields';
 import type { TravelDetails } from '../../lib/travel';
 import PropertyImage from '../PropertyImage';
@@ -182,6 +183,9 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
     const price = Number(form.price);
     if (form.price === '' || Number.isNaN(price) || price < 0)
       return { step: 0, message: 'Enter a valid price.' };
+    if (form.pricePerDay !== '' && Number(form.pricePerDay) < MIN_NIGHT_USD) return { step: 1, message: MIN_PRICE_HELP };
+    if (form.pricePerWeekend !== '' && Number(form.pricePerWeekend) < MIN_WEEKEND_USD)
+      return { step: 1, message: `El precio por fin de semana (2 noches) parte de USD ${MIN_WEEKEND_USD}.` };
     if (!form.city.trim()) return { step: 1, message: 'Add the city.' };
     if (!form.country.trim()) return { step: 1, message: 'Add the country.' };
     return null;
@@ -277,9 +281,9 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
   return (
     <form onSubmit={submit} className="space-y-6">
       {draftRestored && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F5F5F7] px-5 py-3 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-5 py-3 text-sm">
           <span>We restored your unsaved draft.</span>
-          <button type="button" onClick={discardDraft} className="text-xs underline underline-offset-2">
+          <button type="button" onClick={discardDraft} className="text-secondary text-xs underline underline-offset-2">
             Discard draft
           </button>
         </div>
@@ -295,7 +299,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
             aria-selected={step === i}
             onClick={() => setStep(i)}
             className={`text-sm font-medium px-5 py-2.5 rounded-full transition-colors ${
-              step === i ? 'bg-[#1D1D1F] text-white' : 'bg-white border border-[#000000]/5 hover:bg-[#F5F5F7]'
+              step === i ? 'bg-primary text-white' : 'bg-white border border-border hover:bg-surface'
             }`}
           >
             <span className="opacity-60 mr-2">{i + 1}</span>
@@ -338,20 +342,20 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
             <div>
               <label htmlFor="p-registration" className={labelClass}>Nº de Registro (Ministerio de Turismo)</label>
               <input id="p-registration" maxLength={50} aria-describedby="p-registration-help" className={inputClass} value={form.registrationNumber} onChange={(e) => set('registrationNumber', e.target.value)} />
-              <p id="p-registration-help" className="mt-2 text-xs text-[#515154]">
+              <p id="p-registration-help" className="mt-2 text-xs text-muted">
                 Opcional. Obligatorio por Decreto 338/026 únicamente si incluís ropa de cama u otros servicios adicionales durante la estadía.
               </p>
             </div>
             <div>
               <label htmlFor="p-owner" className={labelClass}>Código del propietario (opcional)</label>
               <input id="p-owner" className={inputClass} value={form.ownerId} onChange={(e) => set('ownerId', e.target.value)} />
-              <p className="mt-2 text-xs text-[#515154]">El propietario lo ve al ingresar en /panel. Con él puede editar disponibilidad, servicios y tarifas.</p>
+              <p className="mt-2 text-xs text-muted">El propietario lo ve al ingresar en /panel. Con él puede editar disponibilidad, servicios y tarifas.</p>
             </div>
-            <label className="flex items-start gap-3 rounded-2xl bg-[#F5F5F7] px-5 py-4 text-sm cursor-pointer">
+            <label className="flex items-start gap-3 rounded-2xl bg-surface px-5 py-4 text-sm cursor-pointer">
               <input type="checkbox" className="mt-0.5" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
               <span>
                 <span className="font-medium">Feature on the homepage</span>
-                <span className="block text-xs text-[#515154] mt-0.5">Shown as a slide in the hero. Up to 5 listings can be featured.</span>
+                <span className="block text-xs text-muted mt-0.5">Shown as a slide in the hero. Up to 5 listings can be featured.</span>
               </span>
             </label>
             <div className="grid grid-cols-3 gap-6">
@@ -422,7 +426,8 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
               </div>
               <div>
                 <label htmlFor="p-day" className={labelClass}>Price per day (USD)</label>
-                <input id="p-day" type="number" min={0} step="any" className={inputClass} value={form.pricePerDay} onChange={(e) => set('pricePerDay', e.target.value)} />
+                <input id="p-day" type="number" min={MIN_NIGHT_USD} step="any" aria-describedby="p-day-help" className={inputClass} value={form.pricePerDay} onChange={(e) => set('pricePerDay', e.target.value)} />
+                <p id="p-day-help" className="mt-2 text-xs text-muted">{MIN_PRICE_HELP}</p>
               </div>
               <div>
                 <label htmlFor="p-week" className={labelClass}>Price per week (USD)</label>
@@ -434,7 +439,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
               </div>
               <div>
                 <label htmlFor="p-weekend" className={labelClass}>Fin de semana, 2 noches (USD)</label>
-                <input id="p-weekend" type="number" min={0} step="any" className={inputClass} value={form.pricePerWeekend} onChange={(e) => set('pricePerWeekend', e.target.value)} />
+                <input id="p-weekend" type="number" min={MIN_WEEKEND_USD} step="any" className={inputClass} value={form.pricePerWeekend} onChange={(e) => set('pricePerWeekend', e.target.value)} />
               </div>
             </div>
             <TravelFields value={form.travel} onChange={(travel) => set('travel', travel)} />
@@ -451,7 +456,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
             {form.photos.length > 0 && (
               <ul className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {form.photos.map((photo, i) => (
-                  <li key={photo.url} className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#E5E5EA]">
+                  <li key={photo.url} className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface">
                     <PropertyImage src={photo.url} alt={`Photo ${i + 1}`} variant="thumb" sizes="(min-width: 640px) 25vw, 50vw" />
                     {i === 0 && (
                       <span className="absolute top-2 left-2 bg-white/90 text-black text-[10px] font-semibold px-2.5 py-1 rounded-full">Cover</span>
@@ -468,7 +473,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
                 ))}
               </ul>
             )}
-            <p className="text-xs text-[#515154]">The first photo is the cover image shown on cards.</p>
+            <p className="text-xs text-muted">The first photo is the cover image shown on cards.</p>
           </div>
         )}
       </div>
@@ -492,7 +497,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
         <button
           type="button"
           onClick={() => (step === 0 ? router.back() : setStep(step - 1))}
-          className="text-sm px-5 py-3 rounded-full hover:bg-[#F5F5F7]"
+          className="text-sm px-5 py-3 rounded-full hover:bg-surface"
         >
           {step === 0 ? 'Cancel' : 'Back'}
         </button>
@@ -501,7 +506,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
             <button
               type="button"
               onClick={() => setStep(step + 1)}
-              className="text-sm font-medium px-6 py-3 rounded-full bg-white border border-[#000000]/5 hover:bg-[#F5F5F7]"
+              className="text-sm font-medium px-6 py-3 rounded-full bg-white border border-border hover:bg-surface"
             >
               Next
             </button>
@@ -509,7 +514,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
           <button
             type="submit"
             disabled={saving || !declared}
-            className="bg-[#1D1D1F] text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-[#333336] transition-all disabled:opacity-50"
+            className="bg-primary text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-primary/90 transition-all disabled:opacity-50"
           >
             {saving ? 'Saving…' : submitLabel}
           </button>

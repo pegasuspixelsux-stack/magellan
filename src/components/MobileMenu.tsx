@@ -20,7 +20,7 @@ export default function MobileMenu() {
         {open ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
       </button>
       {open && (
-        <nav className="absolute left-0 right-0 top-16 bg-white text-[#1D1D1F] border-b border-[#000000]/10 shadow-lg px-6 py-2">
+        <nav className="absolute left-0 right-0 top-16 bg-white text-foreground border-b border-border shadow-lg px-6 py-2">
           {links.map((link) => (
             <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="block py-3 text-base">
               {link.label}

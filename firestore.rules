@@ -46,6 +46,9 @@ service cloud.firestore {
         && next.get('services', []).hasOnly(['linen', 'midCleaning', 'breakfast', 'reception'])
         && next.get('registrationNumber', '') is string && next.get('registrationNumber', '').size() <= 50
         && next.specs.get('pricePerWeekendUsd', 1) is number
+        // Publication floor: USD 50 a night, USD 100 a two-night weekend.
+        && next.specs.get('pricePerDayUsd', 50) >= 50
+        && next.specs.get('pricePerWeekendUsd', 100) >= 100
         && (!next.diff(resource.data).affectedKeys().hasAny(['calendarUpdatedAt']) || next.calendarUpdatedAt == request.time)
         && next.updatedAt == request.time;
     }
@@ -76,6 +79,8 @@ service cloud.firestore {
         && p.status in ['active', 'reserved', 'sold']
         && p.location is map
         && p.specs is map
+        && p.specs.get('pricePerDayUsd', 50) >= 50
+        && p.specs.get('pricePerWeekendUsd', 100) >= 100
         && p.photos is list && p.photos.size() <= 40
         && (!('featured' in p) || p.featured is bool)
         && p.agentId is string;

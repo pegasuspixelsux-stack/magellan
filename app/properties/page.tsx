@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/src/lib/seo';
 import { fallbackProperties, loadHomeData } from '@/src/lib/homeData';
 import PropertiesList from '@/src/components/PropertiesList';
 import { PublicHeader } from '@/src/components/PublicChrome';
 import RecommendedProperties from '@/src/components/RecommendedProperties';
 import SiteFooter from '@/src/components/SiteFooter';
 
-export const metadata: Metadata = {
-  title: 'Propiedades | Magellan',
-  description: 'Recorra todas las residencias de la colección Magellan y filtre por ubicación, dormitorios y precio.',
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Propiedades en alquiler temporario',
+  description: 'Casas, chacras y apartamentos en alquiler temporario en Uruguay. Filtrá por departamento, presupuesto y tiempo en auto desde Montevideo.',
+  path: '/properties',
+});
 
 // Rebuilt at most once a minute, like the homepage.
 export const revalidate = 60;
@@ -25,12 +27,12 @@ export default async function PropertiesPage({ searchParams }: Props) {
     .slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] font-sans antialiased">
+    <div className="min-h-screen bg-background text-foreground font-sans antialiased">
       <PublicHeader />
       <main className="pt-28 pb-32 px-6 max-w-7xl mx-auto">
         <div className="max-w-xl mb-10">
-          <h1 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-3">Propiedades</h1>
-          <p className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Todas las propiedades</p>
+          <h1 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Propiedades</h1>
+          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Todas las propiedades</p>
         </div>
         <PropertiesList
           properties={all}

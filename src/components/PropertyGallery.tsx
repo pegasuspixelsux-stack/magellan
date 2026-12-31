@@ -62,7 +62,7 @@ export default function PropertyGallery({ photos, title, children }: PropertyGal
   return (
     <section
       aria-label={`${title} photos`}
-      className="relative w-full h-[75vh] md:h-[88vh] overflow-hidden bg-[#1D1D1F]"
+      className="relative w-full h-[75vh] md:h-[88vh] overflow-hidden bg-primary"
       onTouchStart={(e) => (touchStartX.current = e.touches[0].clientX)}
       onTouchEnd={onTouchEnd}
     >

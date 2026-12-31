@@ -53,7 +53,7 @@ export default function TravelFields({ value, onChange }: { value: TravelDetails
   const amenities = amenitiesFor(value.experienceCategory ?? '');
 
   return (
-    <div className="space-y-6 border-t border-[#000000]/10 pt-6">
+    <div className="space-y-6 border-t border-border pt-6">
       <p className="font-semibold">Para quien viaja en auto</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {minutes('driveTimeMvd', 'En auto desde Montevideo')}

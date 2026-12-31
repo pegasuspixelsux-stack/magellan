@@ -41,12 +41,12 @@ export default function LeadInbox({ open, onClose, leads, loading, error, agentN
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-6 h-16 border-b border-[#000000]/5 shrink-0">
+        <div className="flex items-center justify-between px-6 h-16 border-b border-border shrink-0">
           <div>
             <h2 className="font-semibold tracking-tight">Lead inbox</h2>
-            <p className="text-xs text-[#515154]">{newCount} new · updates live</p>
+            <p className="text-xs text-muted">{newCount} new · updates live</p>
           </div>
-          <button onClick={onClose} aria-label="Close inbox" className="p-2 rounded-full hover:bg-[#F5F5F7]">
+          <button onClick={onClose} aria-label="Close inbox" className="p-2 rounded-full hover:bg-surface">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -56,7 +56,7 @@ export default function LeadInbox({ open, onClose, leads, loading, error, agentN
               {error}
             </p>
           ) : loading ? (
-            <p className="p-6 text-sm text-[#515154]">Loading leads…</p>
+            <p className="p-6 text-sm text-muted">Loading leads…</p>
           ) : (
             <LeadList leads={leads} agentName={agentName} />
           )}

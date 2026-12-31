@@ -22,13 +22,13 @@ export default function TripDetails({ property }: { property: Property }) {
 
   return (
     <section aria-label="Datos para tu viaje">
-      <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-4">Datos para tu viaje</h2>
+      <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Datos para tu viaje</h2>
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {rows.map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex gap-3">
-            <Icon className="w-5 h-5 shrink-0 text-[#1D1D1F]" strokeWidth={1.5} />
+            <Icon className="w-5 h-5 shrink-0 text-secondary" strokeWidth={1.5} />
             <div>
-              <dt className="text-xs uppercase tracking-wider font-semibold text-[#515154]">{label}</dt>
+              <dt className="text-xs uppercase tracking-wider font-semibold text-muted">{label}</dt>
               <dd className="text-sm">{value}</dd>
             </div>
           </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { propertyPath } from '@/src/lib/seo';
 import Link from 'next/link';
 import { Bath, Bed, ExternalLink, MapPin, Maximize, Pencil, Star, Trash2 } from 'lucide-react';
 import PropertyImage from '../PropertyImage';
@@ -18,7 +19,7 @@ const locationText = (p: Property) =>
 
 function Specs({ p }: { p: Property }) {
   return (
-    <div className="flex items-center gap-4 text-xs text-[#515154] font-medium">
+    <div className="flex items-center gap-4 text-xs text-muted font-medium">
       <span className="inline-flex items-center gap-1.5">
         <Bed className="w-4 h-4" /> {p.specs.bedrooms}
       </span>
@@ -48,17 +49,17 @@ function RowActions({
         aria-label={p.featured ? `Remove ${p.title} from featured` : `Feature ${p.title} on the homepage`}
         aria-pressed={Boolean(p.featured)}
         title={p.featured ? 'Featured on the homepage' : 'Feature on the homepage'}
-        className="p-2 rounded-full hover:bg-[#F5F5F7]"
+        className="p-2 rounded-full hover:bg-surface"
       >
-        <Star className={`w-4 h-4 ${p.featured ? 'fill-[#1D1D1F]' : ''}`} />
+        <Star className={`w-4 h-4 ${p.featured ? 'fill-primary' : ''}`} />
       </button>
       {p.status === 'active' && (
         <Link
-          href={`/properties/${p.id}`}
+          href={propertyPath(p)}
           target="_blank"
           aria-label={`View ${p.title} on the website`}
           title="View on website"
-          className="p-2 rounded-full hover:bg-[#F5F5F7]"
+          className="p-2 rounded-full hover:bg-surface"
         >
           <ExternalLink className="w-4 h-4" />
         </Link>
@@ -66,7 +67,7 @@ function RowActions({
       <Link
         href={`/dashboard/properties/${p.id}`}
         aria-label={`Edit ${p.title}`}
-        className="p-2 rounded-full hover:bg-[#F5F5F7]"
+        className="p-2 rounded-full hover:bg-surface"
       >
         <Pencil className="w-4 h-4" />
       </Link>
@@ -87,9 +88,9 @@ export function PropertyGrid({ properties, onDelete, onToggleFeatured }: ViewPro
       {properties.map((p) => (
         <article
           key={p.id}
-          className="group bg-white rounded-2xl border border-[#000000]/5 shadow-sm overflow-hidden transition-transform duration-500 hover:-translate-y-1"
+          className="group bg-white rounded-2xl border border-border shadow-sm overflow-hidden transition-transform duration-500 hover:-translate-y-1"
         >
-          <Link href={`/dashboard/properties/${p.id}`} className="block relative aspect-[4/3] bg-[#E5E5EA] overflow-hidden">
+          <Link href={`/dashboard/properties/${p.id}`} className="block relative aspect-[4/3] bg-surface overflow-hidden">
             {p.photos[0] && (
               <PropertyImage
                 src={p.photos[0].url}
@@ -110,18 +111,18 @@ export function PropertyGrid({ properties, onDelete, onToggleFeatured }: ViewPro
           </Link>
           <div className="p-5 space-y-3">
             <div>
-              <p className="text-xs uppercase tracking-wider text-[#515154] font-medium">
+              <p className="text-xs uppercase tracking-wider text-muted font-medium">
                 {operationLabels[p.operation]} · {typeLabels[p.type]}
               </p>
-              <h3 className="text-lg font-semibold tracking-tight truncate">
-                {p.featured && <Star aria-label="Featured" className="inline w-3.5 h-3.5 mr-1.5 -mt-0.5 fill-[#1D1D1F]" />}
+              <h3 className="text-lg font-semibold tracking-tight text-primary truncate">
+                {p.featured && <Star aria-label="Featured" className="inline w-3.5 h-3.5 mr-1.5 -mt-0.5 fill-primary" />}
                 {p.title}
               </h3>
-              <p className="text-sm text-[#515154] font-light inline-flex items-center gap-1.5">
+              <p className="text-sm text-muted font-light inline-flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 shrink-0" /> {locationText(p) || '—'}
               </p>
             </div>
-            <div className="flex items-center justify-between pt-3 border-t border-[#000000]/5">
+            <div className="flex items-center justify-between pt-3 border-t border-border">
               <Specs p={p} />
               <RowActions p={p} onDelete={onDelete} onToggleFeatured={onToggleFeatured} />
             </div>
@@ -134,10 +135,10 @@ export function PropertyGrid({ properties, onDelete, onToggleFeatured }: ViewPro
 
 export function PropertyTable({ properties, onDelete, onToggleFeatured }: ViewProps) {
   return (
-    <div className="bg-white rounded-2xl border border-[#000000]/5 shadow-sm overflow-x-auto">
+    <div className="bg-white rounded-2xl border border-border shadow-sm overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-xs uppercase tracking-wider text-[#515154]">
+          <tr className="text-left text-xs uppercase tracking-wider text-muted">
             <th className="font-semibold px-5 py-4">Property</th>
             <th className="font-semibold px-3 py-4 hidden md:table-cell">Type</th>
             <th className="font-semibold px-3 py-4 hidden lg:table-cell">Specs</th>
@@ -146,26 +147,26 @@ export function PropertyTable({ properties, onDelete, onToggleFeatured }: ViewPr
             <th className="px-5 py-4" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#000000]/5">
+        <tbody className="divide-y divide-border">
           {properties.map((p) => (
             <tr key={p.id}>
               <td className="px-5 py-3">
                 <div className="flex items-center gap-4 min-w-[220px]">
-                  <div className="relative w-16 h-12 rounded-xl bg-[#E5E5EA] overflow-hidden shrink-0">
+                  <div className="relative w-16 h-12 rounded-xl bg-surface overflow-hidden shrink-0">
                     {p.photos[0] && (
                       <PropertyImage src={p.photos[0].url} alt="" variant="thumb" sizes="64px" />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <Link href={`/dashboard/properties/${p.id}`} className="font-medium hover:underline truncate block">
-                      {p.featured && <Star aria-label="Featured" className="inline w-3.5 h-3.5 mr-1.5 -mt-0.5 fill-[#1D1D1F]" />}
+                    <Link href={`/dashboard/properties/${p.id}`} className="text-secondary font-medium hover:underline truncate block">
+                      {p.featured && <Star aria-label="Featured" className="inline w-3.5 h-3.5 mr-1.5 -mt-0.5 fill-primary" />}
                       {p.title}
                     </Link>
-                    <p className="text-xs text-[#515154] truncate">{locationText(p) || '—'}</p>
+                    <p className="text-xs text-muted truncate">{locationText(p) || '—'}</p>
                   </div>
                 </div>
               </td>
-              <td className="px-3 py-3 hidden md:table-cell text-[#515154]">
+              <td className="px-3 py-3 hidden md:table-cell text-muted">
                 {operationLabels[p.operation]} · {typeLabels[p.type]}
               </td>
               <td className="px-3 py-3 hidden lg:table-cell">

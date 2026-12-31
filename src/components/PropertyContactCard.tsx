@@ -8,8 +8,8 @@ import { createLead } from '../services/dbService';
 import type { Property } from '../types/firestore';
 
 const inputClass =
-  'w-full bg-[#FBFBFD] border border-[#000000]/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#1D1D1F] transition-colors';
-const labelClass = 'block text-xs uppercase tracking-wider font-semibold text-[#515154] mb-2';
+  'w-full bg-background border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary transition-colors';
+const labelClass = 'block text-xs uppercase tracking-wider font-semibold text-muted mb-2';
 
 /** The listing's agent phone, or a site-wide fallback number from the environment. */
 function whatsappLink(property: Property): string | null {
@@ -59,13 +59,13 @@ export default function PropertyContactCard({ property }: { property: Property }
   };
 
   return (
-    <aside className="bg-white rounded-2xl border border-[#000000]/5 shadow-sm p-6 md:p-8 lg:sticky lg:top-24">
+    <aside className="bg-white rounded-2xl border border-border shadow-sm p-6 md:p-8 lg:sticky lg:top-24">
       <div className="flex items-center gap-4 mb-6">
-        <div className="w-12 h-12 rounded-full bg-[#1D1D1F] text-white font-medium flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full bg-primary text-white font-medium flex items-center justify-center">
           {(property.agentName || 'C').charAt(0).toUpperCase()}
         </div>
         <div>
-          <p className="text-xs uppercase tracking-wider text-[#515154] font-semibold">Publicado por</p>
+          <p className="text-xs uppercase tracking-wider text-muted font-semibold">Publicado por</p>
           <p className="font-medium">{property.agentName || 'Propietario'}</p>
         </div>
       </div>
@@ -75,7 +75,7 @@ export default function PropertyContactCard({ property }: { property: Property }
       </div>
 
       {wa && !accepted ? (
-        <button type="button" disabled className="w-full inline-flex items-center justify-center gap-2 bg-[#1D1D1F] text-white py-3.5 rounded-xl text-sm font-medium opacity-40 cursor-not-allowed">
+        <button type="button" disabled className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white py-3.5 rounded-xl text-sm font-medium opacity-40 cursor-not-allowed">
           <MessageCircle className="w-4 h-4" /> Contactar propietario
         </button>
       ) : wa ? (
@@ -84,22 +84,22 @@ export default function PropertyContactCard({ property }: { property: Property }
           onClick={() => countStat(property.id, 'contacts')}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full inline-flex items-center justify-center gap-2 bg-[#1D1D1F] text-white py-3.5 rounded-xl text-sm font-medium hover:bg-[#333336] transition-all shadow-sm"
+          className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white py-3.5 rounded-xl text-sm font-medium hover:bg-primary/90 transition-all shadow-sm"
         >
           <MessageCircle className="w-4 h-4" /> Contactar propietario
         </a>
       ) : (
-        <p className="text-xs text-[#515154] bg-[#F5F5F7] rounded-xl px-4 py-3">
+        <p className="text-xs text-muted bg-surface rounded-xl px-4 py-3">
           WhatsApp no está disponible para esta propiedad. Podés enviar tu consulta abajo.
         </p>
       )}
 
-      <div className="flex items-center gap-3 my-6 text-xs uppercase tracking-widest text-[#86868B]">
-        <span className="h-px flex-1 bg-[#000000]/10" /> o <span className="h-px flex-1 bg-[#000000]/10" />
+      <div className="flex items-center gap-3 my-6 text-xs uppercase tracking-widest text-muted">
+        <span className="h-px flex-1 bg-border" /> o <span className="h-px flex-1 bg-border" />
       </div>
 
       {state === 'sent' ? (
-        <p role="status" className="text-sm text-green-700 bg-green-50 rounded-xl px-4 py-4">
+        <p role="status" className="text-sm text-success bg-success/10 rounded-xl px-4 py-4">
           Gracias: recibimos tu consulta.
         </p>
       ) : (
@@ -139,7 +139,7 @@ export default function PropertyContactCard({ property }: { property: Property }
           <button
             type="submit"
             disabled={state === 'sending' || !accepted}
-            className="w-full bg-white border border-[#1D1D1F] text-[#1D1D1F] py-3.5 rounded-xl text-sm font-medium hover:bg-[#1D1D1F] hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full bg-white border border-primary text-foreground py-3.5 rounded-xl text-sm font-medium hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <span>{state === 'sending' ? 'Enviando…' : 'Enviar consulta'}</span>
             <Send className="w-4 h-4" />

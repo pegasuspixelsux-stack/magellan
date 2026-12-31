@@ -33,7 +33,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
     };
   }, [id]);
 
-  if (loading) return <p className="text-sm text-[#515154]">Loading property…</p>;
+  if (loading) return <p className="text-sm text-muted">Loading property…</p>;
   if (error || !property) {
     return (
       <p role="alert" className="text-sm text-red-600">

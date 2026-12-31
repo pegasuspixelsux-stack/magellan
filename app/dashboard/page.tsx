@@ -33,43 +33,43 @@ export default function OverviewPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
         {stats.map(({ label, value, icon: Icon }) => (
           <div key={label} className={`${cardClass} p-6`}>
-            <span className="w-10 h-10 rounded-full bg-[#F5F5F7] flex items-center justify-center mb-4">
+            <span className="w-10 h-10 rounded-full bg-surface flex items-center justify-center mb-4">
               <Icon className="w-4 h-4" />
             </span>
             <p className="text-3xl font-semibold tracking-tight">{propsLoading && label !== 'New leads' ? '–' : value}</p>
-            <p className="text-xs uppercase tracking-wider text-[#515154] font-semibold mt-1">{label}</p>
+            <p className="text-xs uppercase tracking-wider text-muted font-semibold mt-1">{label}</p>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className={`${cardClass} overflow-hidden`}>
-          <div className="flex items-center justify-between px-6 py-5 border-b border-[#000000]/5">
+          <div className="flex items-center justify-between px-6 py-5 border-b border-border">
             <h2 className="font-semibold tracking-tight">Recent properties</h2>
-            <Link href="/dashboard/properties" className="text-xs inline-flex items-center gap-1 text-[#515154] hover:text-[#1D1D1F]">
+            <Link href="/dashboard/properties" className="text-xs inline-flex items-center gap-1 text-muted hover:text-foreground">
               View all <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           {propsError ? (
             <p role="alert" className="p-6 text-sm text-red-600">{propsError}</p>
           ) : propsLoading ? (
-            <p className="p-6 text-sm text-[#515154]">Loading…</p>
+            <p className="p-6 text-sm text-muted">Loading…</p>
           ) : items.length === 0 ? (
-            <p className="p-6 text-sm text-[#515154]">
+            <p className="p-6 text-sm text-muted">
               No properties yet.{' '}
-              <Link href="/dashboard/properties/new" className="underline underline-offset-2">Add your first listing</Link>.
+              <Link href="/dashboard/properties/new" className="text-secondary underline underline-offset-2">Add your first listing</Link>.
             </p>
           ) : (
-            <ul className="divide-y divide-[#000000]/5">
+            <ul className="divide-y divide-border">
               {items.slice(0, 5).map((p) => (
                 <li key={p.id}>
-                  <Link href={`/dashboard/properties/${p.id}`} className="flex items-center gap-4 p-4 hover:bg-[#FBFBFD] transition-colors">
-                    <div className="relative w-16 h-12 rounded-xl bg-[#E5E5EA] overflow-hidden shrink-0">
+                  <Link href={`/dashboard/properties/${p.id}`} className="flex items-center gap-4 p-4 hover:bg-background transition-colors">
+                    <div className="relative w-16 h-12 rounded-xl bg-surface overflow-hidden shrink-0">
                       {p.photos[0] && <PropertyImage src={p.photos[0].url} alt="" variant="thumb" sizes="64px" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium truncate">{p.title}</p>
-                      <p className="text-xs text-[#515154] truncate">
+                      <p className="text-xs text-muted truncate">
                         {formatMoney(p.price, p.currency)} · {[p.location.neighborhood, p.location.city].filter(Boolean).join(', ')}
                       </p>
                     </div>
@@ -82,16 +82,16 @@ export default function OverviewPage() {
         </section>
 
         <section className={`${cardClass} overflow-hidden`}>
-          <div className="flex items-center justify-between px-6 py-5 border-b border-[#000000]/5">
+          <div className="flex items-center justify-between px-6 py-5 border-b border-border">
             <h2 className="font-semibold tracking-tight">Latest leads</h2>
-            <Link href="/dashboard/leads" className="text-xs inline-flex items-center gap-1 text-[#515154] hover:text-[#1D1D1F]">
+            <Link href="/dashboard/leads" className="text-xs inline-flex items-center gap-1 text-muted hover:text-foreground">
               View all <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           {leadsError ? (
             <p role="alert" className="p-6 text-sm text-red-600">{leadsError}</p>
           ) : leadsLoading ? (
-            <p className="p-6 text-sm text-[#515154]">Loading…</p>
+            <p className="p-6 text-sm text-muted">Loading…</p>
           ) : (
             <LeadList leads={leads.slice(0, 3)} agentName={agent?.name ?? ''} />
           )}

@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/src/lib/seo';
 import Link from 'next/link';
 import LegalPage, { LegalSection } from '@/src/components/LegalPage';
 
-export const metadata: Metadata = {
-  title: 'Manual del Propietario | Magellan',
-  description: 'Requisitos de funcionalidad, equipamiento y cuidado para publicar tu propiedad en Magellan.',
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Manual del Propietario — Estándares de calidad',
+  description: 'Guía práctica para preparar tu propiedad de alquiler temporario en Uruguay: funcionalidad, equipamiento básico y recomendaciones para recibir huéspedes.',
+  path: '/manual-del-propietario',
+});
 
 export default function OwnerManualPage() {
   return (
@@ -14,6 +16,13 @@ export default function OwnerManualPage() {
       title="Manual del Propietario"
       intro="En Magellan no pedimos lujo: pedimos funcionalidad. Una casa sencilla, limpia, ordenada y bien equipada recibe mejores reseñas que una propiedad lujosa pero descuidada."
     >
+      <div className="py-8 text-sm text-muted leading-relaxed">
+        <p>
+          <strong className="text-foreground">Accesible, con estándar:</strong> en Magellan no pedimos lujo, pero las propiedades publicadas parten de
+          USD 50 por noche para asegurar condiciones funcionales y un perfil de huésped que cuide la casa.
+        </p>
+      </div>
+
       <LegalSection title="Descanso y clima">
         <ul>
           <li>Colchones firmes y en buen estado.</li>
@@ -71,10 +80,10 @@ export default function OwnerManualPage() {
         </ul>
       </LegalSection>
 
-      <section className="my-8 border-2 border-[#1D1D1F] p-5 md:p-6">
-        <h2 className="text-lg font-semibold tracking-tight mb-3">Objetos de valor, obras de arte y pertenencias personales</h2>
-        <div className="space-y-3 text-sm text-[#515154] leading-relaxed">
-          <p className="font-semibold text-[#1D1D1F]">
+      <section className="my-8 border-2 border-primary p-5 md:p-6">
+        <h2 className="text-lg font-semibold tracking-tight text-primary mb-3">Objetos de valor, obras de arte y pertenencias personales</h2>
+        <div className="space-y-3 text-sm text-muted leading-relaxed">
+          <p className="font-semibold text-foreground">
             Es una propiedad de renta, no un museo personal. Recomendamos retirar obras de arte, adornos frágiles, vajilla
             heredada, electrónicos costosos o cualquier objeto de valor sentimental o económico.
           </p>
@@ -96,8 +105,8 @@ export default function OwnerManualPage() {
           evidenciar naturalmente, y Magellan podrá suspender la publicación para proteger la experiencia de la comunidad.
         </p>
         <p className="flex flex-wrap gap-4">
-          <Link href="/como-publicar" className="underline">Cómo publicar tu propiedad</Link>
-          <Link href="/terminos" className="underline">Términos y condiciones</Link>
+          <Link href="/como-publicar" className="text-secondary underline">Cómo publicar tu propiedad</Link>
+          <Link href="/terminos" className="text-secondary underline">Términos y condiciones</Link>
         </p>
       </LegalSection>
     </LegalPage>

@@ -1,8 +1,8 @@
 /** "Calidad y acceso para todos": the platform's promise, on /nosotros and /como-publicar. */
 export default function QualityBlock() {
   return (
-    <div className="space-y-4 text-[#515154] leading-relaxed">
-      <h2 className="text-lg font-semibold tracking-tight text-[#1D1D1F]">Calidad y acceso para todos</h2>
+    <div className="space-y-4 text-muted leading-relaxed">
+      <h2 className="text-lg font-semibold tracking-tight text-primary text-foreground">Calidad y acceso para todos</h2>
       <p>
         En Magellan creemos que unas vacaciones o una escapada de fin de semana no deberían depender de pagar comisiones
         abusivas. Ya sea en José Ignacio, La Floresta, Neptunia o el interior del país, conectamos directamente a

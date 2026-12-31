@@ -38,8 +38,8 @@ export default function TeamSection({ className = '' }: { className?: string }) 
   return (
     <section id="team" className={`scroll-mt-16 bg-white py-20 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))] ${className}`}>
       <div className="max-w-xl mb-16">
-        <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-3">Nuestro equipo</h2>
-        <p className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
+        <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Nuestro equipo</h2>
+        <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
           Las personas detrás de cada residencia.
         </p>
       </div>
@@ -47,15 +47,15 @@ export default function TeamSection({ className = '' }: { className?: string }) 
         {team.map((member) => (
           <div key={member.name}>
             <div
-              className="aspect-square rounded-2xl bg-cover bg-center bg-[#E5E5EA] mb-4"
+              className="aspect-square rounded-2xl bg-cover bg-center bg-surface mb-4"
               style={{ backgroundImage: `url(${member.image})` }}
               role="img"
               aria-label={member.name}
             />
             <h3 className="text-base font-semibold tracking-tight">{member.name}</h3>
-            <p className="text-xs text-[#515154] font-light mt-1">{member.role}</p>
+            <p className="text-xs text-muted font-light mt-1">{member.role}</p>
             <div className="mt-3 flex flex-col gap-1 text-xs">
-              <a href={`mailto:${member.email}`} className="inline-flex items-center gap-1.5 text-[#1D1D1F] hover:text-[#515154] transition-colors break-all">
+              <a href={`mailto:${member.email}`} className="inline-flex items-center gap-1.5 text-foreground hover:text-muted transition-colors break-all">
                 <Mail className="w-3.5 h-3.5 shrink-0" />
                 <span>{member.email}</span>
               </a>
@@ -63,7 +63,7 @@ export default function TeamSection({ className = '' }: { className?: string }) 
                 href={whatsappUrl(member.phone, "Hola, quisiera hacer una consulta.") ?? `tel:${member.phone}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#1D1D1F] hover:text-[#515154] transition-colors"
+                className="inline-flex items-center gap-1.5 text-foreground hover:text-muted transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>WhatsApp {member.phone}</span>

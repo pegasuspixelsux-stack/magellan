@@ -73,7 +73,7 @@ export default function LeadsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Leads</h2>
-          <p className="text-sm text-[#515154] font-light">
+          <p className="text-sm text-muted font-light">
             Inquiries from the website contact form · {newCount} new
           </p>
         </div>
@@ -92,26 +92,26 @@ export default function LeadsPanel() {
 
       {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
 
-      <div className="bg-white rounded-3xl border border-[#000000]/5 overflow-hidden">
+      <div className="bg-white rounded-3xl border border-border overflow-hidden">
         {loading ? (
-          <p className="p-8 text-sm text-[#515154]">Loading leads…</p>
+          <p className="p-8 text-sm text-muted">Loading leads…</p>
         ) : visible.length === 0 ? (
-          <p className="p-8 text-sm text-[#515154]">No leads to show.</p>
+          <p className="p-8 text-sm text-muted">No leads to show.</p>
         ) : (
-          <ul className="divide-y divide-[#000000]/5">
+          <ul className="divide-y divide-border">
             {visible.map((lead) => (
               <li key={lead.id} className="p-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <p className="font-medium">
                     {lead.name || 'Unnamed'}{' '}
-                    <span className="text-xs text-[#515154] font-normal">
+                    <span className="text-xs text-muted font-normal">
                       {lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : ''}
                     </span>
                   </p>
-                  <a href={`mailto:${lead.email}`} className="text-sm text-[#515154] hover:text-[#1D1D1F] inline-flex items-center gap-1.5">
+                  <a href={`mailto:${lead.email}`} className="text-sm text-muted hover:text-foreground inline-flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5" /> {lead.email}
                   </a>
-                  <p className="text-xs uppercase tracking-wider text-[#515154] mt-2">{lead.property}</p>
+                  <p className="text-xs uppercase tracking-wider text-muted mt-2">{lead.property}</p>
                   {lead.message && <p className="text-sm font-light mt-1 whitespace-pre-line">{lead.message}</p>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -119,7 +119,7 @@ export default function LeadsPanel() {
                     value={lead.status}
                     onChange={(e) => setStatus(lead, e.target.value as LeadStatus)}
                     aria-label={`Status for ${lead.name || lead.email}`}
-                    className="bg-[#F5F5F7] rounded-full px-4 py-2 text-xs outline-none cursor-pointer"
+                    className="bg-surface rounded-full px-4 py-2 text-xs outline-none cursor-pointer"
                   >
                     {statuses.map((s) => (
                       <option key={s.value} value={s.value}>{s.label}</option>

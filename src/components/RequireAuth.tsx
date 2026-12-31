@@ -33,7 +33,7 @@ export default function RequireAuth({
 
   if (loading || !agent) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-[#515154]">
+      <div className="min-h-screen flex items-center justify-center text-sm text-muted">
         Loading…
       </div>
     );
@@ -41,7 +41,7 @@ export default function RequireAuth({
 
   if (!allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-[#515154]">
+      <div className="min-h-screen flex items-center justify-center text-sm text-muted">
         You don’t have permission to view this page.
       </div>
     );

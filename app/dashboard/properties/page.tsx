@@ -13,7 +13,7 @@ import { operationLabels, statusLabels, typeLabels } from '@/src/utils/format';
 import type { Property, PropertyOperation, PropertyStatus, PropertyType } from '@/src/types/firestore';
 
 const selectClass =
-  'bg-white border border-[#000000]/5 rounded-full px-4 py-2.5 text-xs outline-none cursor-pointer';
+  'bg-white border border-border rounded-full px-4 py-2.5 text-xs outline-none cursor-pointer';
 
 type View = 'grid' | 'table';
 const VIEW_KEY = 'dashboard-properties-view';
@@ -120,13 +120,13 @@ export default function PropertiesPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/dashboard/properties/import"
-              className="inline-flex items-center gap-2 bg-white border border-[#1D1D1F] text-[#1D1D1F] text-xs font-medium px-5 py-3 rounded-full hover:bg-[#1D1D1F] hover:text-white transition-all"
+              className="inline-flex items-center gap-2 bg-white border border-primary text-foreground text-xs font-medium px-5 py-3 rounded-full hover:bg-primary hover:text-white transition-all"
             >
               <FileSpreadsheet className="w-4 h-4" /> Import from Excel
             </Link>
           <Link
               href="/dashboard/properties/new"
-              className="inline-flex items-center gap-2 bg-[#1D1D1F] text-white text-xs font-medium px-5 py-3 rounded-full hover:bg-[#333336] transition-all"
+              className="inline-flex items-center gap-2 bg-primary text-white text-xs font-medium px-5 py-3 rounded-full hover:bg-primary/90 transition-all"
             >
               <Plus className="w-4 h-4" /> Add listing
             </Link>
@@ -160,7 +160,7 @@ export default function PropertiesPage() {
             <option key={v} value={v}>{l}</option>
           ))}
         </select>
-        <label className="inline-flex items-center gap-2 bg-white border border-[#000000]/5 rounded-full px-4 py-2.5 text-xs cursor-pointer">
+        <label className="inline-flex items-center gap-2 bg-white border border-border rounded-full px-4 py-2.5 text-xs cursor-pointer">
           <input type="checkbox" checked={featuredOnly} onChange={(e) => setFeaturedOnly(e.target.checked)} />
           Featured only
         </label>
@@ -173,13 +173,13 @@ export default function PropertiesPage() {
               setStatus('all');
               setNeighborhood('all');
             }}
-            className="text-xs underline underline-offset-2 text-[#515154] hover:text-[#1D1D1F]"
+            className="text-xs underline underline-offset-2 text-muted hover:text-foreground"
           >
             Reset
           </button>
         )}
 
-        <div className="ml-auto inline-flex rounded-full bg-white border border-[#000000]/5 p-1" role="group" aria-label="View">
+        <div className="ml-auto inline-flex rounded-full bg-white border border-border p-1" role="group" aria-label="View">
           {([
             ['grid', LayoutGrid, 'Grid'],
             ['table', Rows3, 'List'],
@@ -189,7 +189,7 @@ export default function PropertiesPage() {
               onClick={() => setView(key)}
               aria-pressed={view === key}
               className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-full transition-colors ${
-                view === key ? 'bg-[#1D1D1F] text-white' : 'text-[#515154] hover:bg-[#F5F5F7]'
+                view === key ? 'bg-primary text-white' : 'text-muted hover:bg-surface'
               }`}
             >
               <Icon className="w-4 h-4" /> {label}
@@ -199,7 +199,7 @@ export default function PropertiesPage() {
       </div>
 
       {featuredCount > MAX_FEATURED && (
-        <p className="mb-4 rounded-2xl bg-[#F5F5F7] px-5 py-3 text-sm">
+        <p className="mb-4 rounded-2xl bg-surface px-5 py-3 text-sm">
           {featuredCount} listings are featured, but only {MAX_FEATURED} are allowed. Remove the star from {featuredCount - MAX_FEATURED} of them; until then the hero shows the {MAX_FEATURED} most recent.
         </p>
       )}
@@ -211,10 +211,10 @@ export default function PropertiesPage() {
       )}
 
       {loading ? (
-        <p className="text-sm text-[#515154]">Loading properties…</p>
+        <p className="text-sm text-muted">Loading properties…</p>
       ) : filtered.length === 0 ? (
         <div className={`${cardClass} p-10 text-center`}>
-          <p className="text-sm text-[#515154]">
+          <p className="text-sm text-muted">
             {items.length === 0
               ? 'No properties yet. Add your first listing, or start with the nine sample properties from the website.'
               : 'No properties match these filters.'}
@@ -223,7 +223,7 @@ export default function PropertiesPage() {
             <button
               onClick={importSamples}
               disabled={importing}
-              className="mt-5 bg-[#1D1D1F] text-white text-xs font-medium px-6 py-3 rounded-full hover:bg-[#333336] transition-all disabled:opacity-50"
+              className="mt-5 bg-primary text-white text-xs font-medium px-6 py-3 rounded-full hover:bg-primary/90 transition-all disabled:opacity-50"
             >
               {importing ? 'Importing…' : 'Import sample properties'}
             </button>
@@ -240,14 +240,14 @@ export default function PropertiesPage() {
           <button
             onClick={loadMore}
             disabled={loadingMore}
-            className="text-xs font-medium px-6 py-3 rounded-full bg-white border border-[#000000]/5 hover:bg-[#F5F5F7] disabled:opacity-50"
+            className="text-xs font-medium px-6 py-3 rounded-full bg-white border border-border hover:bg-surface disabled:opacity-50"
           >
             {loadingMore ? 'Loading…' : 'Load more'}
           </button>
         </div>
       )}
       {hasFilters && hasMore && (
-        <p className="text-center text-xs text-[#515154] mt-3">Filters apply to the listings loaded so far.</p>
+        <p className="text-center text-xs text-muted mt-3">Filters apply to the listings loaded so far.</p>
       )}
     </>
   );

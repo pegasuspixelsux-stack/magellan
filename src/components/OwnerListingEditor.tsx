@@ -1,15 +1,17 @@
 'use client';
 
+import { propertyPath } from '@/src/lib/seo';
 import { useState } from 'react';
 import Link from 'next/link';
 import ImageUpload from './ImageUpload';
+import { MIN_NIGHT_USD, MIN_PRICE_HELP, MIN_WEEKEND_USD } from '../lib/searchOptions';
 import AvailabilityCalendar, { datesBetween, todayInUruguay } from './AvailabilityCalendar';
 import { confirmCalendar, updateOwnerListing } from '../services/dbService';
 import { baseServices, extraServices, type ExtraService } from '../lib/ownerServices';
 import type { Property } from '../types/firestore';
 
-const field = 'w-full border border-[#000000]/10 bg-white px-4 py-3 text-base';
-const heading = 'text-lg font-semibold tracking-tight mb-3';
+const field = 'w-full border border-border bg-white px-4 py-3 text-base';
+const heading = 'text-lg font-semibold tracking-tight text-primary mb-3';
 const prices = [
   ['pricePerDayUsd', 'Precio por día (USD)'],
   ['pricePerWeekendUsd', 'Fin de semana, 2 noches (USD)'],
@@ -38,6 +40,7 @@ export default function OwnerListingEditor({ property }: { property: Property })
     setState('dirty');
   };
 
+  const [priceError, setPriceError] = useState('');
   const [calendarDirty, setCalendarDirty] = useState(false);
   const [confirmed, setConfirmed] = useState<'' | 'ok' | 'error'>('');
   const confirm = async () => {
@@ -52,6 +55,12 @@ export default function OwnerListingEditor({ property }: { property: Property })
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    const tooLow = (key: string, min: number) => rates[key] !== '' && Number(rates[key]) < min;
+    if (tooLow('pricePerDayUsd', MIN_NIGHT_USD) || tooLow('pricePerWeekendUsd', MIN_WEEKEND_USD)) {
+      setPriceError(`${MIN_PRICE_HELP} El fin de semana (2 noches) parte de USD ${MIN_WEEKEND_USD}.`);
+      return;
+    }
+    setPriceError('');
     setState('saving');
     const today = todayInUruguay();
     try {
@@ -71,29 +80,29 @@ export default function OwnerListingEditor({ property }: { property: Property })
   };
 
   return (
-    <form onSubmit={save} onChange={() => setState('dirty')} className="border border-[#000000]/10 bg-white p-5 md:p-8 space-y-10">
+    <form onSubmit={save} onChange={() => setState('dirty')} className="border border-border bg-white p-5 md:p-8 space-y-10">
       <div>
         <h2 className="text-2xl font-semibold tracking-tight">{property.title}</h2>
-        <Link href={`/properties/${property.id}`} className="text-sm underline">Ver la ficha pública</Link>
+        <Link href={propertyPath(property)} className="text-secondary text-sm underline">Ver la ficha pública</Link>
       </div>
 
       <section>
         <h3 className={heading}>Disponibilidad</h3>
         <div className="grid grid-cols-2 gap-2 mb-3">
           {([['busy', 'Marcar ocupado'], ['free', 'Marcar disponible']] as const).map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className={`py-3 text-sm font-medium border border-[#000000]/10 ${mode === value ? 'bg-[#1D1D1F] text-white' : ''}`}>
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className={`py-3 text-sm font-medium border border-border ${mode === value ? 'bg-secondary text-white' : ''}`}>
               {label}
             </button>
           ))}
         </div>
-        <p className="mb-3 text-sm text-[#515154]" role="status">
+        <p className="mb-3 text-sm text-muted" role="status">
           {start ? 'Ahora tocá el último día del rango.' : 'Tocá el primer día y después el último. Para un solo día, tocalo dos veces.'}
         </p>
         <AvailabilityCalendar booked={booked} selected={start} onPick={pick} />
-        <button type="button" onClick={confirm} className="mt-3 w-full border border-[#1D1D1F] py-3 text-sm font-medium">
+        <button type="button" onClick={confirm} className="mt-3 w-full border border-primary py-3 text-sm font-medium">
           Confirmar que sigue actualizado
         </button>
-        {confirmed === 'ok' && <p role="status" className="mt-2 text-sm text-green-700">Listo: calendario confirmado hoy.</p>}
+        {confirmed === 'ok' && <p role="status" className="mt-2 text-sm text-success">Listo: calendario confirmado hoy.</p>}
         {confirmed === 'error' && <p role="alert" className="mt-2 text-sm text-red-600">No se pudo confirmar. Probá de nuevo.</p>}
       </section>
 
@@ -109,7 +118,7 @@ export default function OwnerListingEditor({ property }: { property: Property })
                   type="button"
                   disabled={photos.length === 1}
                   onClick={() => { setPhotos((current) => current.filter((p) => p.url !== photo.url)); setState('dirty'); }}
-                  className="mt-1 w-full border border-[#000000]/10 py-1 text-xs disabled:opacity-40"
+                  className="mt-1 w-full border border-border py-1 text-xs disabled:opacity-40"
                 >
                   Quitar
                 </button>
@@ -118,14 +127,14 @@ export default function OwnerListingEditor({ property }: { property: Property })
           </ul>
         )}
         <ImageUpload spanish multiple onUploaded={({ url, fileId }) => { setPhotos((current) => [...current, { url, fileId }]); setState('dirty'); }} />
-        <p className="mt-2 text-xs text-[#515154]">Las fotos nuevas y las quitadas se aplican al guardar.</p>
+        <p className="mt-2 text-xs text-muted">Las fotos nuevas y las quitadas se aplican al guardar.</p>
       </section>
 
       <section>
         <h3 className={heading}>Servicios incluidos</h3>
         <div className="space-y-2 text-sm">
           {baseServices.map((label) => (
-            <label key={label} className="flex items-center gap-3 text-[#515154]">
+            <label key={label} className="flex items-center gap-3 text-muted">
               <input type="checkbox" checked disabled /> {label}
             </label>
           ))}
@@ -140,12 +149,12 @@ export default function OwnerListingEditor({ property }: { property: Property })
             </label>
           ))}
         </div>
-        <div className="mt-4 bg-[#F5F5F7] p-4">
+        <div className="mt-4 bg-surface p-4">
           {services.length > 0 && (
             <p className="text-sm mb-3">
               Según el Decreto 338/026, al incluir servicios adicionales durante la estadía debés inscribir tu propiedad en
               el Ministerio de Turismo y exhibir tu número. Si preferís no incluirlos, podés derivar a los huéspedes a
-              nuestro <Link href="/servicios" className="underline">Directorio de Servicios</Link> externos.
+              nuestro <Link href="/servicios" className="text-secondary underline">Directorio de Servicios</Link> externos.
             </p>
           )}
             <label className="block text-sm font-semibold">
@@ -157,22 +166,24 @@ export default function OwnerListingEditor({ property }: { property: Property })
 
       <section>
         <h3 className={heading}>Tarifas</h3>
+        <p className="mb-3 text-sm text-muted">{MIN_PRICE_HELP}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {prices.map(([key, label]) => (
             <label key={key} className="block text-sm">
               {label}
-              <input type="number" min={1} step="any" value={rates[key]} onChange={(e) => setRates({ ...rates, [key]: e.target.value })} className={`${field} mt-1`} />
+              <input type="number" min={key === 'pricePerDayUsd' ? MIN_NIGHT_USD : key === 'pricePerWeekendUsd' ? MIN_WEEKEND_USD : 1} step="any" value={rates[key]} onChange={(e) => setRates({ ...rates, [key]: e.target.value })} className={`${field} mt-1`} />
             </label>
           ))}
         </div>
       </section>
 
       <div>
-        <button type="submit" disabled={state === 'saving'} className="w-full bg-[#1D1D1F] py-3.5 text-sm font-medium text-white disabled:opacity-50">
+        {priceError && <p role="alert" className="mb-2 text-sm text-red-600">{priceError}</p>}
+        <button type="submit" disabled={state === 'saving'} className="w-full bg-primary py-3.5 text-sm font-medium text-white disabled:opacity-50">
           {state === 'saving' ? 'Guardando…' : 'Guardar cambios'}
         </button>
-        {state === 'dirty' && <p className="mt-2 text-sm text-[#515154]">Tenés cambios sin guardar.</p>}
-        {state === 'saved' && <p role="status" className="mt-2 text-sm text-green-700">Cambios guardados.</p>}
+        {state === 'dirty' && <p className="mt-2 text-sm text-muted">Tenés cambios sin guardar.</p>}
+        {state === 'saved' && <p role="status" className="mt-2 text-sm text-success">Cambios guardados.</p>}
         {state === 'error' && <p role="alert" className="mt-2 text-sm text-red-600">No se pudo guardar. Probá de nuevo.</p>}
       </div>
     </form>

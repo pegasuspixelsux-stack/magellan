@@ -20,7 +20,7 @@ export default function ReviewForm({ onSubmit }: { onSubmit: (review: ReviewDraf
   const [images, setImages] = useState<File[]>([]);
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const missingPhoto = images.length === 0;
-  const field = 'w-full border border-[#000000]/10 bg-white px-4 py-3 text-base';
+  const field = 'w-full border border-border bg-white px-4 py-3 text-base';
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,8 +49,8 @@ export default function ReviewForm({ onSubmit }: { onSubmit: (review: ReviewDraf
         Fotos (obligatorio)
         <input type="file" accept="image/*" multiple required onChange={(e) => setImages(Array.from(e.target.files ?? []).filter((f) => f.type.startsWith('image/')))} className="mt-1 block w-full text-sm" />
       </label>
-      {missingPhoto && <p className="text-sm text-[#515154]">Subí al menos una foto para publicar tu reseña.</p>}
-      <button type="submit" disabled={missingPhoto || state === 'sending'} className="w-full bg-[#1D1D1F] py-3 text-sm font-medium text-white disabled:opacity-40">
+      {missingPhoto && <p className="text-sm text-muted">Subí al menos una foto para publicar tu reseña.</p>}
+      <button type="submit" disabled={missingPhoto || state === 'sending'} className="w-full bg-primary py-3 text-sm font-medium text-white disabled:opacity-40">
         {state === 'sending' ? 'Enviando…' : 'Publicar reseña'}
       </button>
       {state === 'error' && <p role="alert" className="text-sm text-red-600">No se pudo enviar. Probá de nuevo.</p>}

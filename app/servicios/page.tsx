@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/src/lib/seo';
 import Link from 'next/link';
 import LegalPage, { LegalSection } from '@/src/components/LegalPage';
 
-export const metadata: Metadata = {
-  title: 'Directorio de Servicios | Magellan',
-  description: 'Proveedores locales independientes y empresas administradoras para propiedades en alquiler.',
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Directorio de Servicios Locales para Alquileres',
+  description: 'Proveedores independientes de limpieza, ropa blanca, piscinas, parques y empresas administradoras en la costa uruguaya y el interior.',
+  path: '/servicios',
+});
 
 const categories = ['Limpieza', 'Ropa blanca', 'Piscinas', 'Jardinería y parques', 'Mantenimiento', 'Recepción'];
 const empty = <p className="italic">Todavía no hay proveedores publicados en esta categoría.</p>;
@@ -17,10 +19,10 @@ export default function ServicesPage() {
       title="Directorio de Servicios"
       intro="Proveedores locales independientes. Los contratás, pagás y coordinás directamente con ellos."
     >
-      <section className="my-8 border-2 border-[#1D1D1F] p-5 md:p-6">
-        <span className="inline-block bg-[#1D1D1F] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">Destacado</span>
-        <h2 className="mt-3 text-lg font-semibold tracking-tight">Empresas Administradoras (Gestión Integral)</h2>
-        <div className="mt-3 space-y-3 text-sm text-[#515154] leading-relaxed">
+      <section className="my-8 border-2 border-primary p-5 md:p-6">
+        <span className="inline-block bg-accent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-foreground">Destacado</span>
+        <h2 className="mt-3 text-lg font-semibold tracking-tight text-primary">Empresas Administradoras (Gestión Integral)</h2>
+        <div className="mt-3 space-y-3 text-sm text-muted leading-relaxed">
           <p>
             Empresas independientes que se encargan de la operación física y la gestión de propiedades para dueños que
             desean delegar.
@@ -42,10 +44,10 @@ export default function ServicesPage() {
 
       <LegalSection title="¿Ofrecés un servicio?">
         <p>Publicá tu empresa por USD 50 por mes, sin comisiones.</p>
-        <Link href="/contacto#contact" className="inline-block bg-[#1D1D1F] text-white text-sm font-medium px-6 py-3">
+        <Link href="/contacto#contact" className="inline-block bg-primary text-white text-sm font-medium px-6 py-3">
           Quiero publicar mi servicio
         </Link>
-        <p><Link href="/terminos" className="underline">Términos y condiciones</Link></p>
+        <p><Link href="/terminos" className="text-secondary underline">Términos y condiciones</Link></p>
       </LegalSection>
     </LegalPage>
   );

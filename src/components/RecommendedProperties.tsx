@@ -49,8 +49,8 @@ export default function RecommendedProperties({
     <section aria-label={title} className={`max-w-7xl mx-auto px-6 ${className}`}>
       <div className="flex items-end justify-between gap-4 mb-10">
         <div>
-          <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-3">{eyebrow}</h2>
-          <p className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{title}</p>
+          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">{eyebrow}</h2>
+          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{title}</p>
         </div>
         <div className="hidden sm:flex items-center gap-3">
           <button
@@ -58,7 +58,7 @@ export default function RecommendedProperties({
             onClick={() => scroll(-1)}
             disabled={!canPrev}
             aria-label="Propiedades anteriores"
-            className="w-11 h-11 rounded-full bg-white border border-[#000000]/5 flex items-center justify-center hover:bg-[#F5F5F7] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -67,7 +67,7 @@ export default function RecommendedProperties({
             onClick={() => scroll(1)}
             disabled={!canNext}
             aria-label="Propiedades siguientes"
-            className="w-11 h-11 rounded-full bg-white border border-[#000000]/5 flex items-center justify-center hover:bg-[#F5F5F7] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -82,10 +82,10 @@ export default function RecommendedProperties({
         {properties.map((p) => {
           // Square card: a 4:3 photo takes the top 75%, the text gets the remaining 25%.
           const cardClass =
-            'group aspect-square rounded-2xl overflow-hidden bg-white border border-[#000000]/5 flex flex-col transition-transform duration-500 hover:-translate-y-1';
+            'group aspect-square rounded-2xl overflow-hidden bg-white border border-border flex flex-col transition-transform duration-500 hover:-translate-y-1';
           const content = (
             <>
-              <div className="relative w-full aspect-[4/3] shrink-0 overflow-hidden bg-[#E5E5EA]">
+              <div className="relative w-full aspect-[4/3] shrink-0 overflow-hidden bg-surface">
                 <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
                   <PropertyImage
                     src={p.image}
@@ -103,8 +103,8 @@ export default function RecommendedProperties({
               </div>
               <div className="flex-1 min-h-0 flex flex-col justify-center px-3 leading-4">
                 <h3 className="truncate text-sm font-semibold tracking-tight">{p.title}</h3>
-                <p className="truncate text-[10px] text-[#515154] font-medium tracking-wide uppercase">{p.location}</p>
-                <div className="flex items-center gap-x-3 overflow-hidden whitespace-nowrap text-[10px] text-[#515154] font-medium">
+                <p className="truncate text-[10px] text-muted font-medium tracking-wide uppercase">{p.location}</p>
+                <div className="flex items-center gap-x-3 overflow-hidden whitespace-nowrap text-[10px] text-muted font-medium">
                   <div className="flex items-center space-x-1">
                     <Bed className="w-3 h-3" />
                     <span>{p.beds} Dorm.</span>

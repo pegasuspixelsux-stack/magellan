@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/src/lib/seo';
 import Link from 'next/link';
 import QualityBlock from '@/src/components/QualityBlock';
 import LegalPage, { LegalSection } from '@/src/components/LegalPage';
 
-export const metadata: Metadata = {
-  title: 'Cómo publicar tu propiedad | Magellan',
-  description: 'Guía para propietarios: cómo publicar, qué buscan los huéspedes, planes y precios.',
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Cómo publicar tu propiedad — Planes y precios',
+  description: 'Publicá tu casa en la costa uruguaya, chacra o estancia turística en Magellan. 0% comisión, trato directo y planes transparentes.',
+  path: '/como-publicar',
+});
 
 const plans = [
   { name: 'Standard', detail: 'Propiedades hasta USD 500.000', price: 'USD 24,99', yearly: 'USD 249,90' },
@@ -23,6 +25,10 @@ export default function HowToPublishPage() {
       intro="Publicamos. Vos gestionás. Magellan es un directorio digital de alquileres de campo y playa en Uruguay, desde Canelones, Maldonado y Rocha: sin comisión y con trato directo entre vos y el huésped."
     >
       <LegalSection title="1. El estándar de una buena publicación">
+        <p>
+          <strong>Accesible, con estándar:</strong> en Magellan no pedimos lujo, pero las propiedades publicadas parten de
+          USD 50 por noche para asegurar condiciones funcionales y un perfil de huésped que cuide la casa.
+        </p>
         <ul>
           <li><strong>Fotos reales con luz natural:</strong> dormitorios, baños, cocina, parrillero, exteriores y frente o entrada.</li>
           <li><strong>Datos exactos:</strong> cantidad y tamaño de las camas, baños, escaleras y distancia a la playa o a la ruta principal.</li>
@@ -43,6 +49,10 @@ export default function HowToPublishPage() {
 
       <LegalSection title="3. Referencia de precios">
         <p>
+          <strong>Accesible, con estándar:</strong> en Magellan no pedimos lujo, pero las propiedades publicadas parten de
+          USD 50 por noche para asegurar condiciones funcionales y un perfil de huésped que cuide la casa.
+        </p>
+        <p>
           Magellan ofrece rangos de referencia del mercado para la zona. Son orientativos:{' '}
           <strong>cada propietario fija libremente sus tarifas y condiciones</strong>.
         </p>
@@ -57,7 +67,7 @@ export default function HowToPublishPage() {
         <p><strong>0% de comisión y 3 meses gratis durante el lanzamiento.</strong></p>
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-[#1D1D1F] text-[#1D1D1F]">
+            <tr className="border-b border-primary text-foreground">
               <th scope="col" className="py-2 pr-3 font-semibold">Plan</th>
               <th scope="col" className="py-2 text-right font-semibold">Por mes</th>
               <th scope="col" className="py-2 pl-3 text-right font-semibold">Plan anual</th>
@@ -65,13 +75,13 @@ export default function HowToPublishPage() {
           </thead>
           <tbody>
             {plans.map((plan) => (
-              <tr key={plan.name} className="border-b border-[#000000]/10">
+              <tr key={plan.name} className="border-b border-border">
                 <th scope="row" className="py-3 pr-3 font-normal">
                   <strong className="block">{plan.name}</strong>
                   {plan.detail}
                 </th>
-                <td className="py-3 text-right whitespace-nowrap font-semibold text-[#1D1D1F]">{plan.price}</td>
-                <td className="py-3 pl-3 text-right whitespace-nowrap font-semibold text-[#1D1D1F]">{plan.yearly}</td>
+                <td className="py-3 text-right whitespace-nowrap font-semibold text-foreground">{plan.price}</td>
+                <td className="py-3 pl-3 text-right whitespace-nowrap font-semibold text-foreground">{plan.yearly}</td>
               </tr>
             ))}
           </tbody>
@@ -101,18 +111,18 @@ export default function HowToPublishPage() {
           tu número de registro en el formulario de la propiedad.
         </p>
         <p>
-          Más detalles en los <Link href="/terminos" className="underline">Términos y condiciones</Link>.
+          Más detalles en los <Link href="/terminos" className="text-secondary underline">Términos y condiciones</Link>.
         </p>
       </LegalSection>
 
       <div className="py-8">
-        <div className="border-2 border-[#1D1D1F] p-5 md:p-6">
-          <p className="text-sm text-[#515154] leading-relaxed">
+        <div className="border-2 border-primary p-5 md:p-6">
+          <p className="text-sm text-muted leading-relaxed">
             ¿Querés saber exactamente cómo preparar tu casa antes de publicar? Consultá el{' '}
-            <strong className="text-[#1D1D1F]">Manual del Propietario</strong> con todos los requerimientos de
+            <strong className="text-foreground">Manual del Propietario</strong> con todos los requerimientos de
             funcionalidad, equipamiento y cuidado de tus bienes.
           </p>
-          <Link href="/manual-del-propietario" className="mt-4 inline-block bg-[#1D1D1F] text-white text-sm font-medium px-6 py-3">
+          <Link href="/manual-del-propietario" className="mt-4 inline-block bg-primary text-white text-sm font-medium px-6 py-3">
             Ver Manual del Propietario →
           </Link>
         </div>
@@ -123,7 +133,7 @@ export default function HowToPublishPage() {
       </div>
 
       <LegalSection title="¿Listo para publicar?">
-        <Link href="/contacto#contact" className="inline-block bg-[#1D1D1F] text-white text-sm font-medium px-6 py-3">
+        <Link href="/contacto#contact" className="inline-block bg-primary text-white text-sm font-medium px-6 py-3">
           Quiero publicar mi propiedad
         </Link>
       </LegalSection>

@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   // Without this, Next.js blocks its dev scripts for any host except localhost, the page
   // never hydrates, and buttons and links added by JavaScript don't work. Dev only.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
+  // Property pages moved; links already shared keep working.
+  async redirects() {
+    return [{ source: "/properties/:id", destination: "/propiedades/:id", permanent: true }];
+  },
 };
 
 export default nextConfig;

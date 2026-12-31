@@ -8,8 +8,8 @@ import { auth, db, withSecondaryAuth } from '@/lib/firebase';
 import type { StaffUser, UserRole } from '@/lib/types';
 
 const inputClass =
-  'w-full bg-[#FBFBFD] border border-[#000000]/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#1D1D1F]';
-const labelClass = 'block text-xs uppercase tracking-wider font-semibold text-[#515154] mb-1.5';
+  'w-full bg-background border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary';
+const labelClass = 'block text-xs uppercase tracking-wider font-semibold text-muted mb-1.5';
 
 export default function UsersPanel({ currentUserId }: { currentUserId: string }) {
   const [users, setUsers] = useState<StaffUser[]>([]);
@@ -113,42 +113,42 @@ export default function UsersPanel({ currentUserId }: { currentUserId: string })
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Users</h2>
-          <p className="text-sm text-[#515154] font-light">
+          <p className="text-sm text-muted font-light">
             Admins manage everything. Agents manage listings and leads. Deactivated users are blocked from signing in.
           </p>
         </div>
         <button
           onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-2 bg-[#1D1D1F] text-white text-xs font-medium px-5 py-3 rounded-full hover:bg-[#333336]"
+          className="inline-flex items-center gap-2 bg-primary text-white text-xs font-medium px-5 py-3 rounded-full hover:bg-primary/90"
         >
           <Plus className="w-4 h-4" /> Add user
         </button>
       </div>
 
       {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
-      {notice && <p role="status" className="mb-4 text-sm text-green-700">{notice}</p>}
+      {notice && <p role="status" className="mb-4 text-sm text-success">{notice}</p>}
 
-      <div className="bg-white rounded-3xl border border-[#000000]/5 overflow-hidden">
+      <div className="bg-white rounded-3xl border border-border overflow-hidden">
         {loading ? (
-          <p className="p-8 text-sm text-[#515154]">Loading users…</p>
+          <p className="p-8 text-sm text-muted">Loading users…</p>
         ) : (
-          <ul className="divide-y divide-[#000000]/5">
+          <ul className="divide-y divide-border">
             {users.map((u) => {
               const isSelf = u.id === currentUserId;
               return (
                 <li key={u.id} className="p-4 flex flex-wrap items-center gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium truncate">
-                      {u.name || u.email} {isSelf && <span className="text-xs text-[#515154] font-normal">(you)</span>}
+                      {u.name || u.email} {isSelf && <span className="text-xs text-muted font-normal">(you)</span>}
                     </p>
-                    <p className="text-xs text-[#515154] truncate">{u.email}</p>
+                    <p className="text-xs text-muted truncate">{u.email}</p>
                   </div>
                   <select
                     value={u.role}
                     disabled={isSelf}
                     onChange={(e) => update(u, { role: e.target.value as UserRole })}
                     aria-label={`Role for ${u.email}`}
-                    className="bg-[#F5F5F7] rounded-full px-4 py-2 text-xs outline-none cursor-pointer disabled:opacity-50"
+                    className="bg-surface rounded-full px-4 py-2 text-xs outline-none cursor-pointer disabled:opacity-50"
                   >
                     <option value="admin">Admin</option>
                     <option value="agent">Agent</option>
@@ -157,7 +157,7 @@ export default function UsersPanel({ currentUserId }: { currentUserId: string })
                     onClick={() => update(u, { active: !u.active })}
                     disabled={isSelf}
                     className={`text-xs px-4 py-2 rounded-full disabled:opacity-50 ${
-                      u.active ? 'bg-green-50 text-green-700' : 'bg-[#F5F5F7] text-[#515154]'
+                      u.active ? 'bg-success/10 text-success' : 'bg-surface text-muted'
                     }`}
                   >
                     {u.active ? 'Active' : 'Deactivated'}
@@ -166,7 +166,7 @@ export default function UsersPanel({ currentUserId }: { currentUserId: string })
                     onClick={() => resetPassword(u)}
                     aria-label={`Send password reset to ${u.email}`}
                     title="Send password reset email"
-                    className="p-2 rounded-full hover:bg-[#F5F5F7]"
+                    className="p-2 rounded-full hover:bg-surface"
                   >
                     <KeyRound className="w-4 h-4" />
                   </button>
@@ -181,8 +181,8 @@ export default function UsersPanel({ currentUserId }: { currentUserId: string })
         <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center overflow-y-auto p-6">
           <form onSubmit={create} className="bg-white rounded-3xl w-full max-w-md p-8 space-y-5 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold tracking-tight">Add user</h3>
-              <button type="button" onClick={() => setAdding(false)} aria-label="Close" className="p-2 rounded-full hover:bg-[#F5F5F7]">
+              <h3 className="text-lg font-semibold tracking-tight text-primary">Add user</h3>
+              <button type="button" onClick={() => setAdding(false)} aria-label="Close" className="p-2 rounded-full hover:bg-surface">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -206,10 +206,10 @@ export default function UsersPanel({ currentUserId }: { currentUserId: string })
               </select>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button type="button" onClick={() => setAdding(false)} className="text-sm px-5 py-2.5 rounded-full hover:bg-[#F5F5F7]">
+              <button type="button" onClick={() => setAdding(false)} className="text-sm px-5 py-2.5 rounded-full hover:bg-surface">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="bg-[#1D1D1F] text-white text-sm font-medium px-6 py-2.5 rounded-full hover:bg-[#333336] disabled:opacity-50">
+              <button type="submit" disabled={saving} className="bg-primary text-white text-sm font-medium px-6 py-2.5 rounded-full hover:bg-primary/90 disabled:opacity-50">
                 {saving ? 'Creating…' : 'Create user'}
               </button>
             </div>

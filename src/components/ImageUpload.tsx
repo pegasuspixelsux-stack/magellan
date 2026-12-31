@@ -171,7 +171,7 @@ export default function ImageUpload({
           if (!busy) void handleFiles(e.dataTransfer.files);
         }}
         className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center text-sm transition-colors cursor-pointer ${
-          dragging ? 'border-[#1D1D1F] bg-[#F5F5F7]' : 'border-[#000000]/15 hover:border-[#000000]/40'
+          dragging ? 'border-primary bg-surface' : 'border-border hover:border-primary/40'
         } ${busy ? 'opacity-70 cursor-wait' : ''}`}
       >
         {busy ? (
@@ -188,7 +188,7 @@ export default function ImageUpload({
             <span>
               <span className="font-medium">{spanish ? 'Tocá para subir' : 'Click to upload'}</span> {spanish ? 'o arrastrá una foto' : 'or drag a photo here'}
             </span>
-            <span className="text-xs text-[#515154]">{spanish ? 'Se optimizan automáticamente' : 'Converted to WebP under 1 MB automatically'}</span>
+            <span className="text-xs text-muted">{spanish ? 'Se optimizan automáticamente' : 'Converted to WebP under 1 MB automatically'}</span>
           </>
         )}
         <input

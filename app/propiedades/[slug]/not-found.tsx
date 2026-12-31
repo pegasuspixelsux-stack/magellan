@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 // High-contrast 404 for properties that don't exist or aren't publicly listed.
 export default function PropertyNotFound() {
   return (
-    <main className="min-h-screen bg-[#1D1D1F] text-white flex items-center justify-center px-6 font-sans antialiased">
+    <main className="min-h-screen bg-primary text-white flex items-center justify-center px-6 font-sans antialiased">
       <div className="max-w-lg text-center">
         <p className="text-xs uppercase tracking-widest text-white/50 font-semibold mb-6">Magellan.</p>
         <h1 className="text-6xl sm:text-7xl lg:text-9xl font-semibold tracking-tight mb-6">404</h1>

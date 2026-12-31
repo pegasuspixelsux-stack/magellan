@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Panel de propietario | Magellan',
+  title: 'Panel de propietario',
   robots: { index: false, follow: false },
 };
 

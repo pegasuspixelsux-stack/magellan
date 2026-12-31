@@ -143,7 +143,7 @@ export default function ImportPropertiesPage() {
         title="Import from Excel"
         description="Upload an .xlsx file with one listing per row. Every listing is checked before anything is created."
         action={
-          <Link href="/dashboard/properties" className="text-sm text-[#515154] hover:text-[#1D1D1F] underline underline-offset-4">
+          <Link href="/dashboard/properties" className="text-secondary text-sm text-muted hover:text-foreground underline underline-offset-4">
             Back to properties
           </Link>
         }
@@ -152,21 +152,21 @@ export default function ImportPropertiesPage() {
       <div className="space-y-6 max-w-3xl">
         <div className={`${cardClass} p-6 space-y-4`}>
           <h2 className="text-sm font-semibold">1. Download the template</h2>
-          <p className="text-sm text-[#515154] font-light">
+          <p className="text-sm text-muted font-light">
             It has the columns the importer understands, one example row and a hint under each column. Replace the example with your
             listings. Photos are links (URLs) separated by a space or comma.
           </p>
           <button
             type="button"
             onClick={downloadTemplate}
-            className="inline-flex items-center gap-2 bg-white border border-[#1D1D1F] text-[#1D1D1F] text-xs font-medium px-5 py-3 rounded-full hover:bg-[#1D1D1F] hover:text-white transition-all"
+            className="inline-flex items-center gap-2 bg-white border border-primary text-foreground text-xs font-medium px-5 py-3 rounded-full hover:bg-primary hover:text-white transition-all"
           >
             <Download className="w-4 h-4" /> Download template (.xlsx)
           </button>
           <button
             type="button"
             onClick={downloadSample}
-            className="ml-3 inline-flex items-center gap-2 text-xs font-medium text-[#1D1D1F] underline underline-offset-4 hover:text-[#515154]"
+            className="ml-3 inline-flex items-center gap-2 text-xs font-medium text-foreground underline underline-offset-4 hover:text-muted"
           >
             <FileSpreadsheet className="w-4 h-4" /> Download sample file with 9 listings
           </button>
@@ -174,7 +174,7 @@ export default function ImportPropertiesPage() {
 
         <div className={`${cardClass} p-6 space-y-4`}>
           <h2 className="text-sm font-semibold">2. Upload your file</h2>
-          <label className="flex flex-col items-center justify-center gap-2 border border-dashed border-[#000000]/20 rounded-xl py-10 cursor-pointer hover:bg-[#F5F5F7] transition-colors text-sm text-[#515154]">
+          <label className="flex flex-col items-center justify-center gap-2 border border-dashed border-border rounded-xl py-10 cursor-pointer hover:bg-surface transition-colors text-sm text-muted">
             {fileName ? <FileSpreadsheet className="w-6 h-6" /> : <Upload className="w-6 h-6" />}
             <span>{fileName || 'Choose an .xlsx file'}</span>
             <input
@@ -191,8 +191,8 @@ export default function ImportPropertiesPage() {
         {rows.length > 0 && (
           <div className={`${cardClass} p-6 space-y-5`}>
             <h2 className="text-sm font-semibold">3. Review and import</h2>
-            <p className="text-sm text-[#515154]">
-              <strong className="text-[#1D1D1F]">{valid.length}</strong> ready to import
+            <p className="text-sm text-muted">
+              <strong className="text-foreground">{valid.length}</strong> ready to import
               {invalid.length > 0 && (
                 <>
                   , <strong className="text-red-600">{invalid.length}</strong> with errors (these are skipped)
@@ -213,11 +213,11 @@ export default function ImportPropertiesPage() {
             )}
 
             {valid.length > 0 && (
-              <ul className="text-sm divide-y divide-[#000000]/5 max-h-72 overflow-y-auto">
+              <ul className="text-sm divide-y divide-border max-h-72 overflow-y-auto">
                 {valid.map((r) => (
                   <li key={r.row} className="py-2 flex justify-between gap-4">
                     <span className="truncate">{r.data!.title}</span>
-                    <span className="text-[#515154] shrink-0">
+                    <span className="text-muted shrink-0">
                       {r.data!.location.city} · {r.data!.currency} {r.data!.price.toLocaleString('es-UY')}
                     </span>
                   </li>
@@ -229,7 +229,7 @@ export default function ImportPropertiesPage() {
               type="button"
               onClick={runImport}
               disabled={importing || valid.length === 0}
-              className="bg-[#1D1D1F] text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-[#333336] transition-all disabled:opacity-50"
+              className="bg-primary text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-primary/90 transition-all disabled:opacity-50"
             >
               {importing ? `Importing ${progress} of ${valid.length}…` : `Import ${valid.length} properties`}
             </button>
@@ -238,11 +238,11 @@ export default function ImportPropertiesPage() {
 
         {result && (
           <div className={`${cardClass} p-6 space-y-3`} role="status">
-            <p className="text-sm text-green-700">
+            <p className="text-sm text-success">
               Done: {result.created} {result.created === 1 ? 'property' : 'properties'} created.
             </p>
             {result.notFeatured > 0 && (
-              <p className="text-sm text-[#515154]">
+              <p className="text-sm text-muted">
                 {result.notFeatured} {result.notFeatured === 1 ? 'listing was' : 'listings were'} imported without the featured star, because only {MAX_FEATURED} listings can be featured.
               </p>
             )}
@@ -256,7 +256,7 @@ export default function ImportPropertiesPage() {
                 </ul>
               </div>
             )}
-            <Link href="/dashboard/properties" className="inline-block text-sm underline underline-offset-4">
+            <Link href="/dashboard/properties" className="text-secondary inline-block text-sm underline underline-offset-4">
               View properties
             </Link>
           </div>

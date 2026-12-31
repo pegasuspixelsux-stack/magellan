@@ -31,8 +31,8 @@ const emptyForm: ListingInput = {
 };
 
 const inputClass =
-  'w-full bg-[#FBFBFD] border border-[#000000]/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#1D1D1F]';
-const labelClass = 'block text-xs uppercase tracking-wider font-semibold text-[#515154] mb-1.5';
+  'w-full bg-background border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary';
+const labelClass = 'block text-xs uppercase tracking-wider font-semibold text-muted mb-1.5';
 
 export default function ListingsPanel() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -133,13 +133,13 @@ export default function ListingsPanel() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Listings</h2>
-          <p className="text-sm text-[#515154] font-light">
+          <p className="text-sm text-muted font-light">
             Published listings appear on the homepage. Drafts stay hidden.
           </p>
         </div>
         <button
           onClick={openNew}
-          className="inline-flex items-center gap-2 bg-[#1D1D1F] text-white text-xs font-medium px-5 py-3 rounded-full hover:bg-[#333336]"
+          className="inline-flex items-center gap-2 bg-primary text-white text-xs font-medium px-5 py-3 rounded-full hover:bg-primary/90"
         >
           <Plus className="w-4 h-4" /> Add listing
         </button>
@@ -147,30 +147,30 @@ export default function ListingsPanel() {
 
       {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
 
-      <div className="bg-white rounded-3xl border border-[#000000]/5 overflow-hidden">
+      <div className="bg-white rounded-3xl border border-border overflow-hidden">
         {loading ? (
-          <p className="p-8 text-sm text-[#515154]">Loading listings…</p>
+          <p className="p-8 text-sm text-muted">Loading listings…</p>
         ) : listings.length === 0 ? (
-          <p className="p-8 text-sm text-[#515154]">
+          <p className="p-8 text-sm text-muted">
             No listings yet. Add your first one — until you do, the homepage shows its sample properties.
           </p>
         ) : (
-          <ul className="divide-y divide-[#000000]/5">
+          <ul className="divide-y divide-border">
             {listings.map((l) => (
               <li key={l.id} className="flex items-center gap-4 p-4">
                 <div
-                  className="w-20 h-14 rounded-xl bg-[#E5E5EA] bg-cover bg-center shrink-0"
+                  className="w-20 h-14 rounded-xl bg-surface bg-cover bg-center shrink-0"
                   style={l.image ? { backgroundImage: `url(${l.image})` } : undefined}
                 />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium truncate">{l.title}</p>
-                  <p className="text-xs text-[#515154] truncate">
+                  <p className="text-xs text-muted truncate">
                     {l.location} · {formatPrice(l.price)} · {l.beds} bd · {l.baths} ba · {l.sqft.toLocaleString()} sqft
                   </p>
                 </div>
                 <span
                   className={`hidden sm:inline text-xs px-3 py-1 rounded-full ${
-                    l.published ? 'bg-green-50 text-green-700' : 'bg-[#F5F5F7] text-[#515154]'
+                    l.published ? 'bg-success/10 text-success' : 'bg-surface text-muted'
                   }`}
                 >
                   {l.published ? 'Published' : 'Draft'}
@@ -179,11 +179,11 @@ export default function ListingsPanel() {
                   <button
                     onClick={() => togglePublished(l)}
                     aria-label={l.published ? 'Unpublish' : 'Publish'}
-                    className="p-2 rounded-full hover:bg-[#F5F5F7]"
+                    className="p-2 rounded-full hover:bg-surface"
                   >
                     {l.published ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
-                  <button onClick={() => openEdit(l)} aria-label="Edit" className="p-2 rounded-full hover:bg-[#F5F5F7]">
+                  <button onClick={() => openEdit(l)} aria-label="Edit" className="p-2 rounded-full hover:bg-surface">
                     <Pencil className="w-4 h-4" />
                   </button>
                   <button
@@ -204,10 +204,10 @@ export default function ListingsPanel() {
         <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center overflow-y-auto p-6">
           <form onSubmit={save} className="bg-white rounded-3xl w-full max-w-2xl p-8 space-y-5 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold tracking-tight">
+              <h3 className="text-lg font-semibold tracking-tight text-primary">
                 {editingId === 'new' ? 'Add listing' : 'Edit listing'}
               </h3>
-              <button type="button" onClick={() => setEditingId(null)} aria-label="Close" className="p-2 rounded-full hover:bg-[#F5F5F7]">
+              <button type="button" onClick={() => setEditingId(null)} aria-label="Close" className="p-2 rounded-full hover:bg-surface">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -243,7 +243,7 @@ export default function ListingsPanel() {
               <label className={labelClass} htmlFor="l-image">Photo</label>
               {form.image && (
                 <div
-                  className="w-full h-40 rounded-xl bg-[#E5E5EA] bg-cover bg-center mb-3"
+                  className="w-full h-40 rounded-xl bg-surface bg-cover bg-center mb-3"
                   style={{ backgroundImage: `url(${form.image})` }}
                 />
               )}
@@ -273,10 +273,10 @@ export default function ListingsPanel() {
             </label>
 
             <div className="flex justify-end gap-3 pt-2">
-              <button type="button" onClick={() => setEditingId(null)} className="text-sm px-5 py-2.5 rounded-full hover:bg-[#F5F5F7]">
+              <button type="button" onClick={() => setEditingId(null)} className="text-sm px-5 py-2.5 rounded-full hover:bg-surface">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="bg-[#1D1D1F] text-white text-sm font-medium px-6 py-2.5 rounded-full hover:bg-[#333336] disabled:opacity-50">
+              <button type="submit" disabled={saving} className="bg-primary text-white text-sm font-medium px-6 py-2.5 rounded-full hover:bg-primary/90 disabled:opacity-50">
                 {saving ? 'Saving…' : 'Save listing'}
               </button>
             </div>

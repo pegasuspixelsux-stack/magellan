@@ -37,7 +37,7 @@ export default function LeadsPage() {
             onClick={() => setFilter(f.value)}
             aria-pressed={filter === f.value}
             className={`text-sm font-medium px-5 py-2.5 rounded-full transition-colors ${
-              filter === f.value ? 'bg-[#1D1D1F] text-white' : 'bg-white border border-[#000000]/5 hover:bg-[#F5F5F7]'
+              filter === f.value ? 'bg-primary text-white' : 'bg-white border border-border hover:bg-surface'
             }`}
           >
             {f.label} <span className="opacity-60 ml-1">{count(f.value)}</span>
@@ -51,7 +51,7 @@ export default function LeadsPage() {
             {error}
           </p>
         ) : loading ? (
-          <p className="p-6 text-sm text-[#515154]">Loading leads…</p>
+          <p className="p-6 text-sm text-muted">Loading leads…</p>
         ) : (
           <LeadList
             leads={visible}

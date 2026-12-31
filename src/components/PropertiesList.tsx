@@ -104,17 +104,17 @@ export default function PropertiesList({
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className="bg-white rounded-2xl shadow-lg border border-[#000000]/5 p-3 flex flex-col gap-3"
+        className="bg-white rounded-2xl shadow-lg border border-border p-3 flex flex-col gap-3"
       >
         <div className="flex items-center gap-2 pl-3">
-          <Search className="hidden md:block w-5 h-5 text-[#515154] shrink-0" />
+          <Search className="hidden md:block w-5 h-5 text-muted shrink-0" />
           <input
             type="search"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setPage(1); }}
             placeholder="Buscar por nombre o ubicación…"
             aria-label="Buscar propiedades"
-            className="min-w-0 flex-1 bg-transparent px-2 md:px-4 py-3 text-sm text-[#1D1D1F] placeholder:text-[#86868B] outline-none"
+            className="min-w-0 flex-1 bg-transparent px-2 md:px-4 py-3 text-sm text-foreground placeholder:text-muted outline-none"
           />
           <button
             type="button"
@@ -123,12 +123,12 @@ export default function PropertiesList({
             aria-expanded={filtersOpen}
             aria-controls="search-filters"
             className={`md:hidden relative shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
-              filtersOpen ? 'bg-[#1D1D1F] text-white' : 'bg-[#F5F5F7] text-[#1D1D1F]'
+              filtersOpen ? 'bg-secondary text-white' : 'bg-surface text-foreground'
             }`}
           >
             <SlidersHorizontal className="w-4 h-4" />
             {hasActiveFilters && !filtersOpen && (
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#1D1D1F] ring-2 ring-white" />
+              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary ring-2 ring-white" />
             )}
           </button>
         </div>
@@ -140,7 +140,7 @@ export default function PropertiesList({
               type="button"
               aria-pressed={quick.includes(key)}
               onClick={() => { setQuick((q) => (q.includes(key) ? q.filter((k) => k !== key) : [...q, key])); setPage(1); }}
-              className={`shrink-0 rounded-full px-4 py-2.5 ${quick.includes(key) ? 'bg-[#1D1D1F] text-white' : 'bg-[#F5F5F7] text-[#1D1D1F]'}`}
+              className={`shrink-0 rounded-full px-4 py-2.5 ${quick.includes(key) ? 'bg-secondary text-white' : 'bg-surface text-foreground'}`}
             >
               {label}
             </button>
@@ -149,13 +149,13 @@ export default function PropertiesList({
 
         <div
           id="search-filters"
-          className={`${filtersOpen ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-3 px-3 pb-1 pt-3 border-t border-[#000000]/5 text-xs`}
+          className={`${filtersOpen ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-3 px-3 pb-1 pt-3 border-t border-border text-xs`}
         >
-          <select value={department} onChange={(e) => { setDepartment(e.target.value); setPage(1); }} aria-label="Departamento" className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer">
+          <select value={department} onChange={(e) => { setDepartment(e.target.value); setPage(1); }} aria-label="Departamento" className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer">
             <option value="">Todos los departamentos</option>
             {departments.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
-          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Categoría" className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer">
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Categoría" className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer">
             <option value="">Cualquier experiencia</option>
             {experienceCategories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -163,7 +163,7 @@ export default function PropertiesList({
             value={locationFilter}
             onChange={(e) => { setLocationFilter(e.target.value); setPage(1); }}
             aria-label="Filtrar por ubicación"
-            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
           >
             <option value="all">Todas las ubicaciones</option>
             {locations.map((loc) => (
@@ -174,7 +174,7 @@ export default function PropertiesList({
             value={minBeds}
             onChange={(e) => { setMinBeds(Number(e.target.value)); setPage(1); }}
             aria-label="Dormitorios mínimos"
-            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
           >
             <option value={0}>Cualquier cantidad de dormitorios</option>
             {[3, 4, 5, 6].map((n) => (
@@ -184,8 +184,8 @@ export default function PropertiesList({
           <select
             value={period}
             onChange={(e) => { setPeriod(e.target.value as Period); setMinPrice(0); setMaxPrice(0); setPage(1); }}
-            aria-label="Precio por día, semana o mes"
-            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+            aria-label="Precio por día, fin de semana, semana o mes"
+            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
           >
             {Object.entries(periods).map(([value, option]) => (
               <option key={value} value={value}>{option.label}</option>
@@ -195,7 +195,7 @@ export default function PropertiesList({
             value={minPrice}
             onChange={(e) => { setMinPrice(Number(e.target.value)); setPage(1); }}
             aria-label={`Precio mínimo ${periods[period].unit}`}
-            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
           >
             <option value={0}>Desde: cualquiera</option>
             {priceOptions.map((n) => (
@@ -206,7 +206,7 @@ export default function PropertiesList({
             value={maxPrice}
             onChange={(e) => { setMaxPrice(Number(e.target.value)); setPage(1); }}
             aria-label={`Precio máximo ${periods[period].unit}`}
-            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
           >
             <option value={0}>Cualquier precio</option>
             {priceOptions.map((n) => (
@@ -217,7 +217,7 @@ export default function PropertiesList({
             value={typeFilter}
             onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
             aria-label="Tipo de propiedad"
-            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+            className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
           >
             <option value="">Cualquier tipo</option>
             {Object.entries(typeLabels).map(([value, label]) => (
@@ -231,16 +231,16 @@ export default function PropertiesList({
             onChange={(e) => { setGuests(Number(e.target.value)); setPage(1); }}
             placeholder="Huéspedes"
             aria-label="Número de huéspedes"
-            className="w-32 bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none"
+            className="w-32 bg-surface rounded-full px-4 py-2.5 text-foreground outline-none"
           />
-          <span className="text-[#515154] ml-auto">
+          <span className="text-muted ml-auto">
             {filteredProperties.length} de {properties.length} residencias
           </span>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
-              className="text-[#1D1D1F] underline underline-offset-2 hover:text-[#515154]"
+              className="text-foreground underline underline-offset-2 hover:text-muted"
             >
               Restablecer
             </button>
@@ -250,13 +250,13 @@ export default function PropertiesList({
 
       <div ref={gridTop} className="mt-10 scroll-mt-24 grid grid-cols-1 md:grid-cols-3 gap-6">
         {filteredProperties.length === 0 && (
-          <p className="col-span-full text-center text-[#515154] text-sm">
+          <p className="col-span-full text-center text-muted text-sm">
             Ninguna residencia coincide con su búsqueda y filtros.
           </p>
         )}
         {visibleProperties.map((prop) => {
           const cardClass =
-            'group relative aspect-square rounded-2xl overflow-hidden bg-[#E5E5EA] flex flex-col justify-end p-8 transition-transform duration-500 hover:-translate-y-1';
+            'group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-8 transition-transform duration-500 hover:-translate-y-1';
           const content = (
             <>
               <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
@@ -314,7 +314,7 @@ export default function PropertiesList({
           aria-label="Paginación"
           className="mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-sm"
         >
-          <label className="justify-self-center md:justify-self-start inline-flex items-center gap-2 text-xs text-[#515154]">
+          <label className="justify-self-center md:justify-self-start inline-flex items-center gap-2 text-xs text-muted">
             Por página
             <select
               value={pageSize}
@@ -323,7 +323,7 @@ export default function PropertiesList({
                 setPage(1);
               }}
               aria-label="Propiedades por página"
-              className="bg-white border border-[#000000]/5 rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+              className="bg-white border border-border rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
             >
               {PAGE_SIZES.map((n) => (
                 <option key={n} value={n}>{n}</option>
@@ -331,7 +331,7 @@ export default function PropertiesList({
             </select>
           </label>
 
-          <p className="justify-self-center text-xs text-[#515154]">
+          <p className="justify-self-center text-xs text-muted">
             {pageStart + 1}–{Math.min(pageStart + pageSize, filteredProperties.length)} de {filteredProperties.length} propiedades
           </p>
 
@@ -341,11 +341,11 @@ export default function PropertiesList({
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage === 1}
               aria-label="Página anterior"
-              className="w-11 h-11 rounded-full bg-white border border-[#000000]/5 flex items-center justify-center hover:bg-[#F5F5F7] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <span className="text-xs text-[#515154] min-w-[5.5rem] text-center">
+            <span className="text-xs text-muted min-w-[5.5rem] text-center">
               Página {currentPage} de {totalPages}
             </span>
             <button
@@ -353,7 +353,7 @@ export default function PropertiesList({
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage === totalPages}
               aria-label="Página siguiente"
-              className="w-11 h-11 rounded-full bg-white border border-[#000000]/5 flex items-center justify-center hover:bg-[#F5F5F7] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronRight className="w-5 h-5" />
             </button>

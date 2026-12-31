@@ -23,7 +23,7 @@ const legalLinks = [
 /** The four-column site footer, shared by the homepage and the property pages. */
 export default function SiteFooter() {
   return (
-    <footer className="bg-black text-[#FBFBFD] py-32 px-6">
+    <footer className="bg-primary text-background py-32 px-6">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
         {/* Column 1: Brand */}
         <div className="space-y-4">
@@ -59,7 +59,6 @@ export default function SiteFooter() {
         <div className="space-y-4">
           <p className="text-xs uppercase tracking-widest text-white/40 font-semibold">Legal</p>
           <ul className="space-y-2.5 text-xs text-white/80 font-light">
-            <li><a href="#" className={linkClass}>Corredor inmobiliario matriculado</a></li>
             <li><Link href="/admin/login" className={linkClass}>Administración</Link></li>
           </ul>
         </div>
@@ -75,7 +74,7 @@ export default function SiteFooter() {
       {/* Language and social media, on opposite sides of one row */}
       <div className="max-w-7xl mx-auto py-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
         {/* English is disabled until the site is translated. */}
-        <select aria-label="Idioma" defaultValue="es" className="bg-black border border-white/20 px-3 py-2 text-white">
+        <select aria-label="Idioma" defaultValue="es" className="bg-primary border border-white/20 px-3 py-2 text-white">
           <option value="es">Español</option>
           <option value="en" disabled>English (próximamente)</option>
         </select>
@@ -103,7 +102,7 @@ export default function SiteFooter() {
       {/* Bottom Bar */}
       <div className="max-w-7xl mx-auto pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between text-xs text-white/40 font-light">
         <p>&copy; {new Date().getFullYear()} Magellan. Todos los derechos reservados.</p>
-        <p className="mt-4 md:mt-0">Diseño por Pegasus Pixels · <a href="/images/CREDITS.txt" className="underline">Créditos de fotos</a></p>
+        <p className="mt-4 md:mt-0">Diseño por Pegasus Pixels · <a href="/images/CREDITS.txt" className="text-secondary underline">Créditos de fotos</a></p>
       </div>
     </footer>
   );

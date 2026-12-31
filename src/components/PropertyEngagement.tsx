@@ -37,7 +37,7 @@ export default function PropertyEngagement({ propertyId }: { propertyId: string 
   };
 
   return (
-    <button type="button" onClick={toggle} aria-pressed={saved} className="w-full inline-flex items-center justify-center gap-2 border border-[#000000]/10 bg-white py-3 text-sm font-medium">
+    <button type="button" onClick={toggle} aria-pressed={saved} className="w-full inline-flex items-center justify-center gap-2 border border-border bg-white py-3 text-sm font-medium">
       <Heart className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} /> {saved ? 'Guardada en este dispositivo' : 'Guardar en favoritos'}
     </button>
   );

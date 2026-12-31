@@ -1,3 +1,4 @@
+import { propertyPath } from './seo';
 import { getActiveProperties } from '../services/dbService';
 import type { Property, PropertyType } from '../types/firestore';
 import { formatMoney, operationLabels, typeLabels } from '../utils/format';
@@ -41,6 +42,8 @@ export type HomeProperty = {
   pricePerDayUsd?: number;
   pricePerWeekUsd?: number;
   pricePerMonthUsd?: number;
+  /** Weekend rate, or two nights when there is none; used by the price filter. */
+  pricePerWeekendUsd?: number;
   /** Detail page; only set for properties stored in Firestore. */
   href?: string;
 };
@@ -58,7 +61,7 @@ function toSlide(p: Property): HeroSlide {
     : `${operationLabels[p.operation]} · ${typeLabels[p.type]}`;
   return {
     id: p.id,
-    href: `/properties/${p.id}`,
+    href: propertyPath(p),
     featured: p.featured,
     title: p.title,
     // Town only on the hero, without the department.
@@ -72,7 +75,7 @@ function toSlide(p: Property): HeroSlide {
 function toHomeProperty(p: Property): HomeProperty {
   return {
     id: p.id,
-    href: `/properties/${p.id}`,
+    href: propertyPath(p),
     title: p.title,
     type: p.type,
     travel: {
@@ -87,6 +90,7 @@ function toHomeProperty(p: Property): HomeProperty {
     pricePerDayUsd: p.specs.pricePerDayUsd,
     pricePerWeekUsd: p.specs.pricePerWeekUsd,
     pricePerMonthUsd: p.specs.pricePerMonthUsd,
+    pricePerWeekendUsd: p.specs.pricePerWeekendUsd || (p.specs.pricePerDayUsd ? p.specs.pricePerDayUsd * 2 : undefined),
     location: place(p),
     region: [p.location.neighborhood, p.location.state || departmentOf(p.location.neighborhood) || departmentOf(p.location.city)].filter(Boolean).join(', '),
     price: rentalPrice(p.specs) ?? formatMoney(p.price, p.currency),

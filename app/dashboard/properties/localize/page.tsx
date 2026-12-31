@@ -51,19 +51,19 @@ export default function LocalizePage() {
 
       <div className={`${cardClass} p-6 space-y-5`}>
         {loading ? (
-          <p className="text-sm text-[#515154]">Cargando propiedades…</p>
+          <p className="text-sm text-muted">Cargando propiedades…</p>
         ) : error ? (
           <p role="alert" className="text-sm text-red-600">{error}</p>
         ) : matches.length === 0 ? (
-          <p className="text-sm text-[#515154]">
+          <p className="text-sm text-muted">
             {done ? `Listo: se actualizaron ${done} propiedades.` : 'No hay propiedades con los títulos antiguos.'}
           </p>
         ) : (
           <>
-            <ul className="divide-y divide-[#000000]/5 text-sm">
+            <ul className="divide-y divide-border text-sm">
               {matches.map(({ property, rep }) => (
                 <li key={property.id} className="py-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="text-[#515154]">
+                  <span className="text-muted">
                     {property.title}, {property.location.city}
                   </span>
                   <span aria-hidden="true">→</span>
@@ -77,14 +77,14 @@ export default function LocalizePage() {
               type="button"
               onClick={apply}
               disabled={running}
-              className="bg-[#1D1D1F] text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-[#333336] transition-all disabled:opacity-50"
+              className="bg-primary text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-primary/90 transition-all disabled:opacity-50"
             >
               {running ? 'Actualizando…' : `Actualizar ${matches.length} propiedades`}
             </button>
           </>
         )}
         {failed && <p role="alert" className="text-sm text-red-600">{failed}</p>}
-        <Link href="/dashboard/properties" className="inline-block text-sm text-[#515154] hover:text-[#1D1D1F] underline underline-offset-4">
+        <Link href="/dashboard/properties" className="text-secondary inline-block text-sm text-muted hover:text-foreground underline underline-offset-4">
           Volver a propiedades
         </Link>
       </div>

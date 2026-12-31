@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/src/lib/seo';
 import Link from 'next/link';
 import LegalPage, { LegalSection } from '@/src/components/LegalPage';
 
-export const metadata: Metadata = {
-  title: 'Términos y condiciones | Magellan',
-  description: 'Condiciones de uso de Magellan, plataforma digital de publicación de alquileres en Uruguay.',
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Términos y Condiciones',
+  description: 'Alcance legal de Magellan como plataforma digital de publicación, trato directo, reseñas con foto obligatoria y Decreto 338/026.',
+  path: '/terminos',
+});
 
 export default function TermsPage() {
   return (
@@ -96,8 +98,8 @@ export default function TermsPage() {
 
       <LegalSection title="Consultas">
         <p>
-          Si tenés dudas sobre estos términos, <Link href="/contacto#contact" className="underline">escribinos</Link>.
-          Para publicar, leé <Link href="/como-publicar" className="underline">Cómo publicar tu propiedad</Link>.
+          Si tenés dudas sobre estos términos, <Link href="/contacto#contact" className="text-secondary underline">escribinos</Link>.
+          Para publicar, leé <Link href="/como-publicar" className="text-secondary underline">Cómo publicar tu propiedad</Link>.
         </p>
       </LegalSection>
     </LegalPage>

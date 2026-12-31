@@ -61,7 +61,7 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
     }
   };
 
-  if (!leads.length) return <p className="p-6 text-sm text-[#515154]">{emptyText}</p>;
+  if (!leads.length) return <p className="p-6 text-sm text-muted">{emptyText}</p>;
 
   return (
     <>
@@ -70,7 +70,7 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
           {error}
         </p>
       )}
-      <ul className="divide-y divide-[#000000]/5">
+      <ul className="divide-y divide-border">
         {leads.map((lead) => {
           const property = titleFor(lead.propertyId);
           const firstName = lead.clientName.split(' ')[0] || 'there';
@@ -87,7 +87,7 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium truncate">{lead.clientName || 'Unnamed'}</p>
-                  <p className="text-xs text-[#515154]">
+                  <p className="text-xs text-muted">
                     {timeAgo(lead.createdAt)} · {lead.channel}
                   </p>
                 </div>
@@ -96,7 +96,7 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
                   onChange={(e) => setStatus(lead, e.target.value as LeadStatus)}
                   aria-label={`Status for ${lead.clientName || lead.email}`}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs outline-none cursor-pointer ${
-                    lead.status === 'new' ? 'bg-[#1D1D1F] text-white' : 'bg-[#F5F5F7] text-[#1D1D1F]'
+                    lead.status === 'new' ? 'bg-primary text-white' : 'bg-surface text-foreground'
                   }`}
                 >
                   {statuses.map((s) => (
@@ -108,7 +108,7 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
               </div>
 
               {property && (
-                <p className="text-xs uppercase tracking-wider text-[#515154] font-semibold">{property}</p>
+                <p className="text-xs uppercase tracking-wider text-muted font-semibold">{property}</p>
               )}
               {lead.message && <p className="text-sm font-light whitespace-pre-line">{lead.message}</p>}
 
@@ -118,14 +118,14 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
                     href={wa}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 bg-[#1D1D1F] text-white font-medium px-4 py-2 rounded-full hover:bg-[#333336] transition-all"
+                    className="inline-flex items-center gap-1.5 bg-primary text-white font-medium px-4 py-2 rounded-full hover:bg-primary/90 transition-all"
                   >
                     <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                   </a>
                 ) : (
                   <span
                     title="This lead has no phone number"
-                    className="inline-flex items-center gap-1.5 bg-[#F5F5F7] text-[#86868B] px-4 py-2 rounded-full cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 bg-surface text-muted px-4 py-2 rounded-full cursor-not-allowed"
                   >
                     <MessageCircle className="w-3.5 h-3.5" /> No phone
                   </span>
@@ -133,7 +133,7 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
                 {lead.email && (
                   <a
                     href={`mailto:${lead.email}`}
-                    className="inline-flex items-center gap-1.5 bg-[#F5F5F7] px-4 py-2 rounded-full hover:bg-[#E5E5EA] transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-surface px-4 py-2 rounded-full hover:bg-surface transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5" /> Email
                   </a>
@@ -141,7 +141,7 @@ export default function LeadList({ leads, agentName, emptyText = 'No leads yet.'
                 {lead.phone && (
                   <a
                     href={`tel:${lead.phone}`}
-                    className="inline-flex items-center gap-1.5 bg-[#F5F5F7] px-4 py-2 rounded-full hover:bg-[#E5E5EA] transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-surface px-4 py-2 rounded-full hover:bg-surface transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5" /> Call
                   </a>

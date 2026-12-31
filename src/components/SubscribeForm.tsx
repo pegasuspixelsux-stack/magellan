@@ -35,16 +35,16 @@ export default function SubscribeForm() {
     }
   };
 
-  const field = 'w-full border border-[#000000]/10 bg-white px-4 py-3 text-base focus:outline-none focus:border-[#1D1D1F]';
+  const field = 'w-full border border-border bg-white px-4 py-3 text-base focus:outline-none focus:border-primary';
 
   return (
     <form onSubmit={submit} className="space-y-3">
       <input type="text" required maxLength={200} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre" aria-label="Nombre" className={field} />
       <input type="email" required maxLength={320} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Correo electrónico" aria-label="Correo electrónico" className={field} />
-      <button type="submit" disabled={state === 'sending'} className="w-full bg-[#1D1D1F] py-3 text-sm font-medium text-white disabled:opacity-50">
+      <button type="submit" disabled={state === 'sending'} className="w-full bg-primary py-3 text-sm font-medium text-white disabled:opacity-50">
         {state === 'sending' ? 'Enviando…' : 'Suscribirme'}
       </button>
-      {state === 'sent' && <p role="status" className="text-center text-sm text-green-700">Gracias por suscribirse.</p>}
+      {state === 'sent' && <p role="status" className="text-center text-sm text-success">Gracias por suscribirse.</p>}
       {state === 'error' && <p role="alert" className="text-center text-sm text-red-600">No se pudo enviar. Inténtelo de nuevo.</p>}
     </form>
   );

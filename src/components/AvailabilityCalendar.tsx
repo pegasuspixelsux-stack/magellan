@@ -30,7 +30,7 @@ export default function AvailabilityCalendar({ booked, selected, onPick }: { boo
   const length = new Date(year, month + 1, 0).getDate();
   const taken = new Set(booked);
   const title = new Intl.DateTimeFormat('es-UY', { month: 'long', year: 'numeric' }).format(first);
-  const arrow = 'w-10 h-10 flex items-center justify-center border border-[#000000]/10 disabled:opacity-30';
+  const arrow = 'w-10 h-10 flex items-center justify-center border border-border disabled:opacity-30';
 
   return (
     <div>
@@ -45,15 +45,15 @@ export default function AvailabilityCalendar({ booked, selected, onPick }: { boo
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-xs">
         {['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map((d) => (
-          <span key={d} className="py-1 font-semibold text-[#515154]">{d}</span>
+          <span key={d} className="py-1 font-semibold text-muted">{d}</span>
         ))}
         {Array.from({ length: blanks }, (_, i) => <span key={`blank-${i}`} />)}
         {Array.from({ length }, (_, i) => {
           const date = iso(year, month, i + 1);
           const past = date < today;
           const busy = taken.has(date);
-          const look = past ? 'text-[#000000]/25' : busy ? 'bg-[#1D1D1F] text-white line-through' : 'bg-[#F5F5F7]';
-          const className = `py-2 ${look} ${selected === date ? 'outline-2 outline-[#1D1D1F]' : ''}`;
+          const look = past ? 'text-muted/50' : busy ? 'bg-primary text-white line-through' : 'bg-success/15 text-foreground';
+          const className = `py-2 ${look} ${selected === date ? 'outline-2 outline-primary' : ''}`;
           const label = `${i + 1} de ${title}: ${busy ? 'ocupado' : 'disponible'}`;
           return onPick ? (
             <button key={date} type="button" disabled={past} aria-label={label} aria-pressed={busy} onClick={() => onPick(date)} className={className}>
@@ -64,9 +64,9 @@ export default function AvailabilityCalendar({ booked, selected, onPick }: { boo
           );
         })}
       </div>
-      <p className="mt-3 flex gap-4 text-xs text-[#515154]">
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 bg-[#F5F5F7] border border-[#000000]/10" /> Disponible</span>
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 bg-[#1D1D1F]" /> Ocupado</span>
+      <p className="mt-3 flex gap-4 text-xs text-muted">
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 bg-success/15 border border-success" /> Disponible</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 bg-primary" /> Ocupado</span>
       </p>
     </div>
   );

@@ -16,7 +16,7 @@ import OwnerListingEditor from '@/src/components/OwnerListingEditor';
 import { PublicHeader } from '@/src/components/PublicChrome';
 import type { Property } from '@/src/types/firestore';
 
-const field = 'w-full border border-[#000000]/10 bg-white px-4 py-3 text-base';
+const field = 'w-full border border-border bg-white px-4 py-3 text-base';
 
 function SignIn() {
   const [email, setEmail] = useState('');
@@ -57,16 +57,16 @@ function SignIn() {
     <form onSubmit={submit} className="space-y-3 max-w-sm">
       <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Correo electrónico" aria-label="Correo electrónico" className={field} />
       <input type="password" required minLength={6} autoComplete={creating ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" aria-label="Contraseña" className={field} />
-      <button type="submit" disabled={busy} className="w-full bg-[#1D1D1F] py-3 text-sm font-medium text-white disabled:opacity-50">
+      <button type="submit" disabled={busy} className="w-full bg-primary py-3 text-sm font-medium text-white disabled:opacity-50">
         {creating ? 'Crear cuenta' : 'Ingresar'}
       </button>
       <div className="flex justify-between text-sm">
-        <button type="button" onClick={() => { setCreating(!creating); setMessage(''); }} className="underline">
+        <button type="button" onClick={() => { setCreating(!creating); setMessage(''); }} className="text-secondary underline">
           {creating ? 'Ya tengo cuenta' : 'Crear cuenta'}
         </button>
-        <button type="button" onClick={reset} className="underline">Olvidé mi contraseña</button>
+        <button type="button" onClick={reset} className="text-secondary underline">Olvidé mi contraseña</button>
       </div>
-      {message && <p role="alert" className="text-sm text-[#515154]">{message}</p>}
+      {message && <p role="alert" className="text-sm text-muted">{message}</p>}
     </form>
   );
 }
@@ -87,15 +87,15 @@ function Listings({ user }: { user: User }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <span className="break-all">{user.email}</span>
-        <button type="button" onClick={() => auth && signOut(auth)} className="underline">Salir</button>
+        <button type="button" onClick={() => auth && signOut(auth)} className="text-secondary underline">Salir</button>
       </div>
       {failed && <p role="alert" className="text-sm text-red-600">No se pudieron cargar tus publicaciones.</p>}
-      {!failed && !listings && <p className="text-sm text-[#515154]">Cargando…</p>}
+      {!failed && !listings && <p className="text-sm text-muted">Cargando…</p>}
       {listings?.length === 0 && (
-        <div className="border border-[#000000]/10 bg-white p-5 text-sm space-y-2">
+        <div className="border border-border bg-white p-5 text-sm space-y-2">
           <p>Todavía no hay ninguna publicación asociada a tu cuenta.</p>
           <p>Enviá este código para que vinculemos tu propiedad:</p>
-          <p className="font-mono select-all break-all bg-[#F5F5F7] p-3">{user.uid}</p>
+          <p className="font-mono select-all break-all bg-surface p-3">{user.uid}</p>
         </div>
       )}
       {listings && listings.length > 1 && (
@@ -110,7 +110,7 @@ function Listings({ user }: { user: User }) {
       {listings?.map((property) => (
         <div key={property.id} hidden={property.id !== (selected || listings[0].id)}>
           <OwnerListingEditor property={property} />
-          <div className="mt-6 border border-[#000000]/10 bg-white p-5 md:p-8">
+          <div className="mt-6 border border-border bg-white p-5 md:p-8">
             <OwnerTools property={property} />
           </div>
         </div>
@@ -124,16 +124,16 @@ export default function OwnerPanelPage() {
   useEffect(() => (auth ? onAuthStateChanged(auth, setUser) : undefined), []);
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] font-sans antialiased">
+    <div className="min-h-screen bg-background text-foreground font-sans antialiased">
       <PublicHeader />
       <main className="max-w-3xl mx-auto px-6 pt-28 pb-24">
-        <h1 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-3">Propietarios</h1>
-        <p className="text-2xl sm:text-3xl font-semibold tracking-tight">Panel de propietario</p>
-        <p className="mt-3 mb-8 bg-[#F5F5F7] p-4 text-sm">
+        <h1 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Propietarios</h1>
+        <p className="text-primary text-2xl sm:text-3xl font-semibold tracking-tight">Panel de propietario</p>
+        <p className="mt-3 mb-8 bg-surface p-4 text-sm">
           Vos controlás tu disponibilidad, servicios y tarifas. Toda modificación es responsabilidad exclusiva del
           propietario.
         </p>
-        {user === undefined ? <p className="text-sm text-[#515154]">Cargando…</p> : user ? <Listings key={user.uid} user={user} /> : <SignIn />}
+        {user === undefined ? <p className="text-sm text-muted">Cargando…</p> : user ? <Listings key={user.uid} user={user} /> : <SignIn />}
       </main>
     </div>
   );

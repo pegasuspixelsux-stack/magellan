@@ -35,14 +35,14 @@ function Dashboard() {
 
   return (
     <>
-      <header className="bg-white border-b border-[#000000]/5">
+      <header className="bg-white border-b border-border">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/" className="font-semibold tracking-tight">Magellan.</Link>
-            <span className="text-xs text-[#515154] uppercase tracking-widest">Dashboard</span>
+            <span className="text-xs text-muted uppercase tracking-widest">Dashboard</span>
           </div>
           <div className="flex items-center gap-4 text-sm">
-            <span className="hidden sm:inline text-[#515154]">
+            <span className="hidden sm:inline text-muted">
               {staff.name || staff.email} · {staff.role}
             </span>
             <button
@@ -50,7 +50,7 @@ function Dashboard() {
                 await logout();
                 router.replace('/admin/login');
               }}
-              className="inline-flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-full bg-[#1D1D1F] text-white hover:bg-[#333336]"
+              className="inline-flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-full bg-primary text-white hover:bg-primary/90"
             >
               <LogOut className="w-4 h-4" /> Sign out
             </button>
@@ -68,7 +68,7 @@ function Dashboard() {
                 onClick={() => setTab(key)}
                 aria-current={tab === key ? 'page' : undefined}
                 className={`inline-flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full transition-colors ${
-                  tab === key ? 'bg-[#1D1D1F] text-white' : 'bg-white text-[#1D1D1F] hover:bg-[#E5E5EA]'
+                  tab === key ? 'bg-primary text-white' : 'bg-white text-foreground hover:bg-surface'
                 }`}
               >
                 <Icon className="w-4 h-4" /> {label}

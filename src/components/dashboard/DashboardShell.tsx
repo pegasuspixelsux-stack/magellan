@@ -53,12 +53,12 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         <button
           onClick={() => setMenuOpen(false)}
           aria-label="Close menu"
-          className="lg:hidden p-2 rounded-full hover:bg-[#F5F5F7]"
+          className="lg:hidden p-2 rounded-full hover:bg-surface"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
-      <p className="px-6 pt-4 pb-2 text-xs uppercase tracking-widest text-[#515154] font-semibold">Dashboard</p>
+      <p className="px-6 pt-4 pb-2 text-xs uppercase tracking-widest text-muted font-semibold">Dashboard</p>
       <nav className="px-3 space-y-1" aria-label="Dashboard">
         {nav.map(({ href, label, icon: Icon, exact }) => {
           const active = isActive(href, exact);
@@ -69,14 +69,14 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               onClick={() => setMenuOpen(false)}
               aria-current={active ? 'page' : undefined}
               className={`flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-colors ${
-                active ? 'bg-[#1D1D1F] text-white' : 'text-[#515154] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]'
+                active ? 'bg-primary text-white' : 'text-muted hover:bg-surface hover:text-foreground'
               }`}
             >
               <Icon className="w-4 h-4" /> {label}
               {href === '/dashboard/leads' && newLeads > 0 && (
                 <span
                   className={`ml-auto text-xs px-2 py-0.5 rounded-full ${
-                    active ? 'bg-white text-black' : 'bg-[#1D1D1F] text-white'
+                    active ? 'bg-white text-black' : 'bg-primary text-white'
                   }`}
                 >
                   {newLeads}
@@ -87,7 +87,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         })}
       </nav>
       <div className="mt-auto p-6">
-        <Link href="/" className="text-xs text-[#515154] hover:text-[#1D1D1F]">
+        <Link href="/" className="text-xs text-muted hover:text-foreground">
           ← View website
         </Link>
       </div>
@@ -95,9 +95,9 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] font-sans antialiased">
+    <div className="min-h-screen bg-background text-foreground font-sans antialiased">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:block fixed inset-y-0 left-0 w-64 bg-white border-r border-[#000000]/5">
+      <aside className="hidden lg:block fixed inset-y-0 left-0 w-64 bg-white border-r border-border">
         {sidebar}
       </aside>
 
@@ -120,12 +120,12 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
 
       <div className="lg:pl-64">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 bg-[#FBFBFD]/80 backdrop-blur-md border-b border-[#000000]/5">
+        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border">
           <div className="h-16 px-4 sm:px-8 flex items-center justify-between gap-3">
             <button
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-2 rounded-full hover:bg-[#F5F5F7]"
+              className="lg:hidden p-2 rounded-full hover:bg-surface"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -133,7 +133,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2 sm:gap-3 ml-auto">
               <Link
                 href="/dashboard/properties/new"
-                className="inline-flex items-center gap-2 bg-[#1D1D1F] text-white text-xs font-medium px-4 py-2.5 rounded-full hover:bg-[#333336] transition-all"
+                className="inline-flex items-center gap-2 bg-primary text-white text-xs font-medium px-4 py-2.5 rounded-full hover:bg-primary/90 transition-all"
               >
                 <Plus className="w-4 h-4" />
                 <span className="hidden sm:inline">New Listing</span>
@@ -142,23 +142,23 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               <button
                 onClick={() => setInboxOpen(true)}
                 aria-label={`Open lead inbox, ${newLeads} new`}
-                className="relative p-2.5 rounded-full bg-white border border-[#000000]/5 hover:bg-[#F5F5F7]"
+                className="relative p-2.5 rounded-full bg-white border border-border hover:bg-surface"
               >
                 <Inbox className="w-4 h-4" />
                 {newLeads > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#1D1D1F] text-white text-[10px] font-medium flex items-center justify-center ring-2 ring-[#FBFBFD]">
+                  <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-primary text-white text-[10px] font-medium flex items-center justify-center ring-2 ring-background">
                     {newLeads > 99 ? '99+' : newLeads}
                   </span>
                 )}
               </button>
 
-              <div className="flex items-center gap-3 pl-2 sm:pl-3 border-l border-[#000000]/10">
-                <div className="w-9 h-9 rounded-full bg-[#1D1D1F] text-white text-sm font-medium flex items-center justify-center">
+              <div className="flex items-center gap-3 pl-2 sm:pl-3 border-l border-border">
+                <div className="w-9 h-9 rounded-full bg-primary text-white text-sm font-medium flex items-center justify-center">
                   {(agent?.name || agent?.email || '?').charAt(0).toUpperCase()}
                 </div>
                 <div className="hidden md:block leading-tight">
                   <p className="text-sm font-medium">{agent?.name || agent?.email}</p>
-                  <p className="text-xs text-[#515154] capitalize">{agent?.role}</p>
+                  <p className="text-xs text-muted capitalize">{agent?.role}</p>
                 </div>
                 <button
                   onClick={async () => {
@@ -167,7 +167,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   }}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="p-2 rounded-full hover:bg-[#F5F5F7]"
+                  className="p-2 rounded-full hover:bg-surface"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>

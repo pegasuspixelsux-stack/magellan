@@ -79,7 +79,7 @@ export default function AdminLoginPage() {
       {/* Brand, top-left corner */}
       <Link
         href="/"
-        className="absolute top-8 left-8 z-20 text-lg font-semibold tracking-tight drop-shadow"
+        className="absolute top-8 left-8 z-20 text-lg font-semibold tracking-tight text-primary drop-shadow"
       >
         Magellan.
       </Link>
@@ -122,7 +122,7 @@ export default function AdminLoginPage() {
                   <button
                     type="button"
                     onClick={onForgotPassword}
-                    className="text-xs text-white/70 hover:text-white underline underline-offset-2"
+                    className="text-secondary text-xs text-white/70 hover:text-white underline underline-offset-2"
                   >
                     Forgot password?
                   </button>

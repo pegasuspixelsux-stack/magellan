@@ -1,27 +1,38 @@
 @import "tailwindcss";
 
+/* Pure Coastal Palette. Mostly light, so property photos stay the focus. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #163A4D;        /* Deep Ocean — logo, headings, primary buttons */
+  --secondary: #3B7A8C;      /* Atlantic Sea Glass — links, active filters, icons */
+  --accent: #D4A373;         /* Warm Dune Sand — compass rose north point, subtle badges */
+  --background: #FAF9F7;     /* Salt White — main page background */
+  --card: #FFFFFF;           /* Crisp White — property cards, modals, dashboard panels */
+  --surface: #ECE8E1;        /* Wet Sand — filter bars, info callouts, soft dividers */
+  --border: #E2DFD9;         /* Subtle 1px borders and inputs */
+  --text-primary: #1C1E21;   /* High-contrast body text */
+  --text-muted: #6B7280;     /* Captions, timestamps, secondary metadata */
+  --success: #2E7D6B;        /* Seafoam Sage — "Disponible" & fresh calendar badge */
 }
 
 @theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-foreground: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --color-success: var(--success);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
-  color: var(--foreground);
+  color: var(--text-primary);
+  accent-color: var(--primary);
   font-family: Arial, Helvetica, sans-serif;
 }
 

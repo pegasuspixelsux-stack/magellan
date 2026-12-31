@@ -2,10 +2,12 @@ import { rentalPrice } from '@/src/lib/searchOptions';
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { MapPin } from 'lucide-react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { driveLabel } from '@/src/lib/travel';
+import { idFromSlug, jsonLd, pageMeta, propertyPath, SITE_URL } from '@/src/lib/seo';
 import { getProperty, getSimilarProperties } from '@/src/services/dbService';
 import type { Property } from '@/src/types/firestore';
-import { formatPriceWithCode, operationLabels, typeLabels } from '@/src/utils/format';
+import { formatPriceWithCode, typeLabels } from '@/src/utils/format';
 import { IK, ikUrl } from '@/src/utils/imagekit';
 import PropertyGallery from '@/src/components/PropertyGallery';
 import PropertySpecs from '@/src/components/PropertySpecs';
@@ -21,7 +23,7 @@ import { PublicHeader } from '@/src/components/PublicChrome';
 import SimilarProperties from '@/src/components/SimilarProperties';
 import SiteFooter from '@/src/components/SiteFooter';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ slug: string }> };
 
 // Shared by generateMetadata and the page so the property is only fetched once per request.
 // Only `active` properties are publicly readable: Firestore rejects reads of anything else,
@@ -36,43 +38,50 @@ const loadProperty = cache(async (id: string): Promise<Property | null> => {
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  const property = await loadProperty(id);
+  const { slug } = await params;
+  const property = await loadProperty(idFromSlug(slug));
   if (!property) {
-    return { title: 'Propiedad no encontrada | Magellan', robots: { index: false, follow: false } };
+    return { title: 'Propiedad no encontrada', robots: { index: false, follow: false } };
   }
 
-  const place = [property.location.neighborhood, property.location.city].filter(Boolean).join(', ');
-  const price = rentalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
-  const title = `${property.title} | ${price}`;
-  const description =
-    `${operationLabels[property.operation]} · ${typeLabels[property.type]} en ${place}. ` +
-    `${property.specs.bedrooms} dormitorios, ${property.specs.bathrooms} baños, ${property.specs.areaM2} m².`;
-  const image = property.photos[0] ? ikUrl(property.photos[0].url, IK.og) : undefined;
+  const place = [property.location.neighborhood || property.location.city, property.location.state].filter(Boolean).join(', ');
+  const description = [
+    `${property.experienceCategory ?? typeLabels[property.type]} en ${place}`,
+    property.driveTimeMvd && driveLabel(property.driveTimeMvd, 'Montevideo'),
+    `${property.specs.bedrooms} dormitorios y ${property.specs.bathrooms} baños`,
+    'Trato directo con el propietario, sin comisiones',
+  ].filter(Boolean).join('. ') + '.';
 
-  return {
-    title,
+  return pageMeta({
+    title: `${property.title} en ${property.location.neighborhood || property.location.city}`,
     description,
-    openGraph: {
-      type: 'website',
-      title,
-      description,
-      siteName: 'Magellan Web',
-      images: image ? [{ url: image, width: 1200, height: 630, alt: property.title }] : undefined,
-    },
-    twitter: {
-      card: image ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      images: image ? [image] : undefined,
-    },
-  };
+    path: propertyPath(property),
+    image: property.photos[0] ? ikUrl(property.photos[0].url, IK.og) : undefined,
+  });
 }
 
 export default async function PropertyPage({ params }: Props) {
-  const { id } = await params;
-  const property = await loadProperty(id);
+  const { slug } = await params;
+  const property = await loadProperty(idFromSlug(slug));
   if (!property) notFound();
+  // One address per listing: old or renamed links move to the current one.
+  if (`/propiedades/${slug}` !== propertyPath(property)) permanentRedirect(propertyPath(property));
+
+  const listingData = {
+    '@context': 'https://schema.org',
+    '@type': 'LodgingBusiness',
+    name: property.title,
+    url: `${SITE_URL}${propertyPath(property)}`,
+    description: property.description || undefined,
+    image: property.photos[0] ? ikUrl(property.photos[0].url, IK.og) : undefined,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: property.location.neighborhood || property.location.city,
+      addressRegion: property.location.state,
+      addressCountry: 'UY',
+    },
+    priceRange: rentalPrice(property.specs),
+  };
 
   // A failure here must never break the page, so fall back to no suggestions.
   const similar = await getSimilarProperties(property).catch(() => []);
@@ -80,8 +89,9 @@ export default async function PropertyPage({ params }: Props) {
   const price = rentalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-white font-sans antialiased">
       <PublicHeader />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(listingData)} />
 
       <PropertyGallery photos={property.photos} title={property.title}>
         <p className="flex flex-wrap items-center gap-x-2 text-white/80 text-sm font-medium tracking-wide uppercase mb-3">
@@ -103,17 +113,17 @@ export default async function PropertyPage({ params }: Props) {
             {/* Shown once the owner has saved a calendar, so an untouched one never reads as "all free". */}
             {property.bookedDates && (
               <section aria-label="Disponibilidad" className="max-w-sm">
-                <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-4">Disponibilidad</h2>
+                <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Disponibilidad</h2>
                 {property.calendarUpdatedAt && <div className="mb-3"><CalendarFreshness updatedAt={property.calendarUpdatedAt} /></div>}
                 <AvailabilityCalendar booked={property.bookedDates} />
-                <p className="mt-2 text-xs text-[#515154]">Calendario administrado por el propietario. Confirmá las fechas con tu consulta.</p>
+                <p className="mt-2 text-xs text-muted">Calendario administrado por el propietario. Confirmá las fechas con tu consulta.</p>
               </section>
             )}
 
             {property.description && (
               <section aria-label="Sobre esta propiedad">
-                <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-4">Sobre esta propiedad</h2>
-                <p className="text-[#515154] font-light leading-relaxed whitespace-pre-line max-w-2xl">
+                <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-4">Sobre esta propiedad</h2>
+                <p className="text-muted font-light leading-relaxed whitespace-pre-line max-w-2xl">
                   {property.description}
                 </p>
               </section>

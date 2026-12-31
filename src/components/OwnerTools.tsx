@@ -1,12 +1,13 @@
 'use client';
 
+import { propertyPath } from '@/src/lib/seo';
 import { useEffect, useState } from 'react';
 import { getStats, type Stats } from '../services/statsService';
 import { getReviews, replyToReview, type Review } from '../services/reviewService';
 import type { Property } from '../types/firestore';
 
-const heading = 'text-lg font-semibold tracking-tight mb-3';
-const button = 'border border-[#000000]/10 bg-white px-4 py-3 text-sm font-medium';
+const heading = 'text-lg font-semibold tracking-tight text-primary mb-3';
+const button = 'border border-border bg-white px-4 py-3 text-sm font-medium';
 const counters = [['views', 'Visitas a la ficha'], ['contacts', 'Clics en contactar'], ['favorites', 'Guardados en favoritos']] as const;
 
 function Reply({ propertyId, review }: { propertyId: string; review: Review }) {
@@ -23,14 +24,14 @@ function Reply({ propertyId, review }: { propertyId: string; review: Review }) {
     }
   };
   return (
-    <li className="border border-[#000000]/10 p-4 text-sm space-y-2">
+    <li className="border border-border p-4 text-sm space-y-2">
       <p className="font-semibold">{review.author}</p>
-      <p className="text-[#515154]">{review.text}</p>
+      <p className="text-muted">{review.text}</p>
       {reply ? (
-        <p className="border-l-2 border-[#1D1D1F] pl-3">Tu respuesta: {reply}</p>
+        <p className="border-l-2 border-primary pl-3">Tu respuesta: {reply}</p>
       ) : (
         <>
-          <textarea rows={3} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} aria-label="Respuesta pública" className="w-full border border-[#000000]/10 p-3 text-base" />
+          <textarea rows={3} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} aria-label="Respuesta pública" className="w-full border border-border p-3 text-base" />
           <button type="button" onClick={send} disabled={!text.trim()} className={`${button} disabled:opacity-40`}>Publicar respuesta</button>
           {failed && <p role="alert" className="text-red-600">No se pudo publicar.</p>}
         </>
@@ -44,7 +45,7 @@ export default function OwnerTools({ property }: { property: Property }) {
   const [stats, setStats] = useState<{ month: Stats; total: Stats } | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [copied, setCopied] = useState(false);
-  const path = `/properties/${property.id}`;
+  const path = propertyPath(property);
   const url = typeof window === 'undefined' ? path : window.location.origin + path;
 
   useEffect(() => {
@@ -59,21 +60,21 @@ export default function OwnerTools({ property }: { property: Property }) {
         {stats ? (
           <dl className="grid grid-cols-3 gap-2 text-center">
             {counters.map(([key, label]) => (
-              <div key={key} className="bg-[#F5F5F7] p-3">
-                <dt className="text-[11px] text-[#515154]">{label}</dt>
+              <div key={key} className="bg-surface p-3">
+                <dt className="text-[11px] text-muted">{label}</dt>
                 <dd className="text-2xl font-semibold">{stats.month[key]}</dd>
-                <dd className="text-[11px] text-[#515154]">este mes · {stats.total[key]} en total</dd>
+                <dd className="text-[11px] text-muted">este mes · {stats.total[key]} en total</dd>
               </div>
             ))}
           </dl>
         ) : (
-          <p className="text-sm text-[#515154]">Sin datos por ahora.</p>
+          <p className="text-sm text-muted">Sin datos por ahora.</p>
         )}
       </section>
 
       <section>
         <h3 className={heading}>Tu link para compartir</h3>
-        <p className="mb-3 break-all select-all bg-[#F5F5F7] p-3 text-sm">{url}</p>
+        <p className="mb-3 break-all select-all bg-surface p-3 text-sm">{url}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={button} onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true)).catch(() => setCopied(false))}>
             {copied ? '¡Copiado!' : 'Copiar enlace'}
