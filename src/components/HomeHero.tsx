@@ -76,9 +76,9 @@ export function HomeSearch() {
 export default function HomeHero() {
   return (
     // The bottom padding keeps the headline clear of the sheet that overlaps the photo.
-    <section className="relative z-0 flex min-h-[60svh] w-full flex-col justify-end bg-primary pt-24 pb-10 md:pb-24">
+    <section className="relative z-0 flex min-h-[100svh] md:min-h-[60svh] w-full flex-col justify-end bg-primary pt-24 pb-[calc(40svh+1.5rem)] md:pb-24 overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed decorative photo */}
-      <img src="/images/punta-del-este.jpg" alt="La península de Punta del Este al atardecer" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+      <img src="/images/punta-del-este.jpg" alt="La península de Punta del Este al atardecer" fetchPriority="high" className="zoom-in absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0D2330]/85 via-[#163A4D]/35 to-transparent" />
       <span className="absolute top-20 right-3 text-[10px] text-white/70">Foto: Jimmy Baikovicius, CC BY-SA 2.0 (Wikimedia Commons)</span>
 

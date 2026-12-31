@@ -25,7 +25,7 @@ function Photo({ src, className = 'absolute inset-0 h-full w-full object-cover' 
 /** Large cards. Paid "Destacado" listings come first. */
 function FeaturedSheet({ properties }: { properties: HomeProperty[] }) {
   return (
-    <section id="destacados" className={`${sheet} scroll-mt-16 z-10 bg-[#FAF9F7] pt-4 md:pt-6 pb-14 md:pb-20`}>
+    <section id="destacados" className={`${sheet} rise max-md:-mt-[40svh] scroll-mt-16 z-10 bg-[#FAF9F7] pt-4 md:pt-6 pb-14 md:pb-20`}>
       <div className={inner}>
         <div className="mb-6"><HomeSearch /></div>
         <Reveal>

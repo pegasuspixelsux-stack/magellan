@@ -87,3 +87,31 @@ body {
 body {
   text-wrap: balance;
 }
+
+/* Phones: the photo starts full screen; the first sheet slides up until 60% shows (nav included) while the photo zooms in. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 2200ms cubic-bezier(0.45, 0, 0.2, 1) 700ms both;
+  }
+  .zoom-in {
+    animation: zoom-in 2200ms cubic-bezier(0.45, 0, 0.2, 1) 700ms both;
+  }
+}
+
+/* Zooming from the bottom edge lifts the peninsula, so it stays above the headline and the sheet. */
+@media (max-width: 767px) {
+  .zoom-in {
+    transform-origin: 50% 100%;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes rise {
+  from { transform: translateY(40svh); }
+  to { transform: none; }
+}
+
+@keyframes zoom-in {
+  from { transform: scale(1); }
+  to { transform: scale(1.25); }
+}
