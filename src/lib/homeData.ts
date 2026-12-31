@@ -3,6 +3,8 @@ import type { Property, PropertyType } from '../types/firestore';
 import { formatMoney, operationLabels, typeLabels } from '../utils/format';
 import { ikUrl } from '../utils/imagekit';
 import { MAX_FEATURED } from './featured';
+import { departmentOf } from './zones';
+import type { TravelDetails } from './travel';
 import { fromPrice, rentalPrice } from './searchOptions';
 
 export type HeroSlide = {
@@ -14,14 +16,21 @@ export type HeroSlide = {
   image: string;
   /** Photo attribution, when the licence asks for it. */
   credit?: string;
+  /** Paid "Destacado" placement. */
+  featured?: boolean;
   /** Property detail page; only set for slides built from Firestore properties. */
   href?: string;
 };
 
 export type HomeProperty = {
+  /** Trip details, for the search filters. */
+  travel?: TravelDetails;
+  department?: string;
   id: number | string;
   title: string;
   location: string;
+  /** Neighbourhood and department, so the search can match them. */
+  region?: string;
   price: string;
   beds: number;
   baths: number;
@@ -50,6 +59,7 @@ function toSlide(p: Property): HeroSlide {
   return {
     id: p.id,
     href: `/properties/${p.id}`,
+    featured: p.featured,
     title: p.title,
     // Town only on the hero, without the department.
     location: p.location.city || p.location.state || '',
@@ -65,11 +75,20 @@ function toHomeProperty(p: Property): HomeProperty {
     href: `/properties/${p.id}`,
     title: p.title,
     type: p.type,
+    travel: {
+      driveTimeMvd: p.driveTimeMvd,
+      parkingType: p.parkingType,
+      roadAccess: p.roadAccess,
+      experienceCategory: p.experienceCategory,
+      amenities: p.amenities,
+    },
+    department: p.location.state || departmentOf(p.location.neighborhood) || departmentOf(p.location.city),
     maxGuests: p.specs.maxGuests,
     pricePerDayUsd: p.specs.pricePerDayUsd,
     pricePerWeekUsd: p.specs.pricePerWeekUsd,
     pricePerMonthUsd: p.specs.pricePerMonthUsd,
     location: place(p),
+    region: [p.location.neighborhood, p.location.state || departmentOf(p.location.neighborhood) || departmentOf(p.location.city)].filter(Boolean).join(', '),
     price: rentalPrice(p.specs) ?? formatMoney(p.price, p.currency),
     beds: p.specs.bedrooms,
     baths: p.specs.bathrooms,
@@ -81,7 +100,7 @@ function toHomeProperty(p: Property): HomeProperty {
 /**
  * Homepage data, loaded on the server so the links to each property page are in the
  * HTML that reaches the browser (no client-side database request needed).
- * Hero: MAX_FEATURED slides — the featured properties (newest first), then the newest others to fill the gaps.
+ * Hero: up to MAX_FEATURED featured properties (newest first).
  */
 export async function loadHomeData(): Promise<{
   properties: HomeProperty[];
@@ -91,9 +110,9 @@ export async function loadHomeData(): Promise<{
   try {
     const active = await getActiveProperties();
     const featured = active.filter((p) => p.featured);
-    // Always 5 slides: the featured listings first, topped up with the newest others if fewer are featured.
+    // The hero is paid placement: featured listings only. Until there is one, show the newest listings.
     const others = active.filter((p) => !p.featured);
-    const hero = [...featured.slice(0, MAX_FEATURED), ...others].slice(0, MAX_FEATURED);
+    const hero = (featured.length ? featured : others).slice(0, MAX_FEATURED);
     // "Destacados" scroller: every featured listing first, then the newest others.
     const highlights = [...featured, ...others].slice(0, MAX_HIGHLIGHTS);
     return {

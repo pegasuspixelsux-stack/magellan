@@ -10,6 +10,13 @@ import { IK, ikUrl } from '@/src/utils/imagekit';
 import PropertyGallery from '@/src/components/PropertyGallery';
 import PropertySpecs from '@/src/components/PropertySpecs';
 import PropertyContactCard from '@/src/components/PropertyContactCard';
+import AvailabilityCalendar from '@/src/components/AvailabilityCalendar';
+import TripDetails from '@/src/components/TripDetails';
+import CalendarFreshness from '@/src/components/CalendarFreshness';
+import PropertyEngagement from '@/src/components/PropertyEngagement';
+import PropertyReviews from '@/src/components/PropertyReviews';
+import { getReviews } from '@/src/services/reviewService';
+import ListingNotices from '@/src/components/ListingNotices';
 import { PublicHeader } from '@/src/components/PublicChrome';
 import SimilarProperties from '@/src/components/SimilarProperties';
 import SiteFooter from '@/src/components/SiteFooter';
@@ -69,6 +76,7 @@ export default async function PropertyPage({ params }: Props) {
 
   // A failure here must never break the page, so fall back to no suggestions.
   const similar = await getSimilarProperties(property).catch(() => []);
+  const reviews = await getReviews(property.id).catch(() => []);
   const price = rentalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
 
   return (
@@ -90,6 +98,18 @@ export default async function PropertyPage({ params }: Props) {
           <div className="lg:col-span-2 space-y-10 min-w-0">
             <PropertySpecs property={property} showHeader={false} />
 
+            <TripDetails property={property} />
+
+            {/* Shown once the owner has saved a calendar, so an untouched one never reads as "all free". */}
+            {property.bookedDates && (
+              <section aria-label="Disponibilidad" className="max-w-sm">
+                <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-4">Disponibilidad</h2>
+                {property.calendarUpdatedAt && <div className="mb-3"><CalendarFreshness updatedAt={property.calendarUpdatedAt} /></div>}
+                <AvailabilityCalendar booked={property.bookedDates} />
+                <p className="mt-2 text-xs text-[#515154]">Calendario administrado por el propietario. Confirmá las fechas con tu consulta.</p>
+              </section>
+            )}
+
             {property.description && (
               <section aria-label="Sobre esta propiedad">
                 <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-4">Sobre esta propiedad</h2>
@@ -98,9 +118,14 @@ export default async function PropertyPage({ params }: Props) {
                 </p>
               </section>
             )}
+            <PropertyReviews reviews={reviews} />
           </div>
 
-          <PropertyContactCard property={property} />
+          <div className="space-y-4">
+            <PropertyEngagement propertyId={property.id} />
+            <PropertyContactCard property={property} />
+            <ListingNotices registrationNumber={property.registrationNumber} services={property.services} />
+          </div>
         </div>
       </main>
 

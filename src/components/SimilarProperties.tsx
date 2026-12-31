@@ -36,12 +36,15 @@ export default function SimilarProperties({ properties }: { properties: Property
 
   if (!properties.length) return null;
 
+  // Every item shares the zone of the listing being viewed.
+  const zone = properties[0].location.neighborhood || properties[0].location.city;
+
   return (
-    <section aria-label="Propiedades similares" className="max-w-7xl mx-auto px-6 pb-28 md:pb-40">
+    <section aria-label="Alternativas en la zona" className="max-w-7xl mx-auto px-6 pb-28 md:pb-40">
       <div className="flex items-end justify-between gap-4 mb-10">
         <div>
-          <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-3">También le puede interesar</h2>
-          <p className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Propiedades similares</p>
+          <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold mb-3">En la misma zona</h2>
+          <p className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Alternativas en {zone}</p>
         </div>
         <div className="hidden sm:flex items-center gap-3">
           <button
@@ -90,8 +93,7 @@ export default function SimilarProperties({ properties }: { properties: Property
 
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
                 <span className="bg-white/90 backdrop-blur-md text-black text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm">
-                  {rentalPrice(p.specs) ?? formatMoney(p.price, p.currency)}
-                  {p.operation === 'rent' ? ' / mes' : ''}
+                  {rentalPrice(p.specs) ?? `${formatMoney(p.price, p.currency)}${p.operation === 'rent' ? ' / mes' : ''}`}
                 </span>
                 <span className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all">
                   <ArrowUpRight className="w-3.5 h-3.5" />

@@ -9,6 +9,17 @@ const socialLinks = [
   { name: 'WhatsApp', icon: <><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.5z" /><path d="M9 8.5c0 4 2.500 6.500 6.500 6.500l1-1.500-2-1-1 1c-1.200-.500-2-1.300-2.500-2.500l1-1-1-2z" /></> },
 ];
 
+// Pages that do not exist yet point to "#".
+const legalLinks = [
+  { label: 'Cómo publicar', href: '/como-publicar' },
+  { label: 'Directorio de Servicios', href: '/servicios' },
+  { label: 'Panel de propietario', href: '/panel' },
+  { label: 'Términos y condiciones', href: '/terminos' },
+  { label: 'Política de privacidad', href: '#' },
+  { label: 'Gestionar cookies', href: '#' },
+  { label: 'Mapa del sitio', href: '#' },
+];
+
 /** The four-column site footer, shared by the homepage and the property pages. */
 export default function SiteFooter() {
   return (
@@ -37,7 +48,7 @@ export default function SiteFooter() {
         <div className="space-y-4">
           <p className="text-xs uppercase tracking-widest text-white/40 font-semibold">Empresa</p>
           <ul className="space-y-2.5 text-xs text-white/80 font-light">
-            <li><Link href="/contacto#vision" className={linkClass}>Nuestra visión</Link></li>
+            <li><Link href="/nosotros" className={linkClass}>Nuestra visión</Link></li>
             <li><Link href="/contacto#contact" className={linkClass}>Equipo asesor</Link></li>
             <li><Link href="/contacto#contact" className={linkClass}>Prensa y premios</Link></li>
             <li><Link href="/contacto#contact" className={linkClass}>Trabaje con nosotros</Link></li>
@@ -82,17 +93,17 @@ export default function SiteFooter() {
         </ul>
       </div>
 
-      {/* Legal links. The pages do not exist yet. */}
+      {/* Legal links */}
       <ul className="max-w-7xl mx-auto py-6 border-t border-white/10 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-white/60">
-        {['Política de privacidad', 'Gestionar cookies', 'Términos de uso', 'Términos y condiciones', 'Mapa del sitio'].map((label) => (
-          <li key={label}><a href="#" className={linkClass}>{label}</a></li>
+        {legalLinks.map(({ label, href }) => (
+          <li key={label}><Link href={href} className={linkClass}>{label}</Link></li>
         ))}
       </ul>
 
       {/* Bottom Bar */}
       <div className="max-w-7xl mx-auto pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between text-xs text-white/40 font-light">
         <p>&copy; {new Date().getFullYear()} Magellan. Todos los derechos reservados.</p>
-        <p className="mt-4 md:mt-0">Diseño por Pegasus Pixels</p>
+        <p className="mt-4 md:mt-0">Diseño por Pegasus Pixels · <a href="/images/CREDITS.txt" className="underline">Créditos de fotos</a></p>
       </div>
     </footer>
   );

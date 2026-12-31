@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { MessageCircle, Send } from 'lucide-react';
+import ContactConsent from './ContactConsent';
+import { countStat } from '../services/statsService';
 import { createLead } from '../services/dbService';
 import type { Property } from '../types/firestore';
 
@@ -23,10 +25,12 @@ export default function PropertyContactCard({ property }: { property: Property }
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [formError, setFormError] = useState<string | null>(null);
+  const [accepted, setAccepted] = useState(false);
   const wa = whatsappLink(property);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!accepted) return;
     if (!form.name.trim()) {
       setFormError('Ingrese su nombre.');
       return;
@@ -37,6 +41,7 @@ export default function PropertyContactCard({ property }: { property: Property }
     }
     setFormError(null);
     setState('sending');
+    countStat(property.id, 'contacts');
     try {
       await createLead({
         propertyId: property.id,
@@ -60,23 +65,32 @@ export default function PropertyContactCard({ property }: { property: Property }
           {(property.agentName || 'C').charAt(0).toUpperCase()}
         </div>
         <div>
-          <p className="text-xs uppercase tracking-wider text-[#515154] font-semibold">Agente a cargo</p>
-          <p className="font-medium">{property.agentName || 'Asesoría Magellan'}</p>
+          <p className="text-xs uppercase tracking-wider text-[#515154] font-semibold">Publicado por</p>
+          <p className="font-medium">{property.agentName || 'Propietario'}</p>
         </div>
       </div>
 
-      {wa ? (
+      <div className="mb-4">
+        <ContactConsent checked={accepted} onChange={setAccepted} />
+      </div>
+
+      {wa && !accepted ? (
+        <button type="button" disabled className="w-full inline-flex items-center justify-center gap-2 bg-[#1D1D1F] text-white py-3.5 rounded-xl text-sm font-medium opacity-40 cursor-not-allowed">
+          <MessageCircle className="w-4 h-4" /> Contactar propietario
+        </button>
+      ) : wa ? (
         <a
           href={wa}
+          onClick={() => countStat(property.id, 'contacts')}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full inline-flex items-center justify-center gap-2 bg-[#1D1D1F] text-white py-3.5 rounded-xl text-sm font-medium hover:bg-[#333336] transition-all shadow-sm"
         >
-          <MessageCircle className="w-4 h-4" /> Escribir por WhatsApp
+          <MessageCircle className="w-4 h-4" /> Contactar propietario
         </a>
       ) : (
         <p className="text-xs text-[#515154] bg-[#F5F5F7] rounded-xl px-4 py-3">
-          WhatsApp no está disponible para esta propiedad. Envíenos un mensaje abajo y le responderemos a la brevedad.
+          WhatsApp no está disponible para esta propiedad. Podés enviar tu consulta abajo.
         </p>
       )}
 
@@ -86,7 +100,7 @@ export default function PropertyContactCard({ property }: { property: Property }
 
       {state === 'sent' ? (
         <p role="status" className="text-sm text-green-700 bg-green-50 rounded-xl px-4 py-4">
-          Gracias: un asesor se pondrá en contacto a la brevedad.
+          Gracias: recibimos tu consulta.
         </p>
       ) : (
         <form onSubmit={submit} className="space-y-5" noValidate>
@@ -124,10 +138,10 @@ export default function PropertyContactCard({ property }: { property: Property }
 
           <button
             type="submit"
-            disabled={state === 'sending'}
+            disabled={state === 'sending' || !accepted}
             className="w-full bg-white border border-[#1D1D1F] text-[#1D1D1F] py-3.5 rounded-xl text-sm font-medium hover:bg-[#1D1D1F] hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            <span>{state === 'sending' ? 'Enviando…' : 'Solicitar información'}</span>
+            <span>{state === 'sending' ? 'Enviando…' : 'Enviar consulta'}</span>
             <Send className="w-4 h-4" />
           </button>
         </form>

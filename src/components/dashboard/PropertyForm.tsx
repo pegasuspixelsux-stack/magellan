@@ -7,6 +7,8 @@ import { useAuth } from '../../context/AuthContext';
 import { MAX_FEATURED } from '../../lib/featured';
 import { countFeaturedProperties } from '../../services/dbService';
 import ImageUpload from '../ImageUpload';
+import TravelFields from './TravelFields';
+import type { TravelDetails } from '../../lib/travel';
 import PropertyImage from '../PropertyImage';
 import type {
   Currency,
@@ -18,6 +20,7 @@ import type {
   PropertyType,
 } from '../../types/firestore';
 import { operationLabels, statusLabels, typeLabels } from '../../utils/format';
+import { allDepartments } from '../../lib/zones';
 import { cardClass, inputClass, labelClass } from './ui';
 
 interface FormState {
@@ -28,6 +31,7 @@ interface FormState {
   status: PropertyStatus;
   price: string;
   currency: Currency;
+  department: string;
   city: string;
   neighborhood: string;
   address: string;
@@ -40,7 +44,11 @@ interface FormState {
   pricePerDay: string;
   pricePerWeek: string;
   pricePerMonth: string;
+  pricePerWeekend: string;
+  travel: TravelDetails;
   featured: boolean;
+  registrationNumber: string;
+  ownerId: string;
   photos: PropertyPhoto[];
 }
 
@@ -52,6 +60,7 @@ const emptyForm: FormState = {
   status: 'active',
   price: '',
   currency: 'USD',
+  department: '',
   city: '',
   neighborhood: '',
   address: '',
@@ -64,7 +73,11 @@ const emptyForm: FormState = {
   pricePerDay: '',
   pricePerWeek: '',
   pricePerMonth: '',
+  pricePerWeekend: '',
+  travel: {},
   featured: false,
+  registrationNumber: '',
+  ownerId: '',
   photos: [],
 };
 
@@ -80,6 +93,7 @@ function fromProperty(p: Property): FormState {
     status: p.status,
     price: String(p.price),
     currency: p.currency,
+    department: p.location.state ?? '',
     city: p.location.city,
     neighborhood: p.location.neighborhood ?? '',
     address: p.location.address ?? '',
@@ -92,7 +106,20 @@ function fromProperty(p: Property): FormState {
     pricePerDay: p.specs.pricePerDayUsd === undefined ? '' : String(p.specs.pricePerDayUsd),
     pricePerWeek: p.specs.pricePerWeekUsd === undefined ? '' : String(p.specs.pricePerWeekUsd),
     pricePerMonth: p.specs.pricePerMonthUsd === undefined ? '' : String(p.specs.pricePerMonthUsd),
+    pricePerWeekend: p.specs.pricePerWeekendUsd === undefined ? '' : String(p.specs.pricePerWeekendUsd),
+    travel: {
+      driveTimeMvd: p.driveTimeMvd,
+      driveTimeColonia: p.driveTimeColonia,
+      parkingType: p.parkingType,
+      roadAccess: p.roadAccess,
+      paymentMethods: p.paymentMethods,
+      experienceCategory: p.experienceCategory,
+      amenities: p.amenities,
+      beachDistance: p.beachDistance,
+    },
     featured: p.featured ?? false,
+    registrationNumber: p.registrationNumber ?? '',
+    ownerId: p.ownerId ?? '',
     photos: p.photos,
   };
 }
@@ -110,6 +137,8 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
   const [form, setForm] = useState<FormState>(initial ? fromProperty(initial) : emptyForm);
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
+  // Kept out of the saved draft, so a new listing always needs a fresh tick.
+  const [declared, setDeclared] = useState(Boolean(initial?.declarationAcceptedAt));
   const [error, setError] = useState<string | null>(null);
   const [draftRestored, setDraftRestored] = useState(false);
   const loadedDraft = useRef(Boolean(initial)); // editing never uses the draft
@@ -160,7 +189,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!agent) return;
+    if (!agent || !declared) return;
     const problem = validate();
     if (problem) {
       setStep(problem.step);
@@ -190,7 +219,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
           city: form.city.trim(),
           neighborhood: form.neighborhood.trim() || undefined,
           address: form.address.trim() || undefined,
-          state: initial?.location.state, // the form has no state field; keep what is stored
+          state: form.department || undefined,
           country: form.country.trim(),
         },
         specs: {
@@ -199,13 +228,26 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
           pricePerDayUsd: Number(form.pricePerDay) || undefined,
           pricePerWeekUsd: Number(form.pricePerWeek) || undefined,
           pricePerMonthUsd: Number(form.pricePerMonth) || undefined,
+          pricePerWeekendUsd: Number(form.pricePerWeekend) || undefined,
           bedrooms: Number(form.bedrooms) || 0,
           bathrooms: Number(form.bathrooms) || 0,
           areaM2: Number(form.areaM2) || 0,
           parkingSpaces: form.garages === '' ? undefined : Number(form.garages) || 0,
         },
         photos: form.photos,
+        // Keys are listed so a cleared field is removed, not kept.
+        driveTimeMvd: form.travel.driveTimeMvd,
+        driveTimeColonia: form.travel.driveTimeColonia,
+        parkingType: form.travel.parkingType,
+        roadAccess: form.travel.roadAccess,
+        experienceCategory: form.travel.experienceCategory,
+        beachDistance: form.travel.beachDistance,
+        paymentMethods: form.travel.paymentMethods ?? [],
+        amenities: form.travel.amenities ?? [],
         featured: form.featured,
+        registrationNumber: form.registrationNumber.trim(),
+        ownerId: form.ownerId.trim(),
+        declarationAcceptedAt: initial?.declarationAcceptedAt ?? new Date().toISOString(),
         agentId: initial?.agentId ?? agent.id,
         // Public pages cannot read agent profiles, so the contact details live on the listing.
         agentName: initial ? initial.agentName : agent.name || undefined,
@@ -293,6 +335,18 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
                 </select>
               </div>
             </div>
+            <div>
+              <label htmlFor="p-registration" className={labelClass}>Nº de Registro (Ministerio de Turismo)</label>
+              <input id="p-registration" maxLength={50} aria-describedby="p-registration-help" className={inputClass} value={form.registrationNumber} onChange={(e) => set('registrationNumber', e.target.value)} />
+              <p id="p-registration-help" className="mt-2 text-xs text-[#515154]">
+                Opcional. Obligatorio por Decreto 338/026 únicamente si incluís ropa de cama u otros servicios adicionales durante la estadía.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="p-owner" className={labelClass}>Código del propietario (opcional)</label>
+              <input id="p-owner" className={inputClass} value={form.ownerId} onChange={(e) => set('ownerId', e.target.value)} />
+              <p className="mt-2 text-xs text-[#515154]">El propietario lo ve al ingresar en /panel. Con él puede editar disponibilidad, servicios y tarifas.</p>
+            </div>
             <label className="flex items-start gap-3 rounded-2xl bg-[#F5F5F7] px-5 py-4 text-sm cursor-pointer">
               <input type="checkbox" className="mt-0.5" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
               <span>
@@ -319,6 +373,13 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
         {step === 1 && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="p-department" className={labelClass}>Departamento</label>
+                <select id="p-department" className={inputClass} value={form.department} onChange={(e) => set('department', e.target.value)}>
+                  <option value="">Elegir…</option>
+                  {allDepartments.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </div>
               <div>
                 <label htmlFor="p-city" className={labelClass}>City</label>
                 <input id="p-city" className={inputClass} value={form.city} onChange={(e) => set('city', e.target.value)} />
@@ -371,7 +432,12 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
                 <label htmlFor="p-month" className={labelClass}>Price per month (USD)</label>
                 <input id="p-month" type="number" min={0} step="any" className={inputClass} value={form.pricePerMonth} onChange={(e) => set('pricePerMonth', e.target.value)} />
               </div>
+              <div>
+                <label htmlFor="p-weekend" className={labelClass}>Fin de semana, 2 noches (USD)</label>
+                <input id="p-weekend" type="number" min={0} step="any" className={inputClass} value={form.pricePerWeekend} onChange={(e) => set('pricePerWeekend', e.target.value)} />
+              </div>
             </div>
+            <TravelFields value={form.travel} onChange={(travel) => set('travel', travel)} />
           </div>
         )}
 
@@ -407,6 +473,15 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
         )}
       </div>
 
+      <label className="flex items-start gap-3 text-sm cursor-pointer">
+        <input type="checkbox" required className="mt-1 shrink-0" checked={declared} onChange={(e) => setDeclared(e.target.checked)} />
+        <span>
+          Declaro que los datos, fotos y tarifas son verídicos y que soy el único responsable del cumplimiento legal y
+          normativo (incluyendo Decreto 338/026 si corresponde). Entiendo que Magellan es únicamente una plataforma
+          digital de publicación y no media en transacciones ni disputas.
+        </span>
+      </label>
+
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
@@ -433,7 +508,7 @@ export default function PropertyForm({ initial, submitLabel, onSubmit }: Propert
           )}
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || !declared}
             className="bg-[#1D1D1F] text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-[#333336] transition-all disabled:opacity-50"
           >
             {saving ? 'Saving…' : submitLabel}

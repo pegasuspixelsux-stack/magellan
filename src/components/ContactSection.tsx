@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { MapPin, Mail, Phone, Send } from 'lucide-react';
 import { db } from '@/lib/firebase';
+import ContactConsent from '@/src/components/ContactConsent';
 import type { HomeProperty } from '@/src/lib/homeData';
 
 /** Contact details and enquiry form. On the homepage (desktop) and on the contact page. */
@@ -11,8 +12,12 @@ export default function ContactSection({ properties, className = '' }: { propert
   const [lead, setLead] = useState({ name: '', email: '', property: '', message: '' });
   const [leadState, setLeadState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
+  const [accepted, setAccepted] = useState(false);
+  const needsConsent = lead.property !== '' && !accepted;
+
   const submitLead = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (needsConsent) return;
     if (!db) {
       setLeadState('error');
       return;
@@ -28,6 +33,7 @@ export default function ContactSection({ properties, className = '' }: { propert
         createdAt: serverTimestamp(),
       });
       setLead({ name: '', email: '', property: '', message: '' });
+      setAccepted(false);
       setLeadState('sent');
     } catch {
       setLeadState('error');
@@ -108,7 +114,7 @@ export default function ContactSection({ properties, className = '' }: { propert
               <label className="block text-xs uppercase tracking-wider font-semibold text-[#515154] mb-2">Propiedad de interés</label>
               <select
                 value={lead.property}
-                onChange={(e) => setLead({ ...lead, property: e.target.value })}
+                onChange={(e) => { setLead({ ...lead, property: e.target.value }); setAccepted(false); }}
                 className="w-full bg-[#FBFBFD] border border-[#000000]/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#1D1D1F] transition-colors text-[#1D1D1F]"
               >
                 <option value="">Consulta general</option>
@@ -129,9 +135,10 @@ export default function ContactSection({ properties, className = '' }: { propert
                 className="w-full bg-[#FBFBFD] border border-[#000000]/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#1D1D1F] transition-colors resize-none"
               />
             </div>
+            {lead.property && <ContactConsent checked={accepted} onChange={setAccepted} />}
             <button
               type="submit"
-              disabled={leadState === 'sending'}
+              disabled={leadState === 'sending' || needsConsent}
               className="w-full bg-[#1D1D1F] text-white py-3.5 rounded-xl text-sm font-medium hover:bg-[#333336] transition-all flex items-center justify-center space-x-2 shadow-sm disabled:opacity-50"
             >
               <span>{leadState === 'sending' ? 'Enviando…' : 'Enviar consulta'}</span>
@@ -139,7 +146,7 @@ export default function ContactSection({ properties, className = '' }: { propert
             </button>
             {leadState === 'sent' && (
               <p role="status" className="text-sm text-green-700 text-center">
-                Gracias: un asesor se pondrá en contacto a la brevedad.
+                Gracias: recibimos tu consulta.
               </p>
             )}
             {leadState === 'error' && (

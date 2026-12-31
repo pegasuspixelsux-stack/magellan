@@ -5,6 +5,8 @@ import { ArrowUpRight, Bath, Bed, ChevronLeft, ChevronRight, Maximize, Search, S
 import type { HomeProperty } from '@/src/lib/homeData';
 import PropertyImage from '@/src/components/PropertyImage';
 import { isPeriod, periods, type Period } from '@/src/lib/searchOptions';
+import { experienceCategories, quickFilters } from '@/src/lib/travel';
+import { departments } from '@/src/lib/zones';
 import { typeLabels } from '@/src/utils/format';
 
 const PAGE_SIZES = [12, 24, 36, 48];
@@ -15,18 +17,22 @@ export default function PropertiesList({
   initialQuery = '',
   initialFiltersOpen = false,
   initialPeriod = '',
+  initialMinPrice = 0,
   initialMaxPrice = 0,
   initialType = '',
   initialGuests = 0,
+  initialQuick = '',
 }: {
   properties: HomeProperty[];
   initialQuery?: string;
   /** Opens the filter row on mobile (it is always visible on md+). */
   initialFiltersOpen?: boolean;
   initialPeriod?: string;
+  initialMinPrice?: number;
   initialMaxPrice?: number;
   initialType?: string;
   initialGuests?: number;
+  initialQuick?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [filtersOpen, setFiltersOpen] = useState(initialFiltersOpen);
@@ -38,8 +44,14 @@ export default function PropertiesList({
   const [maxPrice, setMaxPrice] = useState(
     (periods[startPeriod].prices as readonly number[]).includes(initialMaxPrice) ? initialMaxPrice : 0 // 0 = any
   );
+  const [minPrice, setMinPrice] = useState(
+    (periods[startPeriod].prices as readonly number[]).includes(initialMinPrice) ? initialMinPrice : 0 // 0 = any
+  );
   const [typeFilter, setTypeFilter] = useState(initialType in typeLabels ? initialType : '');
   const [guests, setGuests] = useState(initialGuests);
+  const [quick, setQuick] = useState<string[]>(initialQuick in quickFilters ? [initialQuick] : []);
+  const [department, setDepartment] = useState('');
+  const [category, setCategory] = useState('');
   const [pageSize, setPageSize] = useState(12);
   const [page, setPage] = useState(1);
   const gridTop = useRef<HTMLDivElement>(null);
@@ -48,15 +60,19 @@ export default function PropertiesList({
   const normalizedQuery = query.trim().toLowerCase();
   const filteredProperties = properties.filter((p) => {
     const matchesQuery =
-      !normalizedQuery || `${p.title} ${p.location}`.toLowerCase().includes(normalizedQuery);
+      !normalizedQuery || `${p.title} ${p.location} ${p.region ?? ''}`.toLowerCase().includes(normalizedQuery);
     const matchesLocation = locationFilter === 'all' || p.location === locationFilter;
     const matchesBeds = p.beds >= minBeds;
     // Listings without a price for the period or a guest limit yet stay visible.
     const price = p[periods[period].field];
-    const matchesPrice = maxPrice === 0 || !price || price <= maxPrice;
+    const matchesPrice = !price || ((maxPrice === 0 || price <= maxPrice) && price >= minPrice);
     const matchesGuests = !guests || !p.maxGuests || p.maxGuests >= guests;
     // The built-in sample listings carry no type; they are all houses.
     const matchesType = !typeFilter || (p.type ?? 'house') === typeFilter;
+    const travel = p.travel ?? {};
+    if (quick.some((key) => !quickFilters[key].match(travel))) return false;
+    if (department && p.department !== department) return false;
+    if (category && travel.experienceCategory !== category) return false;
     return matchesQuery && matchesLocation && matchesBeds && matchesPrice && matchesType && matchesGuests;
   });
   const totalPages = Math.max(1, Math.ceil(filteredProperties.length / pageSize));
@@ -68,14 +84,18 @@ export default function PropertiesList({
     gridTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const hasActiveFilters =
-    normalizedQuery !== '' || locationFilter !== 'all' || minBeds !== 0 || maxPrice !== 0 || typeFilter !== '' || guests !== 0;
+    normalizedQuery !== '' || locationFilter !== 'all' || minBeds !== 0 || minPrice !== 0 || maxPrice !== 0 || typeFilter !== '' || guests !== 0 || quick.length > 0 || department !== '' || category !== '';
   const resetFilters = () => {
     setQuery('');
     setLocationFilter('all');
     setMinBeds(0);
+    setMinPrice(0);
     setMaxPrice(0);
     setTypeFilter('');
     setGuests(0);
+    setQuick([]);
+    setDepartment('');
+    setCategory('');
     setPage(1);
   };
 
@@ -113,10 +133,32 @@ export default function PropertiesList({
           </button>
         </div>
 
+        <div className="flex gap-2 overflow-x-auto px-3 pb-1 text-xs [scrollbar-width:none]">
+          {Object.entries(quickFilters).map(([key, { label }]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={quick.includes(key)}
+              onClick={() => { setQuick((q) => (q.includes(key) ? q.filter((k) => k !== key) : [...q, key])); setPage(1); }}
+              className={`shrink-0 rounded-full px-4 py-2.5 ${quick.includes(key) ? 'bg-[#1D1D1F] text-white' : 'bg-[#F5F5F7] text-[#1D1D1F]'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div
           id="search-filters"
           className={`${filtersOpen ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-3 px-3 pb-1 pt-3 border-t border-[#000000]/5 text-xs`}
         >
+          <select value={department} onChange={(e) => { setDepartment(e.target.value); setPage(1); }} aria-label="Departamento" className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer">
+            <option value="">Todos los departamentos</option>
+            {departments.map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Categoría" className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer">
+            <option value="">Cualquier experiencia</option>
+            {experienceCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
           <select
             value={locationFilter}
             onChange={(e) => { setLocationFilter(e.target.value); setPage(1); }}
@@ -141,12 +183,23 @@ export default function PropertiesList({
           </select>
           <select
             value={period}
-            onChange={(e) => { setPeriod(e.target.value as Period); setMaxPrice(0); setPage(1); }}
+            onChange={(e) => { setPeriod(e.target.value as Period); setMinPrice(0); setMaxPrice(0); setPage(1); }}
             aria-label="Precio por día, semana o mes"
             className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
           >
             {Object.entries(periods).map(([value, option]) => (
               <option key={value} value={value}>{option.label}</option>
+            ))}
+          </select>
+          <select
+            value={minPrice}
+            onChange={(e) => { setMinPrice(Number(e.target.value)); setPage(1); }}
+            aria-label={`Precio mínimo ${periods[period].unit}`}
+            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 text-[#1D1D1F] outline-none cursor-pointer"
+          >
+            <option value={0}>Desde: cualquiera</option>
+            {priceOptions.map((n) => (
+              <option key={n} value={n}>Desde US$ {n} {periods[period].unit}</option>
             ))}
           </select>
           <select

@@ -11,7 +11,7 @@ export function PublicHeader() {
         </Link>
         <nav className="hidden md:flex items-center space-x-8 text-sm text-[#515154]">
           <Link href="/properties" className="hover:text-[#1D1D1F] transition-colors">Propiedades</Link>
-          <Link href="/contacto#vision" className="hover:text-[#1D1D1F] transition-colors">Nosotros</Link>
+          <Link href="/nosotros" className="hover:text-[#1D1D1F] transition-colors">Nosotros</Link>
           <Link href="/contacto#contact" className="hover:text-[#1D1D1F] transition-colors">Contacto</Link>
         </nav>
         <div className="flex items-center gap-2">

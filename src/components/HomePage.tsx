@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { fallbackProperties, type HeroSlide, type HomeProperty } from '@/src/lib/homeData';
 import { typeLabels, whatsappUrl } from '@/src/utils/format';
-import { departmentOf, departments, zones } from '@/src/lib/zones';
+import { quickFilters } from '@/src/lib/travel';
+import { departments, zones } from '@/src/lib/zones';
 import { periods, type Period } from '@/src/lib/searchOptions';
 import AboutSection from '@/src/components/AboutSection';
 import ContactSection from '@/src/components/ContactSection';
@@ -130,7 +131,7 @@ const fallbackSlides: HeroSlide[] = [
   },
   {
     id: 2,
-    title: "Casa de playa en José Ignacio",
+    title: "Días en José Ignacio",
     location: "José Ignacio",
     price: "Desde US$ 450",
     tagline: "Casa blanca frente al mar, cerca del faro.",
@@ -278,16 +279,17 @@ export default function MagellanWebHome({
               tabIndex={index === currentSlide ? undefined : -1}
               aria-hidden={index === currentSlide ? undefined : true}
               className="relative max-w-7xl mx-auto h-full px-6 flex flex-col justify-end md:flex-row md:items-end gap-8 pb-32 md:pb-14 items-start text-left text-white">
-              <div className="w-full max-w-2xl md:mr-auto transform transition-all duration-700 translate-y-0">
+              <div className="w-full min-w-0 max-w-2xl md:mr-auto transform transition-all duration-700 translate-y-0">
+                {slide.featured && <span className="mb-3 inline-block bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#1D1D1F]">Destacado</span>}
                 <div className="flex w-full items-center gap-2 text-white/80 text-sm font-medium tracking-wide mb-3 uppercase">
                   <MapPin className="w-4 h-4 shrink-0" />
                   <span className="min-w-0 truncate">{slide.location}</span>
                   <span className="ml-auto shrink-0 text-white normal-case">{slide.price}</span>
                 </div>
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight mb-4">
+                <h1 className="truncate text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight mb-4">
                   {slide.title}
                 </h1>
-                <p className="line-clamp-2 text-base sm:text-lg lg:text-xl text-white/90 font-light">
+                <p className="truncate text-base sm:text-lg lg:text-xl text-white/90 font-light">
                   {slide.tagline}
                 </p>
               </div>
@@ -296,7 +298,7 @@ export default function MagellanWebHome({
         ))}
 
         {/* Slideshow indicator: one dot per slide, stacked (the active one is solid) */}
-        <div className={`absolute top-[38%] md:top-1/2 -translate-y-1/2 right-3 z-20 flex flex-col items-center gap-1 ${slides.length < 2 ? "hidden" : ""}`}>
+        <div className={`absolute top-[28%] md:top-1/2 -translate-y-1/2 right-3 z-20 flex flex-col items-center gap-1 ${slides.length < 2 ? "hidden" : ""}`}>
           {slides.map((slide, slideIndex) => {
             const active = slideIndex === currentSlide;
             return (
@@ -334,7 +336,7 @@ export default function MagellanWebHome({
             {departments.map((department) => (
               <optgroup key={department} label={department}>
                 <option value={department}>Todo {department}</option>
-                {zones.filter((z) => departmentOf(z.name) === department && z.name !== department).map((zone) => (
+                {zones.filter((z) => z.department === department && z.name !== department).map((zone) => (
                   <option key={zone.name} value={zone.search}>{zone.name}</option>
                 ))}
               </optgroup>
@@ -360,6 +362,12 @@ export default function MagellanWebHome({
                 ))}
               </fieldset>
               {/* The key resets the price when the period changes. */}
+          <select key={`min-${period}`} name="min" defaultValue="" aria-label={`Precio mínimo ${periods[period].unit}`} className="w-full min-w-0 rounded-xl border border-[#000000]/10 bg-[#FBFBFD] px-3 py-3 text-base text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]">
+            <option value="">Desde: cualquiera</option>
+            {periods[period].prices.map((n) => (
+              <option key={n} value={n}>Desde US$ {n} {periods[period].unit}</option>
+            ))}
+          </select>
               <select key={period} name="max" defaultValue="" aria-label={`Precio ${periods[period].unit}`} className="w-full min-w-0 rounded-xl border border-[#000000]/10 bg-[#FBFBFD] px-3 py-3 text-base text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]">
                 <option value="">Precio {periods[period].unit}: cualquiera</option>
                 {periods[period].prices.map((n) => (
@@ -382,6 +390,14 @@ export default function MagellanWebHome({
 
       {/* --- WHAT WE DO, ZONES AND HIGHLIGHT BOXES (mobile) --- */}
       <div className="md:hidden">
+        <nav aria-label="Escapadas en auto" className="flex gap-2 overflow-x-auto px-6 py-4 text-xs [scrollbar-width:none] md:justify-center">
+          {Object.entries(quickFilters).map(([key, { label }]) => (
+            <a key={key} href={`/properties?quick=${key}`} className="shrink-0 border border-[#000000]/10 bg-white px-4 py-2.5 font-medium">
+              {label}
+            </a>
+          ))}
+        </nav>
+
         <section className="bg-[#F5F5F7] px-6 py-10 space-y-4">
           <h2 className="text-xs uppercase tracking-widest text-[#515154] font-semibold">Qué hacemos</h2>
           <p className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
@@ -408,7 +424,7 @@ export default function MagellanWebHome({
               >
                 <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                 <span className="relative w-full text-white">
-                  <span className="block text-xl font-semibold tracking-tight">{zone.name}</span>
+                  <span className="block truncate text-xl font-semibold tracking-tight">{zone.name}</span>
                   <span className="mt-1 h-10 line-clamp-2 text-sm leading-5 font-light text-white/85">{zone.short}</span>
                 </span>
               </a>

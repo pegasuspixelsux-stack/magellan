@@ -12,6 +12,7 @@ import {
   serverTimestamp,
   startAfter,
   updateDoc,
+  deleteField,
   where,
   writeBatch,
   type DocumentData,
@@ -79,6 +80,20 @@ function toProperty(id: string, d: DocumentData): Property {
     photos: Array.isArray(d.photos) ? d.photos : [],
     status: d.status ?? 'active',
     featured: d.featured === true,
+    registrationNumber: d.registrationNumber ?? undefined,
+    declarationAcceptedAt: d.declarationAcceptedAt ?? undefined,
+    ownerId: d.ownerId ?? undefined,
+    services: Array.isArray(d.services) ? d.services : undefined,
+    bookedDates: Array.isArray(d.bookedDates) ? d.bookedDates : undefined,
+    calendarUpdatedAt: toMillis(d.calendarUpdatedAt) || undefined,
+    driveTimeMvd: Number(d.driveTimeMvd) || undefined,
+    driveTimeColonia: Number(d.driveTimeColonia) || undefined,
+    parkingType: d.parkingType || undefined,
+    roadAccess: d.roadAccess || undefined,
+    paymentMethods: Array.isArray(d.paymentMethods) ? d.paymentMethods : undefined,
+    experienceCategory: d.experienceCategory || undefined,
+    amenities: Array.isArray(d.amenities) ? d.amenities : undefined,
+    beachDistance: d.beachDistance || undefined,
     agentId: d.agentId ?? '',
     agentName: d.agentName ?? undefined,
     agentPhone: d.agentPhone ?? undefined,
@@ -105,8 +120,11 @@ export async function createProperty(data: PropertyInput): Promise<string> {
 
 /** Updates only the supplied fields. The owner (agentId) cannot be changed. */
 export async function updateProperty(id: string, data: PropertyUpdate): Promise<void> {
+  const cleared = ['driveTimeMvd', 'driveTimeColonia', 'parkingType', 'roadAccess', 'experienceCategory', 'beachDistance']
+    .filter((key) => key in data && data[key as keyof PropertyUpdate] === undefined);
   await updateDoc(doc(requireDb(), PROPERTIES, id), {
     ...clean(data),
+    ...Object.fromEntries(cleared.map((key) => [key, deleteField()])),
     updatedAt: serverTimestamp(),
   });
 }
@@ -130,6 +148,31 @@ export async function seedSampleProperties(
   }
   await batch.commit();
   return sampleProperties.length;
+}
+
+/** The listings an owner was linked to (any status). */
+export async function getOwnerProperties(ownerId: string): Promise<Property[]> {
+  const snap = await getDocs(query(collection(requireDb(), PROPERTIES), where('ownerId', '==', ownerId)));
+  return snap.docs.map((d) => toProperty(d.id, d.data()));
+}
+
+/** The only fields an owner may change (the Firestore rules enforce the same list). A null price removes it. */
+export async function updateOwnerListing(
+  id: string,
+  { prices, bookedDates, ...changes }: Pick<Property, 'bookedDates' | 'photos' | 'services' | 'registrationNumber'> & { prices: Record<string, number | null> }
+): Promise<void> {
+  await updateDoc(doc(requireDb(), PROPERTIES, id), {
+    ...changes,
+    // Only a real calendar change (or confirmation) renews its date.
+    ...(bookedDates && { bookedDates, calendarUpdatedAt: serverTimestamp() }),
+    ...Object.fromEntries(Object.entries(prices).map(([key, value]) => [`specs.${key}`, value ?? deleteField()])),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+/** "Confirmar que sigue actualizado": renews the calendar date without other changes. */
+export async function confirmCalendar(id: string, bookedDates: string[]): Promise<void> {
+  await updateDoc(doc(requireDb(), PROPERTIES, id), { bookedDates, calendarUpdatedAt: serverTimestamp(), updatedAt: serverTimestamp() });
 }
 
 export async function deleteProperty(id: string): Promise<void> {
@@ -161,6 +204,9 @@ export async function getSimilarProperties(base: Property, maxResults = 5): Prom
     query(collection(requireDb(), PROPERTIES), where('status', '==', 'active'), limitTo(60))
   );
 
+  // Alternatives must be in the same zone: the neighbourhood, or the town when there is none.
+  const zoneOf = (p: Property) => (p.location.neighborhood || p.location.city).trim().toLowerCase();
+
   const score = (p: Property) => {
     let points = 0;
     if (p.location.city && p.location.city === base.location.city) points += 3;
@@ -178,6 +224,7 @@ export async function getSimilarProperties(base: Property, maxResults = 5): Prom
   return snap.docs
     .filter((d) => d.id !== base.id)
     .map((d) => toProperty(d.id, d.data()))
+    .filter((p) => zoneOf(p) === zoneOf(base))
     .sort((a, b) => score(b) - score(a) || b.createdAt - a.createdAt)
     .slice(0, maxResults);
 }

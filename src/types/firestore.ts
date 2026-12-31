@@ -1,3 +1,4 @@
+import type { TravelDetails } from '../lib/travel';
 /**
  * Firestore data models for Magellan.
  *
@@ -60,6 +61,8 @@ export interface PropertySpecs {
   /** Weekly and monthly rental prices in US dollars. */
   pricePerWeekUsd?: number;
   pricePerMonthUsd?: number;
+  /** Two-night weekend rate in US dollars. */
+  pricePerWeekendUsd?: number;
 }
 
 export interface PropertyPhoto {
@@ -69,7 +72,7 @@ export interface PropertyPhoto {
   fileId?: string;
 }
 
-export interface Property {
+export interface Property extends TravelDetails {
   id: string;
   title: string;
   description: string;
@@ -83,6 +86,18 @@ export interface Property {
   status: PropertyStatus;
   /** Shown in the homepage hero slideshow (up to 5 are displayed). */
   featured?: boolean;
+  /** Ministry of Tourism registration number (Decreto 338/026). */
+  registrationNumber?: string;
+  /** Firebase Auth uid of the owner who may edit availability, services and rates in /panel. */
+  ownerId?: string;
+  /** Optional services included during the stay (keys of extraServices). */
+  services?: ('linen' | 'midCleaning' | 'breakfast' | 'reception')[];
+  /** Dates the owner marked as taken, as YYYY-MM-DD. */
+  bookedDates?: string[];
+  /** Last time the owner updated or confirmed the calendar (epoch ms). */
+  calendarUpdatedAt?: number;
+  /** When the publisher accepted the truthfulness and liability declaration (ISO date). */
+  declarationAcceptedAt?: string;
   /** uid of the agent who owns the listing. */
   agentId: string;
   /** Agent contact details copied onto the listing, because agent profiles are not publicly readable. */

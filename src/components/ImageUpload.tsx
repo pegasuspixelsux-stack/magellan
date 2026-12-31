@@ -29,6 +29,8 @@ interface ImageUploadProps {
   /** Called with a readable message when something fails. */
   onError?: (message: string) => void;
   className?: string;
+  /** Spanish labels, for the owner panel. */
+  spanish?: boolean;
 }
 
 async function getAuthParams() {
@@ -71,6 +73,7 @@ export default function ImageUpload({
   multiple = false,
   onError,
   className = '',
+  spanish = false,
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -97,10 +100,10 @@ export default function ImageUpload({
         const prefix = files.length > 1 && multiple ? `(${i + 1}/${files.length}) ` : '';
         setProgress(0);
 
-        setStatus(`${prefix}Optimizing…`);
+        setStatus(`${prefix}${spanish ? 'Optimizando…' : 'Optimizing…'}`);
         const file = await compressImageToWebP(original); // WebP, under 1 MB
 
-        setStatus(`${prefix}Uploading…`);
+        setStatus(`${prefix}${spanish ? 'Subiendo…' : 'Uploading…'}`);
         // ImageKit sometimes answers with a temporary 5xx (or the connection drops). Retry a couple of
         // times; each attempt needs fresh credentials because upload tokens are single-use.
         let result: Awaited<ReturnType<typeof upload>> | undefined;
@@ -136,7 +139,7 @@ export default function ImageUpload({
         err,
         (err as { $ResponseMetadata?: unknown }).$ResponseMetadata
       );
-      fail(describeError(err));
+      fail(spanish ? 'No se pudo subir la foto. Probá de nuevo.' : describeError(err));
     } finally {
       setBusy(false);
       setStatus('');
@@ -149,7 +152,7 @@ export default function ImageUpload({
       <div
         role="button"
         tabIndex={0}
-        aria-label="Upload a photo"
+        aria-label={spanish ? 'Subir fotos' : 'Upload a photo'}
         onClick={() => !busy && inputRef.current?.click()}
         onKeyDown={(e) => {
           if ((e.key === 'Enter' || e.key === ' ') && !busy) {
@@ -183,9 +186,9 @@ export default function ImageUpload({
           <>
             <ImagePlus className="w-5 h-5" />
             <span>
-              <span className="font-medium">Click to upload</span> or drag a photo here
+              <span className="font-medium">{spanish ? 'Tocá para subir' : 'Click to upload'}</span> {spanish ? 'o arrastrá una foto' : 'or drag a photo here'}
             </span>
-            <span className="text-xs text-[#515154]">Converted to WebP under 1 MB automatically</span>
+            <span className="text-xs text-[#515154]">{spanish ? 'Se optimizan automáticamente' : 'Converted to WebP under 1 MB automatically'}</span>
           </>
         )}
         <input

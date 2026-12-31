@@ -25,6 +25,47 @@ service cloud.firestore {
       return isAgent() && agentDoc().data.role == 'admin';
     }
 
+    // The person linked to a listing by its ownerId. Owners have no users/{uid} profile, so they are never staff.
+    function isOwner() {
+      return signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Owners may change availability, photos, included services, the registration number and rental rates only.
+    function validOwnerUpdate() {
+      let next = request.resource.data;
+      let rates = ['pricePerDayUsd', 'pricePerWeekUsd', 'pricePerMonthUsd', 'pricePerWeekendUsd'];
+      return next.diff(resource.data).affectedKeys()
+          .hasOnly(['bookedDates', 'calendarUpdatedAt', 'photos', 'services', 'registrationNumber', 'specs', 'updatedAt'])
+        && next.get('photos', []) is list && next.get('photos', []).size() <= 60
+        && next.specs.diff(resource.data.specs).affectedKeys().hasOnly(rates)
+        && next.specs.get('pricePerDayUsd', 1) is number
+        && next.specs.get('pricePerWeekUsd', 1) is number
+        && next.specs.get('pricePerMonthUsd', 1) is number
+        && next.get('bookedDates', []) is list && next.get('bookedDates', []).size() <= 800
+        && next.get('services', []) is list
+        && next.get('services', []).hasOnly(['linen', 'midCleaning', 'breakfast', 'reception'])
+        && next.get('registrationNumber', '') is string && next.get('registrationNumber', '').size() <= 50
+        && next.specs.get('pricePerWeekendUsd', 1) is number
+        && (!next.diff(resource.data).affectedKeys().hasAny(['calendarUpdatedAt']) || next.calendarUpdatedAt == request.time)
+        && next.updatedAt == request.time;
+    }
+
+    // A public counter may only be one of the three, raised by exactly one.
+    function oneStep(before) {
+      let next = request.resource.data;
+      let changed = next.diff(before).affectedKeys();
+      return changed.size() == 1
+        && changed.hasOnly(['views', 'contacts', 'favorites'])
+        && (!changed.hasAny(['views']) || next.views == before.get('views', 0) + 1)
+        && (!changed.hasAny(['contacts']) || next.contacts == before.get('contacts', 0) + 1)
+        && (!changed.hasAny(['favorites']) || next.favorites == before.get('favorites', 0) + 1);
+    }
+
+    function ownsProperty(propertyId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/properties/$(propertyId)).data.ownerId == request.auth.uid;
+    }
+
     function validProperty(p) {
       return p.title is string && p.title.size() > 0 && p.title.size() <= 200
         && p.description is string && p.description.size() <= 10000
@@ -46,7 +87,9 @@ service cloud.firestore {
     // Only agents write; each agent edits their own listings, admins edit any.
 
     match /properties/{id} {
-      allow read: if resource.data.status == 'active' || isAgent();
+      allow read: if resource.data.status == 'active' || isAgent() || isOwner();
+
+      allow update: if isOwner() && validOwnerUpdate();
 
       allow create: if isAgent()
         && validProperty(request.resource.data)
@@ -63,6 +106,26 @@ service cloud.firestore {
 
       allow delete: if isAgent()
         && (resource.data.agentId == request.auth.uid || isAdmin());
+    }
+
+    // Anyone may count a visit, contact click or save; only the owner and agents read the numbers.
+    match /propertyStats/{propertyId}/periods/{period} {
+      allow read: if isAgent() || ownsProperty(propertyId);
+      allow create: if exists(/databases/$(database)/documents/properties/$(propertyId)) && oneStep({});
+      allow update: if oneStep(resource.data);
+    }
+
+    // Reviews are never edited. The owner may add one reply, once. Guest submission is not open yet.
+    match /properties/{propertyId}/reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAgent()
+        && request.resource.data.photos is list && request.resource.data.photos.size() >= 1
+        && !('ownerReply' in request.resource.data);
+      allow update: if ownsProperty(propertyId)
+        && !('ownerReply' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerReply'])
+        && request.resource.data.ownerReply is string
+        && request.resource.data.ownerReply.size() > 0 && request.resource.data.ownerReply.size() <= 1000;
     }
 
     // ------------------------------------------------------------- listings
