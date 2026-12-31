@@ -116,7 +116,7 @@ export default function HomeShowcase({ properties }: { properties: HomeProperty[
             {experiences.map((e, i) => (
               <li key={e.name}>
                 <Reveal delay={i * 0.07}>
-                <Link href={`/properties?category=${encodeURIComponent(e.category)}`} className="lift group relative flex aspect-square items-end overflow-hidden rounded-3xl bg-primary p-2 md:p-6 shadow-[0_20px_50px_rgba(15,41,66,0.12)]">
+                <Link href={`/properties?category=${encodeURIComponent(e.category)}`} className="lift group relative flex aspect-square items-end overflow-hidden rounded-3xl bg-primary p-4 md:p-6 shadow-[0_20px_50px_rgba(15,41,66,0.12)]">
                   <Photo src={e.image} className={zoom} />
                   <span className={`absolute inset-0 bg-gradient-to-t ${e.shade} to-transparent`} />
                   <span className="relative text-white">
