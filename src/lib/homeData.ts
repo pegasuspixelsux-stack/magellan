@@ -3,7 +3,7 @@ import type { Property, PropertyType } from '../types/firestore';
 import { formatMoney, operationLabels, typeLabels } from '../utils/format';
 import { ikUrl } from '../utils/imagekit';
 import { MAX_FEATURED } from './featured';
-import { dayPrice, seasonalPrice } from './searchOptions';
+import { fromPrice, rentalPrice } from './searchOptions';
 
 export type HeroSlide = {
   id: number | string;
@@ -32,9 +32,6 @@ export type HomeProperty = {
   pricePerDayUsd?: number;
   pricePerWeekUsd?: number;
   pricePerMonthUsd?: number;
-  pricePerDayWinterUsd?: number;
-  pricePerWeekWinterUsd?: number;
-  pricePerMonthWinterUsd?: number;
   /** Detail page; only set for properties stored in Firestore. */
   href?: string;
 };
@@ -56,7 +53,7 @@ function toSlide(p: Property): HeroSlide {
     title: p.title,
     // Town only on the hero, without the department.
     location: p.location.city || p.location.state || '',
-    price: dayPrice(p.specs),
+    price: fromPrice(p.specs),
     tagline,
     image: ikUrl(p.photos[0]?.url ?? '', 'w-2000,q-80,f-auto'),
   };
@@ -72,11 +69,8 @@ function toHomeProperty(p: Property): HomeProperty {
     pricePerDayUsd: p.specs.pricePerDayUsd,
     pricePerWeekUsd: p.specs.pricePerWeekUsd,
     pricePerMonthUsd: p.specs.pricePerMonthUsd,
-    pricePerDayWinterUsd: p.specs.pricePerDayWinterUsd,
-    pricePerWeekWinterUsd: p.specs.pricePerWeekWinterUsd,
-    pricePerMonthWinterUsd: p.specs.pricePerMonthWinterUsd,
     location: place(p),
-    price: seasonalPrice(p.specs) ?? formatMoney(p.price, p.currency),
+    price: rentalPrice(p.specs) ?? formatMoney(p.price, p.currency),
     beds: p.specs.bedrooms,
     baths: p.specs.bathrooms,
     area: `${p.specs.areaM2.toLocaleString('es-UY')} m²`,
@@ -118,9 +112,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 1,
     title: "Villa Horizonte",
     location: "José Ignacio, Maldonado",
-    price: "Verano USD 650 · Invierno USD 300 por día",
+    price: "US$ 650 por día",
     pricePerDayUsd: 650,
-    pricePerDayWinterUsd: 300,
     beds: 5,
     baths: 6,
     area: "575 m²",
@@ -130,9 +123,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 2,
     title: "Santuario de la Barra",
     location: "La Barra, Maldonado",
-    price: "Verano USD 500 · Invierno USD 240 por día",
+    price: "US$ 500 por día",
     pricePerDayUsd: 500,
-    pricePerDayWinterUsd: 240,
     beds: 4,
     baths: 4.5,
     area: "418 m²",
@@ -142,9 +134,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 3,
     title: "Pabellón de Cristal",
     location: "Manantiales, Maldonado",
-    price: "Verano USD 550 · Invierno USD 260 por día",
+    price: "US$ 550 por día",
     pricePerDayUsd: 550,
-    pricePerDayWinterUsd: 260,
     beds: 3,
     baths: 3.5,
     area: "362 m²",
@@ -154,9 +145,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 4,
     title: "Estancia Azul Océano",
     location: "Punta Ballena, Maldonado",
-    price: "Verano USD 900 · Invierno USD 400 por día",
+    price: "US$ 900 por día",
     pricePerDayUsd: 900,
-    pricePerDayWinterUsd: 400,
     beds: 6,
     baths: 7,
     area: "752 m²",
@@ -166,9 +156,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 5,
     title: "La Casa de las Dunas",
     location: "José Ignacio, Maldonado",
-    price: "Verano USD 450 · Invierno USD 220 por día",
+    price: "US$ 450 por día",
     pricePerDayUsd: 450,
-    pricePerDayWinterUsd: 220,
     beds: 3,
     baths: 3,
     area: "297 m²",
@@ -178,9 +167,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 6,
     title: "Horizonte Atlántico",
     location: "Punta del Este, Maldonado",
-    price: "Verano USD 600 · Invierno USD 280 por día",
+    price: "US$ 600 por día",
     pricePerDayUsd: 600,
-    pricePerDayWinterUsd: 280,
     beds: 4,
     baths: 5,
     area: "474 m²",
@@ -190,9 +178,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 7,
     title: "Terraza de los Eucaliptos",
     location: "Laguna Garzón, Maldonado",
-    price: "Verano USD 350 · Invierno USD 180 por día",
+    price: "US$ 350 por día",
     pricePerDayUsd: 350,
-    pricePerDayWinterUsd: 180,
     beds: 4,
     baths: 4,
     area: "381 m²",
@@ -202,9 +189,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 8,
     title: "Casa de la Marea",
     location: "La Barra, Maldonado",
-    price: "Verano USD 480 · Invierno USD 230 por día",
+    price: "US$ 480 por día",
     pricePerDayUsd: 480,
-    pricePerDayWinterUsd: 230,
     beds: 5,
     baths: 5.5,
     area: "502 m²",
@@ -214,9 +200,8 @@ export const fallbackProperties: HomeProperty[] = [
     id: 9,
     title: "Refugio Madera de Mar",
     location: "Punta Ballena, Maldonado",
-    price: "Verano USD 700 · Invierno USD 320 por día",
+    price: "US$ 700 por día",
     pricePerDayUsd: 700,
-    pricePerDayWinterUsd: 320,
     beds: 5,
     baths: 6,
     area: "539 m²",

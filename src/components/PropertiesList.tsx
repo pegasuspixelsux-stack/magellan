@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { ArrowUpRight, Bath, Bed, ChevronLeft, ChevronRight, Maximize, Search, SlidersHorizontal } from 'lucide-react';
 import type { HomeProperty } from '@/src/lib/homeData';
 import PropertyImage from '@/src/components/PropertyImage';
-import { isPeriod, isSeason, periods, seasons, type Period, type Season } from '@/src/lib/searchOptions';
+import { isPeriod, periods, type Period } from '@/src/lib/searchOptions';
 import { typeLabels } from '@/src/utils/format';
 
 const PAGE_SIZES = [12, 24, 36, 48];
@@ -14,7 +14,6 @@ export default function PropertiesList({
   properties,
   initialQuery = '',
   initialFiltersOpen = false,
-  initialSeason = '',
   initialPeriod = '',
   initialMaxPrice = 0,
   initialType = '',
@@ -24,7 +23,6 @@ export default function PropertiesList({
   initialQuery?: string;
   /** Opens the filter row on mobile (it is always visible on md+). */
   initialFiltersOpen?: boolean;
-  initialSeason?: string;
   initialPeriod?: string;
   initialMaxPrice?: number;
   initialType?: string;
@@ -34,7 +32,6 @@ export default function PropertiesList({
   const [filtersOpen, setFiltersOpen] = useState(initialFiltersOpen);
   const [locationFilter, setLocationFilter] = useState('all');
   const [minBeds, setMinBeds] = useState(0);
-  const [season, setSeason] = useState<Season>(isSeason(initialSeason) ? initialSeason : 'summer');
   const startPeriod: Period = isPeriod(initialPeriod) ? initialPeriod : 'day';
   const [period, setPeriod] = useState<Period>(startPeriod);
   const priceOptions: readonly number[] = periods[period].prices;
@@ -55,7 +52,7 @@ export default function PropertiesList({
     const matchesLocation = locationFilter === 'all' || p.location === locationFilter;
     const matchesBeds = p.beds >= minBeds;
     // Listings without a price for the period or a guest limit yet stay visible.
-    const price = p[periods[period].fields[season]];
+    const price = p[periods[period].field];
     const matchesPrice = maxPrice === 0 || !price || price <= maxPrice;
     const matchesGuests = !guests || !p.maxGuests || p.maxGuests >= guests;
     // The built-in sample listings carry no type; they are all houses.
@@ -140,16 +137,6 @@ export default function PropertiesList({
             <option value={0}>Cualquier cantidad de dormitorios</option>
             {[3, 4, 5, 6].map((n) => (
               <option key={n} value={n}>{n}+ dormitorios</option>
-            ))}
-          </select>
-          <select
-            value={season}
-            onChange={(e) => { setSeason(e.target.value as Season); setPage(1); }}
-            aria-label="Temporada"
-            className="bg-[#F5F5F7] rounded-full px-4 py-2.5 font-semibold text-[#1D1D1F] outline-none cursor-pointer"
-          >
-            {Object.entries(seasons).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
             ))}
           </select>
           <select

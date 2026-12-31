@@ -13,10 +13,10 @@ export const metadata: Metadata = {
 // Rebuilt at most once a minute, like the homepage.
 export const revalidate = 60;
 
-type Props = { searchParams: Promise<{ q?: string | string[]; advanced?: string | string[]; max?: string | string[]; period?: string | string[]; season?: string | string[]; type?: string | string[]; guests?: string | string[] }> };
+type Props = { searchParams: Promise<{ q?: string | string[]; advanced?: string | string[]; max?: string | string[]; period?: string | string[]; type?: string | string[]; guests?: string | string[] }> };
 
 export default async function PropertiesPage({ searchParams }: Props) {
-  const { q, advanced, max, period, season, type, guests } = await searchParams;
+  const { q, advanced, max, period, type, guests } = await searchParams;
   const { properties } = await loadHomeData();
   const all = properties.length ? properties : fallbackProperties;
   // Spotlight the priciest listings; the inventory grid above already shows everything.
@@ -36,7 +36,6 @@ export default async function PropertiesPage({ searchParams }: Props) {
           properties={all}
           initialQuery={typeof q === 'string' ? q : ''}
           initialFiltersOpen={advanced !== undefined}
-          initialSeason={typeof season === 'string' ? season : ''}
           initialPeriod={typeof period === 'string' ? period : ''}
           initialMaxPrice={Number(max) || 0}
           initialType={typeof type === 'string' ? type : ''}

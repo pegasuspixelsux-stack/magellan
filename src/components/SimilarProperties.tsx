@@ -1,6 +1,6 @@
 'use client';
 
-import { seasonalPrice } from '@/src/lib/searchOptions';
+import { rentalPrice } from '@/src/lib/searchOptions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bath, Bed, ChevronLeft, ChevronRight, Maximize } from 'lucide-react';
 import PropertyImage from './PropertyImage';
@@ -90,7 +90,7 @@ export default function SimilarProperties({ properties }: { properties: Property
 
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
                 <span className="bg-white/90 backdrop-blur-md text-black text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm">
-                  {seasonalPrice(p.specs) ?? formatMoney(p.price, p.currency)}
+                  {rentalPrice(p.specs) ?? formatMoney(p.price, p.currency)}
                   {p.operation === 'rent' ? ' / mes' : ''}
                 </span>
                 <span className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all">

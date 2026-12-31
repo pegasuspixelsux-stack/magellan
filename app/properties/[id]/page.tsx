@@ -1,4 +1,4 @@
-import { seasonalPrice } from '@/src/lib/searchOptions';
+import { rentalPrice } from '@/src/lib/searchOptions';
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { MapPin } from 'lucide-react';
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const place = [property.location.neighborhood, property.location.city].filter(Boolean).join(', ');
-  const price = seasonalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
+  const price = rentalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
   const title = `${property.title} | ${price}`;
   const description =
     `${operationLabels[property.operation]} · ${typeLabels[property.type]} en ${place}. ` +
@@ -69,7 +69,7 @@ export default async function PropertyPage({ params }: Props) {
 
   // A failure here must never break the page, so fall back to no suggestions.
   const similar = await getSimilarProperties(property).catch(() => []);
-  const price = seasonalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
+  const price = rentalPrice(property.specs) ?? formatPriceWithCode(property.price, property.currency);
 
   return (
     <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased">

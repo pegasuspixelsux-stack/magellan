@@ -1,4 +1,4 @@
-import { seasonalPrice } from '@/src/lib/searchOptions';
+import { rentalPrice } from '@/src/lib/searchOptions';
 import { Bath, Bed, Building2, Car, Maximize, MapPin, Tag } from 'lucide-react';
 import type { Property } from '../types/firestore';
 import { formatPriceWithCode, operationLabels, typeLabels } from '../utils/format';
@@ -39,7 +39,7 @@ export default function PropertySpecs({
             {p.operation === 'sale' ? 'Precio' : p.operation === 'rent' ? 'Alquiler / mes' : 'Tarifa de temporada'}
           </p>
           <p className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-tight">
-            {seasonalPrice(p.specs) ?? formatPriceWithCode(p.price, p.currency)}
+            {rentalPrice(p.specs) ?? formatPriceWithCode(p.price, p.currency)}
           </p>
         </div>
       </div>

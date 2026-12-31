@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { fallbackProperties, type HeroSlide, type HomeProperty } from '@/src/lib/homeData';
 import { typeLabels, whatsappUrl } from '@/src/utils/format';
 import { departmentOf, departments, zones } from '@/src/lib/zones';
-import { periods, seasons, type Period } from '@/src/lib/searchOptions';
+import { periods, type Period } from '@/src/lib/searchOptions';
 import AboutSection from '@/src/components/AboutSection';
 import ContactSection from '@/src/components/ContactSection';
 import MobileMenu from '@/src/components/MobileMenu';
@@ -123,7 +123,7 @@ const fallbackSlides: HeroSlide[] = [
     id: 1,
     title: "Fin de semana en el campo",
     location: "Sierras de Maldonado",
-    price: "Verano US$ 180 · Invierno US$ 110 por día",
+    price: "Desde US$ 180",
     tagline: "Sierras, campo abierto y cielo grande.",
     image: "/images/campo.jpg",
     credit: "Marcelo Campi, CC BY-SA 3.0",
@@ -132,7 +132,7 @@ const fallbackSlides: HeroSlide[] = [
     id: 2,
     title: "Casa de playa en José Ignacio",
     location: "José Ignacio",
-    price: "Verano US$ 450 · Invierno US$ 220 por día",
+    price: "Desde US$ 450",
     tagline: "Casa blanca frente al mar, cerca del faro.",
     image: "/images/casa-jose-ignacio.jpg",
     credit: "Casaseneleste, CC BY-SA 4.0",
@@ -141,7 +141,7 @@ const fallbackSlides: HeroSlide[] = [
     id: 3,
     title: "Fin de semana en La Paloma",
     location: "La Paloma",
-    price: "Verano US$ 150 · Invierno US$ 100 por día",
+    price: "Desde US$ 150",
     tagline: "El faro, las playas y el pueblo junto al mar.",
     image: "/images/la-paloma.jpg",
     credit: "Jimmy Baikovicius, CC BY-SA 2.0",
@@ -150,7 +150,7 @@ const fallbackSlides: HeroSlide[] = [
     id: 4,
     title: "Días en Punta del Este",
     location: "Punta del Este",
-    price: "Verano US$ 260 · Invierno US$ 130 por día",
+    price: "Desde US$ 260",
     tagline: "La península entre el puerto y el mar.",
     image: "/images/punta-del-este.jpg",
     credit: "Jimmy Baikovicius, CC BY-SA 2.0",
@@ -159,7 +159,7 @@ const fallbackSlides: HeroSlide[] = [
     id: 5,
     title: "Escapada frente al mar",
     location: "José Ignacio",
-    price: "Verano US$ 320 · Invierno US$ 150 por día",
+    price: "Desde US$ 320",
     tagline: "Playa y rambla para vivir la costa sin apuro.",
     image: "/images/playa-jose-ignacio.jpg",
     credit: "Casaseneleste, CC BY-SA 4.0",
@@ -278,12 +278,11 @@ export default function MagellanWebHome({
               tabIndex={index === currentSlide ? undefined : -1}
               aria-hidden={index === currentSlide ? undefined : true}
               className="relative max-w-7xl mx-auto h-full px-6 flex flex-col justify-end md:flex-row md:items-end gap-8 pb-32 md:pb-14 items-start text-left text-white">
-              <div className="max-w-2xl md:mr-auto transform transition-all duration-700 translate-y-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-white/80 text-sm font-medium tracking-wide mb-3 uppercase">
-                  <MapPin className="w-4 h-4" />
-                  <span>{slide.location}</span>
-                  <span aria-hidden="true" className="hidden md:inline text-white/40">·</span>
-                  <span className="basis-full md:basis-auto text-white normal-case md:uppercase">{slide.price}</span>
+              <div className="w-full max-w-2xl md:mr-auto transform transition-all duration-700 translate-y-0">
+                <div className="flex w-full items-center gap-2 text-white/80 text-sm font-medium tracking-wide mb-3 uppercase">
+                  <MapPin className="w-4 h-4 shrink-0" />
+                  <span className="min-w-0 truncate">{slide.location}</span>
+                  <span className="ml-auto shrink-0 text-white normal-case">{slide.price}</span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight mb-4">
                   {slide.title}
@@ -351,15 +350,6 @@ export default function MagellanWebHome({
               <span aria-hidden="true" className="text-lg font-light transition-transform group-open:rotate-45">+</span>
             </summary>
             <div className="mt-3 flex flex-col gap-3">
-              <fieldset className="grid grid-cols-2 gap-2">
-                <legend className="sr-only">Temporada</legend>
-                {Object.entries(seasons).map(([value, label]) => (
-                  <label key={value} className="cursor-pointer border border-[#000000]/10 py-3 text-center text-base font-semibold has-[:checked]:bg-[#1D1D1F] has-[:checked]:text-white has-[:focus-visible]:outline-2">
-                    <input type="radio" name="season" value={value} defaultChecked={value === 'summer'} className="sr-only" />
-                    {label}
-                  </label>
-                ))}
-              </fieldset>
               <fieldset className="grid grid-cols-3 gap-2">
                 <legend className="sr-only">Precio por día, semana o mes</legend>
                 {Object.entries(periods).map(([value, option]) => (

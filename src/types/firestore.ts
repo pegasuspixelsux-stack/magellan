@@ -60,10 +60,6 @@ export interface PropertySpecs {
   /** Weekly and monthly rental prices in US dollars. */
   pricePerWeekUsd?: number;
   pricePerMonthUsd?: number;
-  /** Winter rental prices in US dollars; the fields without "Winter" are the summer prices. */
-  pricePerDayWinterUsd?: number;
-  pricePerWeekWinterUsd?: number;
-  pricePerMonthWinterUsd?: number;
 }
 
 export interface PropertyPhoto {
