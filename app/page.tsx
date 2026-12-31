@@ -15,6 +15,6 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default async function Page() {
-  const { properties, slides, highlights } = await loadHomeData();
-  return <HomePage initialProperties={properties} initialSlides={slides} highlights={highlights} />;
+  const { properties, highlights } = await loadHomeData();
+  return <HomePage initialProperties={properties} highlights={highlights} />;
 }

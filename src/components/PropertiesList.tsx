@@ -22,6 +22,8 @@ export default function PropertiesList({
   initialType = '',
   initialGuests = 0,
   initialQuick = '',
+  initialDepartment = '',
+  initialCategory = '',
 }: {
   properties: HomeProperty[];
   initialQuery?: string;
@@ -33,6 +35,9 @@ export default function PropertiesList({
   initialType?: string;
   initialGuests?: number;
   initialQuick?: string;
+  /** One value, or several separated by commas. */
+  initialDepartment?: string;
+  initialCategory?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [filtersOpen, setFiltersOpen] = useState(initialFiltersOpen);
@@ -50,8 +55,8 @@ export default function PropertiesList({
   const [typeFilter, setTypeFilter] = useState(initialType in typeLabels ? initialType : '');
   const [guests, setGuests] = useState(initialGuests);
   const [quick, setQuick] = useState<string[]>(initialQuick in quickFilters ? [initialQuick] : []);
-  const [department, setDepartment] = useState('');
-  const [category, setCategory] = useState('');
+  const [department, setDepartment] = useState(initialDepartment);
+  const [category, setCategory] = useState(initialCategory);
   const [pageSize, setPageSize] = useState(12);
   const [page, setPage] = useState(1);
   const gridTop = useRef<HTMLDivElement>(null);
@@ -71,8 +76,8 @@ export default function PropertiesList({
     const matchesType = !typeFilter || (p.type ?? 'house') === typeFilter;
     const travel = p.travel ?? {};
     if (quick.some((key) => !quickFilters[key].match(travel))) return false;
-    if (department && p.department !== department) return false;
-    if (category && travel.experienceCategory !== category) return false;
+    if (department && !department.split(',').includes(p.department ?? '')) return false;
+    if (category && !category.split(',').includes(travel.experienceCategory ?? '')) return false;
     return matchesQuery && matchesLocation && matchesBeds && matchesPrice && matchesType && matchesGuests;
   });
   const totalPages = Math.max(1, Math.ceil(filteredProperties.length / pageSize));
@@ -153,10 +158,12 @@ export default function PropertiesList({
         >
           <select value={department} onChange={(e) => { setDepartment(e.target.value); setPage(1); }} aria-label="Departamento" className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer">
             <option value="">Todos los departamentos</option>
+            {department.includes(',') && <option value={department}>{department.replaceAll(',', ' y ')}</option>}
             {departments.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
           <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Categoría" className="bg-surface rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer">
             <option value="">Cualquier experiencia</option>
+            {category.includes(',') && <option value={category}>Campo y viñedos</option>}
             {experienceCategories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <select

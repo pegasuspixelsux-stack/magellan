@@ -1,22 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { fallbackProperties, type HeroSlide, type HomeProperty } from '@/src/lib/homeData';
-import { typeLabels, whatsappUrl } from '@/src/utils/format';
-import { quickFilters } from '@/src/lib/travel';
-import { departments, zones } from '@/src/lib/zones';
-import { periods, type Period } from '@/src/lib/searchOptions';
+import { fallbackProperties, type HomeProperty } from '@/src/lib/homeData';
+import { whatsappUrl } from '@/src/utils/format';
+import { zones } from '@/src/lib/zones';
 import AboutSection from '@/src/components/AboutSection';
 import ContactSection from '@/src/components/ContactSection';
 import MobileMenu from '@/src/components/MobileMenu';
 import TeamSection from '@/src/components/TeamSection';
 import SiteFooter from '@/src/components/SiteFooter';
 import SubscribeForm from '@/src/components/SubscribeForm';
-import RecommendedProperties from '@/src/components/RecommendedProperties';
+import HomeHero from '@/src/components/HomeHero';
+import HomeShowcase from '@/src/components/HomeShowcase';
 import {
   ArrowUpRight,
-  MapPin,
   MessageCircle,
   Search,
   Home,
@@ -117,287 +115,45 @@ const faqs = [
   { question: "¿Qué hace su concierge personal?", answer: "Le ayudamos a organizar traslados, compras antes de su llegada, limpieza, chef a domicilio o reservas en restaurantes. Los servicios disponibles y su costo dependen de la propiedad y la fecha." },
 ];
 
-// --- SLIDES DEL HERO ---
-// Se muestran hasta que carguen las propiedades destacadas (o si todavía no hay).
-const fallbackSlides: HeroSlide[] = [
-  {
-    id: 1,
-    title: "Fin de semana en el campo",
-    location: "Sierras de Maldonado",
-    price: "Desde US$ 180",
-    tagline: "Sierras, campo abierto y cielo grande.",
-    image: "/images/campo.jpg",
-    credit: "Marcelo Campi, CC BY-SA 3.0",
-  },
-  {
-    id: 2,
-    title: "Días en José Ignacio",
-    location: "José Ignacio",
-    price: "Desde US$ 450",
-    tagline: "Casa blanca frente al mar, cerca del faro.",
-    image: "/images/casa-jose-ignacio.jpg",
-    credit: "Casaseneleste, CC BY-SA 4.0",
-  },
-  {
-    id: 3,
-    title: "Fin de semana en La Paloma",
-    location: "La Paloma",
-    price: "Desde US$ 150",
-    tagline: "El faro, las playas y el pueblo junto al mar.",
-    image: "/images/la-paloma.jpg",
-    credit: "Jimmy Baikovicius, CC BY-SA 2.0",
-  },
-  {
-    id: 4,
-    title: "Días en Punta del Este",
-    location: "Punta del Este",
-    price: "Desde US$ 260",
-    tagline: "La península entre el puerto y el mar.",
-    image: "/images/punta-del-este.jpg",
-    credit: "Jimmy Baikovicius, CC BY-SA 2.0",
-  },
-  {
-    id: 5,
-    title: "Escapada frente al mar",
-    location: "José Ignacio",
-    price: "Desde US$ 320",
-    tagline: "Playa y rambla para vivir la costa sin apuro.",
-    image: "/images/playa-jose-ignacio.jpg",
-    credit: "Casaseneleste, CC BY-SA 4.0",
-  },
-];
-
 const whatsappHref = whatsappUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '', 'Hola, quisiera hablar con un asesor.');
 
 export default function MagellanWebHome({
   initialProperties = [],
-  initialSlides = [],
   highlights = [],
 }: {
   /** Active properties loaded on the server; the built-in samples show if there are none. */
   initialProperties?: HomeProperty[];
-  initialSlides?: HeroSlide[];
   highlights?: HomeProperty[];
 }) {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [period, setPeriod] = useState<Period>('day');
-  const [slides] = useState<HeroSlide[]>(initialSlides.length ? initialSlides : fallbackSlides);
   const [properties] = useState<HomeProperty[]>(initialProperties.length ? initialProperties : fallbackProperties);
   const [showMoreZones, setShowMoreZones] = useState(false);
-  // On mobile the top nav is transparent only at the very top, so scrolled text never runs under it.
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Auto-advance slideshow every 6 seconds
-  useEffect(() => {
-    if (slides.length < 2) return;
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
-
-
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-white font-sans antialiased">
 
       {/* --- NAVIGATION --- */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-300 md:bg-background/80 md:text-foreground md:backdrop-blur-md md:border-border ${
-          scrolled ? 'bg-background/80 backdrop-blur-md border-border' : 'bg-transparent border-transparent text-white'
-        }`}
-      >
+      {/* Solid, so it is readable over the photo and every section without waiting for JavaScript. */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-primary text-white">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className={`font-semibold text-lg tracking-tight md:text-primary ${scrolled ? 'text-primary' : ''}`}>Magellan.</span>
-          <nav className="hidden md:flex items-center space-x-8 text-sm text-muted">
-            <Link href="/properties" className="hover:text-foreground transition-colors">Propiedades</Link>
-            <a href="#vision" className="hover:text-foreground transition-colors">Nosotros</a>
-            <a href="#contact" className="hover:text-foreground transition-colors">Contacto</a>
+          <span className="font-semibold text-lg tracking-tight">Magellan.</span>
+          <nav className="hidden md:flex items-center space-x-8 text-sm text-white/80">
+            <Link href="/properties" className="hover:text-white transition-colors">Propiedades</Link>
+            <a href="#vision" className="hover:text-white transition-colors">Nosotros</a>
+            <a href="#contact" className="hover:text-white transition-colors">Contacto</a>
           </nav>
           <div className="flex items-center gap-2">
-            <a
-              href="/contacto#contact"
-              className={`text-xs font-medium px-4 py-2 rounded-full transition-all md:bg-primary md:text-white md:hover:bg-primary/90 ${
-                scrolled ? 'bg-primary text-white' : 'bg-white text-foreground'
-              }`}
-            >
+            <a href="/contacto#contact" className="bg-white text-primary text-xs font-medium px-4 py-2 rounded-full">
               Consulta privada
             </a>
-  <MobileMenu />
+            <MobileMenu />
           </div>
         </div>
       </header>
 
-      {/* --- ZONES STRIP (transparent, horizontally scrolling) --- */}
-      <div className="hidden md:block fixed top-16 left-0 right-0 z-40 bg-black/20 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-6 flex gap-6 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {zones.map((zone) => (
-            <a
-              key={zone.name}
-              href={`/properties?q=${encodeURIComponent(zone.search)}`}
-              className="shrink-0 whitespace-nowrap text-sm font-medium text-white/90 hover:text-white transition-colors"
-            >
-              {zone.name}
-            </a>
-          ))}
-        </div>
-      </div>
-
-      {/* --- HERO SLIDESHOW (5-slide full-width) --- */}
-      <section className="relative w-full h-[72svh] min-h-[30rem] bg-primary md:h-auto md:aspect-square lg:aspect-auto lg:h-screen overflow-hidden">
-        {slides.map((slide, index) => (
-          <div
-            key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
-              index === currentSlide ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-            }`}
-          >
-            {/* Background Image with subtle zoom */}
-            <div
-              className={`absolute inset-0 bg-cover bg-center transition-transform duration-[7000ms] ease-out ${
-                index === currentSlide ? 'scale-105' : 'scale-100'
-              }`}
-              style={{ backgroundImage: `url(${slide.image})` }}
-            >
-              {/* Gradient Overlay for legibility */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/30" />
-            </div>
-
-            {/* Content Container */}
-            {slide.credit && (
-              <span className="absolute top-20 md:top-32 right-3 z-10 text-[10px] text-white/70">Foto: {slide.credit} (Wikimedia Commons)</span>
-            )}
-
-            {/* The whole slide links to its property. Hidden slides are skipped by the keyboard. */}
-            <a
-              href={slide.href ?? '/properties'}
-              tabIndex={index === currentSlide ? undefined : -1}
-              aria-hidden={index === currentSlide ? undefined : true}
-              className="relative max-w-7xl mx-auto h-full px-6 flex flex-col justify-end md:flex-row md:items-end gap-8 pb-32 md:pb-14 items-start text-left text-white">
-              <div className="w-full min-w-0 max-w-2xl md:mr-auto transform transition-all duration-700 translate-y-0">
-                {slide.featured && <span className="mb-3 inline-block bg-accent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-foreground">Destacado</span>}
-                <div className="flex w-full items-center gap-2 text-white/80 text-sm font-medium tracking-wide mb-3 uppercase">
-                  <MapPin className="w-4 h-4 shrink-0" />
-                  <span className="min-w-0 truncate">{slide.location}</span>
-                  <span className="ml-auto shrink-0 text-white normal-case">{slide.price}</span>
-                </div>
-                <h1 className="truncate text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight mb-4">
-                  {slide.title}
-                </h1>
-                <p className="truncate text-base sm:text-lg lg:text-xl text-white/90 font-light">
-                  {slide.tagline}
-                </p>
-              </div>
-            </a>
-          </div>
-        ))}
-
-        {/* Slideshow indicator: one dot per slide, stacked (the active one is solid) */}
-        <div className={`absolute top-[28%] md:top-1/2 -translate-y-1/2 right-3 z-20 flex flex-col items-center gap-1 ${slides.length < 2 ? "hidden" : ""}`}>
-          {slides.map((slide, slideIndex) => {
-            const active = slideIndex === currentSlide;
-            return (
-              <button
-                key={slide.id}
-                onClick={() => setCurrentSlide(slideIndex)}
-                aria-label={`Ir a la diapositiva ${slideIndex + 1}`}
-                aria-current={active ? "true" : undefined}
-                className="group px-3 py-1.5 flex justify-center"
-              >
-                <span
-                  className={`dot block w-2 h-2 transition-all duration-300 ${
-                    active ? "bg-white scale-125" : "bg-white/40 group-hover:bg-white/70"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Slide Indicators Progress Bar */}
-        <div className="hidden md:block absolute bottom-0 left-0 right-0 h-1 bg-white/20 z-20">
-          <div
-            className="h-full bg-white transition-all duration-500 ease-out"
-            style={{ width: `${((currentSlide + 1) / slides.length) * 100}%` }}
-          />
-        </div>
-      </section>
-
-      {/* --- SEARCH BOX (mobile) --- */}
-      <div className="md:hidden relative z-10 -mt-[5.5rem]">
-        <form action="/properties" role="search" className="w-[90%] mx-auto flex flex-col gap-3 rounded-2xl border border-border bg-white p-4 shadow-lg">
-          <select name="q" defaultValue="" aria-label="Departamento o zona" className="w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base text-foreground focus:outline-none focus:border-primary">
-            <option value="">Todos los departamentos</option>
-            {departments.map((department) => (
-              <optgroup key={department} label={department}>
-                <option value={department}>Todo {department}</option>
-                {zones.filter((z) => z.department === department && z.name !== department).map((zone) => (
-                  <option key={zone.name} value={zone.search}>{zone.name}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-white text-sm font-medium hover:bg-primary/90 transition-colors">
-            <Search className="w-4 h-4" />
-            Elegir mis vacaciones
-          </button>
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-center gap-2 pt-1 text-sm font-medium [&::-webkit-details-marker]:hidden">
-              Búsqueda avanzada
-              <span aria-hidden="true" className="text-lg font-light transition-transform group-open:rotate-45">+</span>
-            </summary>
-            <div className="mt-3 flex flex-col gap-3">
-              <fieldset className="grid grid-cols-2 gap-2">
-                <legend className="sr-only">Precio por día, fin de semana, semana o mes</legend>
-                {Object.entries(periods).map(([value, option]) => (
-                  <label key={value} className="cursor-pointer border border-border py-2.5 text-center text-sm has-[:checked]:bg-primary has-[:checked]:text-white has-[:focus-visible]:outline-2">
-                    <input type="radio" name="period" value={value} checked={period === value} onChange={() => setPeriod(value as Period)} className="sr-only" />
-                    {option.label}
-                  </label>
-                ))}
-              </fieldset>
-              {/* The key resets the price when the period changes. */}
-          <select key={`min-${period}`} name="min" defaultValue="" aria-label={`Precio mínimo ${periods[period].unit}`} className="w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base text-foreground focus:outline-none focus:border-primary">
-            <option value="">Desde: cualquiera</option>
-            {periods[period].prices.map((n) => (
-              <option key={n} value={n}>Desde US$ {n} {periods[period].unit}</option>
-            ))}
-          </select>
-              <select key={period} name="max" defaultValue="" aria-label={`Precio ${periods[period].unit}`} className="w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base text-foreground focus:outline-none focus:border-primary">
-                <option value="">Precio {periods[period].unit}: cualquiera</option>
-                {periods[period].prices.map((n) => (
-                  <option key={n} value={n}>Hasta US$ {n} {periods[period].unit}</option>
-                ))}
-              </select>
-              <div className="grid grid-cols-2 gap-3">
-                <select name="type" defaultValue="" aria-label="Tipo de propiedad" className="w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base text-foreground focus:outline-none focus:border-primary">
-                  <option value="">Tipo</option>
-                  {Object.entries(typeLabels).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
-                <input type="number" name="guests" min={1} max={20} inputMode="numeric" placeholder="Huéspedes" aria-label="Número de huéspedes" className="w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base text-foreground focus:outline-none focus:border-primary" />
-              </div>
-            </div>
-          </details>
-        </form>
-      </div>
+      <HomeHero />
+      <HomeShowcase properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)} />
 
       {/* --- WHAT WE DO, ZONES AND HIGHLIGHT BOXES (mobile) --- */}
       <div className="md:hidden">
-        <nav aria-label="Escapadas en auto" className="flex gap-2 overflow-x-auto px-6 py-4 text-xs [scrollbar-width:none] md:justify-center">
-          {Object.entries(quickFilters).map(([key, { label }]) => (
-            <a key={key} href={`/properties?quick=${key}`} className="shrink-0 border border-border bg-white px-4 py-2.5 font-medium">
-              {label}
-            </a>
-          ))}
-        </nav>
-
         <section className="bg-surface/40 px-6 py-10 space-y-4">
           <h2 className="text-xs uppercase tracking-widest text-muted font-semibold">Qué hacemos</h2>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
@@ -447,15 +203,6 @@ export default function MagellanWebHome({
             </div>
           ))}
         </section>
-
-        <div className="bg-white">
-          <RecommendedProperties
-            properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)}
-            eyebrow="Destacados"
-            title="Lujosas villas en la Costa Uruguaya"
-            className="py-10"
-          />
-        </div>
 
         <section className="bg-surface/40 px-6 py-10">
           <figure className="mb-6">
@@ -647,16 +394,6 @@ export default function MagellanWebHome({
           </div>
         </div>
       </section>
-
-      {/* --- DESTACADOS (desktop; on mobile it sits higher up) --- */}
-      <div className="hidden md:block bg-white">
-        <RecommendedProperties
-          properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)}
-          eyebrow="Destacados"
-          title="Lujosas villas en la Costa Uruguaya"
-          className="py-20 md:py-32"
-        />
-      </div>
 
       {/* --- FOCUS AREAS --- */}
       <section id="areas" className="hidden md:block bg-surface/40py-20 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">

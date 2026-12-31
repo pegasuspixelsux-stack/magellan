@@ -11,6 +11,8 @@
   --border: #E2DFD9;         /* Subtle 1px borders and inputs */
   --text-primary: #1C1E21;   /* High-contrast body text */
   --text-muted: #6B7280;     /* Captions, timestamps, secondary metadata */
+  --accent-cta: #C85A32;     /* Atlantic Terracotta — main actions and featured badges only */
+  --accent-cta-hover: #A94825;
   --success: #2E7D6B;        /* Seafoam Sage — "Disponible" & fresh calendar badge */
 }
 
@@ -24,9 +26,16 @@
   --color-border: var(--border);
   --color-foreground: var(--text-primary);
   --color-muted: var(--text-muted);
+  --color-accent-cta: var(--accent-cta);
+  --color-accent-cta-hover: var(--accent-cta-hover);
   --color-success: var(--success);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/* The strip above the page (status bar, pull-down bounce) is never white. */
+html {
+  background: var(--primary);
 }
 
 body {

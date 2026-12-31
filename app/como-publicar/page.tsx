@@ -21,8 +21,8 @@ export default function HowToPublishPage() {
   return (
     <LegalPage
       eyebrow="Guía para propietarios"
-      title="Cómo publicar tu propiedad"
-      intro="Publicamos. Vos gestionás. Magellan es un directorio digital de alquileres de campo y playa en Uruguay, desde Canelones, Maldonado y Rocha: sin comisión y con trato directo entre vos y el huésped."
+      title="Publicá tu propiedad sin comisiones"
+      intro="Publicamos. Vos gestionás. Magellan es un directorio digital de alquileres de campo y playa en Uruguay, desde Canelones, Maldonado y Rocha: sin comisiones y con trato directo entre vos y el huésped."
     >
       <LegalSection title="1. El estándar de una buena publicación">
         <p>
@@ -133,7 +133,7 @@ export default function HowToPublishPage() {
       </div>
 
       <LegalSection title="¿Listo para publicar?">
-        <Link href="/contacto#contact" className="inline-block bg-primary text-white text-sm font-medium px-6 py-3">
+        <Link href="/contacto#contact" className="inline-block bg-accent-cta hover:bg-accent-cta-hover text-white text-sm font-semibold px-6 py-3">
           Quiero publicar mi propiedad
         </Link>
       </LegalSection>

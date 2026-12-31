@@ -24,6 +24,8 @@ export type HeroSlide = {
 };
 
 export type HomeProperty = {
+  /** Paid "Destacado" placement. */
+  featured?: boolean;
   /** Trip details, for the search filters. */
   travel?: TravelDetails;
   department?: string;
@@ -74,6 +76,7 @@ function toSlide(p: Property): HeroSlide {
 
 function toHomeProperty(p: Property): HomeProperty {
   return {
+    featured: p.featured,
     id: p.id,
     href: propertyPath(p),
     title: p.title,

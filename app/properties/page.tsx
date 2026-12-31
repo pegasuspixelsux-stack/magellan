@@ -15,10 +15,10 @@ export const metadata: Metadata = pageMeta({
 // Rebuilt at most once a minute, like the homepage.
 export const revalidate = 60;
 
-type Props = { searchParams: Promise<{ q?: string | string[]; advanced?: string | string[]; max?: string | string[]; min?: string | string[]; period?: string | string[]; type?: string | string[]; guests?: string | string[]; quick?: string | string[] }> };
+type Props = { searchParams: Promise<{ q?: string | string[]; advanced?: string | string[]; max?: string | string[]; min?: string | string[]; period?: string | string[]; type?: string | string[]; guests?: string | string[]; quick?: string | string[]; department?: string | string[]; category?: string | string[] }> };
 
 export default async function PropertiesPage({ searchParams }: Props) {
-  const { q, advanced, max, min, period, type, guests, quick } = await searchParams;
+  const { q, advanced, max, min, period, type, guests, quick, department, category } = await searchParams;
   const { properties } = await loadHomeData();
   const all = properties.length ? properties : fallbackProperties;
   // Spotlight the priciest listings; the inventory grid above already shows everything.
@@ -43,6 +43,8 @@ export default async function PropertiesPage({ searchParams }: Props) {
           initialMaxPrice={Number(max) || 0}
           initialType={typeof type === 'string' ? type : ''}
           initialQuick={typeof quick === 'string' ? quick : ''}
+          initialDepartment={typeof department === 'string' ? department : ''}
+          initialCategory={typeof category === 'string' ? category : ''}
           initialGuests={Number(guests) || 0}
         />
       </main>

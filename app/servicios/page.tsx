@@ -20,7 +20,7 @@ export default function ServicesPage() {
       intro="Proveedores locales independientes. Los contratás, pagás y coordinás directamente con ellos."
     >
       <section className="my-8 border-2 border-primary p-5 md:p-6">
-        <span className="inline-block bg-accent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-foreground">Destacado</span>
+        <span className="inline-block bg-accent-cta px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">Destacado</span>
         <h2 className="mt-3 text-lg font-semibold tracking-tight text-primary">Empresas Administradoras (Gestión Integral)</h2>
         <div className="mt-3 space-y-3 text-sm text-muted leading-relaxed">
           <p>
@@ -44,7 +44,7 @@ export default function ServicesPage() {
 
       <LegalSection title="¿Ofrecés un servicio?">
         <p>Publicá tu empresa por USD 50 por mes, sin comisiones.</p>
-        <Link href="/contacto#contact" className="inline-block bg-primary text-white text-sm font-medium px-6 py-3">
+        <Link href="/contacto#contact" className="inline-block bg-accent-cta hover:bg-accent-cta-hover text-white text-sm font-semibold px-6 py-3">
           Quiero publicar mi servicio
         </Link>
         <p><Link href="/terminos" className="text-secondary underline">Términos y condiciones</Link></p>

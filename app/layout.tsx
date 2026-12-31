@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { jsonLd, SITE_TITLE, SITE_URL } from "@/src/lib/seo";
@@ -12,6 +12,9 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+/** Colours the phone's status bar and browser bar above the navigation. */
+export const viewport: Viewport = { themeColor: "#163A4D" };
 
 // Each page sets its own canonical: one here would be inherited and point every page at the home.
 export const metadata: Metadata = {
