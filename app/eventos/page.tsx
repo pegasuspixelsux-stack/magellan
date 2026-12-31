@@ -21,7 +21,7 @@ export default async function EventsPage({ searchParams }: Props) {
   const chip = (on: boolean) => `shrink-0 rounded-full border px-4 py-2.5 text-xs font-medium ${on ? 'border-primary bg-primary text-white' : 'border-border bg-white'}`;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       <PublicHeader />
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 md:px-6 pt-20 pb-14">
         <p className="text-xs uppercase tracking-widest text-muted font-semibold">Todo el año</p>
@@ -39,9 +39,9 @@ export default async function EventsPage({ searchParams }: Props) {
           ))}
         </nav>
 
-        <ul className="mt-4 md:mt-6 grid gap-4 md:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="folder-list mt-4 md:mt-6">
           {list.map((e) => (
-            <li key={e.name} className="flex flex-col rounded-3xl bg-white p-4 md:p-6 shadow-[0_20px_50px_rgba(15,41,66,0.10)]">
+            <li key={e.name} className="folder-card flex flex-col bg-white px-6 md:px-10 pt-6">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-secondary">{eventCategories[e.category]}</p>
               <h2 className="mt-2 text-lg font-semibold tracking-tight text-primary">{e.name}</h2>
               <ul className="mt-3 space-y-1.5 text-sm">

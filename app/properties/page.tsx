@@ -30,10 +30,11 @@ export default async function PropertiesPage({ searchParams }: Props) {
     .slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans antialiased">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground font-sans antialiased">
       <PublicHeader />
-      <main className="pt-28 pb-32 px-6 max-w-7xl mx-auto">
-        <div className="max-w-xl mb-5 md:mb-10">
+      <main className="pt-20 pb-14 md:pt-28 md:pb-24">
+        <div className="mx-auto w-full max-w-7xl px-4 md:px-6 mb-5 md:mb-10">
+          <div className="max-w-xl">
           <h1 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Propiedades</h1>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{advisors ? 'Opciones para Asesores Independientes' : 'Todas las propiedades'}</p>
           {advisors && (
@@ -44,6 +45,7 @@ export default async function PropertiesPage({ searchParams }: Props) {
               <a href="/properties" className="text-secondary underline">Ver todas las propiedades</a>
             </p>
           )}
+          </div>
         </div>
         <PropertiesList
           properties={all}

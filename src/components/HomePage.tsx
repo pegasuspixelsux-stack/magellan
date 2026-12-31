@@ -128,7 +128,7 @@ export default function MagellanWebHome({
   const [properties] = useState<HomeProperty[]>(initialProperties.length ? initialProperties : fallbackProperties);
   const [showMoreZones, setShowMoreZones] = useState(false);
   return (
-    <div className="min-h-screen overflow-x-hidden text-foreground selection:bg-primary selection:text-white font-sans antialiased">
+    <div className="min-h-screen overflow-x-clip text-foreground selection:bg-primary selection:text-white font-sans antialiased">
 
       {/* --- NAVIGATION --- */}
       {/* Solid, so it is readable over the photo and every section without waiting for JavaScript. */}
@@ -153,7 +153,7 @@ export default function MagellanWebHome({
       <HomeShowcase properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)} listings={initialProperties} />
 
       {/* Everything else travels on one more sheet, shading from salt white to sand to Atlantic mist. */}
-      <div className={`${sheet} z-[45] bg-gradient-to-b from-[#FAF9F7] via-[#EDE6DC] to-[#E6EEF2] pt-2 md:pt-4 pb-5 md:pb-14`}>
+      <div className={`${sheet} z-[45] folder-stack bg-gradient-to-b from-[#FAF9F7] via-[#EDE6DC] to-[#E6EEF2] pt-2 md:pt-4 pb-5 md:pb-14`}>
       {/* --- WHAT WE DO, ZONES AND HIGHLIGHT BOXES (mobile) --- */}
       <div className="md:hidden">
         <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6 space-y-2 md:space-y-4">

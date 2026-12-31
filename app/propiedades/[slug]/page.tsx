@@ -109,7 +109,7 @@ export default async function PropertyPage({ params }: Props) {
 
       <main className="max-w-7xl mx-auto px-3 md:px-6 py-8 md:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-2 space-y-5 md:space-y-10 min-w-0">
+          <div className="slide-children lg:col-span-2 space-y-5 md:space-y-10 min-w-0">
             <PropertySpecs property={property} showHeader={false} />
 
             {property.description && (

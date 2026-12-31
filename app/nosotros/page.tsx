@@ -17,7 +17,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background text-foreground font-sans antialiased">
       <PublicHeader />
-      <main className="pt-16">
+      <main className="folder-stack overflow-x-clip pt-16">
         <div className="max-w-3xl mx-auto px-6 py-12">
           <h1 className="text-xs uppercase tracking-widest text-muted font-semibold mb-3">Nosotros</h1>
           <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight mb-8">Publicamos. Vos gestionás.</p>

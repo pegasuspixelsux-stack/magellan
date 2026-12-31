@@ -112,6 +112,7 @@ export default function PropertiesList({
 
   return (
     <>
+      <div className="mx-auto w-full max-w-7xl px-4 md:px-6">
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
@@ -267,64 +268,56 @@ export default function PropertiesList({
           )}
         </div>
       </form>
+      </div>
 
-      <div ref={gridTop} className="mt-5 md:mt-10 scroll-mt-24 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
+      <div ref={gridTop} className="isolate mt-5 md:mt-10 scroll-mt-16 flex w-full flex-col">
         {filteredProperties.length === 0 && (
           <p className="col-span-full text-center text-muted text-sm">
             Ninguna residencia coincide con su búsqueda y filtros.
           </p>
         )}
-        {visibleProperties.map((prop) => {
-          const cardClass =
-            'lift group relative aspect-square rounded-2xl overflow-hidden bg-surface flex flex-col justify-end p-4 md:p-8 transition-transform duration-500 hover:-translate-y-1';
+        {visibleProperties.map((prop, index) => {
           const content = (
             <>
-              <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
+              <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105">
                 <PropertyImage
                   src={prop.image}
                   alt={`${prop.title}, ${prop.location}`}
                   variant="card"
-                  sizes="(min-width: 768px) 33vw, 100vw"
+                  sizes="100vw"
                 />
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute top-6 left-6 right-6 flex items-center justify-between z-10">
-                <span className="bg-white/90 backdrop-blur-md text-black text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm">
-                  {prop.price}
-                </span>
-                <span className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all">
-                  <ArrowUpRight className="w-4 h-4" />
-                </span>
-              </div>
-              <div className="relative z-10 text-white">
-                <p className="text-xs text-white/70 font-medium tracking-wide uppercase mb-1">{prop.location}</p>
-                <h3 className="text-2xl font-semibold tracking-tight mb-2 md:mb-4">{prop.title}</h3>
-                <div className="flex items-center space-x-3 md:space-x-6 pt-2 md:pt-4 border-t border-white/20 text-xs text-white/80 font-medium">
-                  <div className="flex items-center space-x-1.5">
-                    <Bed className="w-4 h-4" />
-                    <span>{prop.beds} Dorm.</span>
-                  </div>
-                  <div className="flex items-center space-x-1.5">
-                    <Bath className="w-4 h-4" />
-                    <span>{prop.baths} Baños</span>
-                  </div>
-                  <div className="flex items-center space-x-1.5">
-                    <Maximize className="w-4 h-4" />
-                    <span>{prop.area}</span>
-                  </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0D2330]/80 via-[#163A4D]/25 to-transparent" />
+              {/* The bottom padding is what the next card covers, so it never hides the text. */}
+              <div className="relative mx-auto w-full max-w-7xl px-6 md:px-10 pt-6 pb-16 md:pb-24 text-white">
+                <span className="inline-block rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-black shadow-sm">{prop.price}</span>
+                <p className="mt-2 text-xs font-medium uppercase tracking-wide text-white/85">{prop.location}</p>
+                <h3 className="mt-1 text-2xl md:text-4xl font-semibold tracking-tight [text-shadow:0_2px_12px_rgba(13,35,48,0.6)]">{prop.title}</h3>
+                <div className="mt-2 flex items-center gap-4 text-xs font-medium text-white/90">
+                  <span className="flex items-center gap-1.5"><Bed className="w-4 h-4" />{prop.beds} Dorm.</span>
+                  <span className="flex items-center gap-1.5"><Bath className="w-4 h-4" />{prop.baths} Baños</span>
+                  <span className="flex items-center gap-1.5"><Maximize className="w-4 h-4" />{prop.area}</span>
+                  <span className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/20 backdrop-blur-md group-hover:bg-white group-hover:text-black">
+                    <ArrowUpRight className="w-4 h-4" />
+                  </span>
                 </div>
               </div>
             </>
           );
-          return prop.href ? (
-            // Plain anchor on purpose: a full page load works on every browser, including iPhones.
-            <a key={prop.id} href={prop.href} className={cardClass} aria-label={`Ver ${prop.title}`}>
-              {content}
-            </a>
-          ) : (
-            <div key={prop.id} className={cardClass}>
-              {content}
-            </div>
+          const inner = 'group relative flex min-h-[300px] w-full flex-col justify-end aspect-[16/10] md:aspect-[21/9]';
+          return (
+            <article
+              key={prop.id}
+              style={{ zIndex: index + 1 }}
+              className={`relative w-full overflow-hidden rounded-t-[32px] md:rounded-t-[44px] bg-primary shadow-[0_-14px_40px_rgba(15,41,66,0.16)] ${index > 0 ? '-mt-10 md:-mt-14' : ''}`}
+            >
+              {prop.href ? (
+                // Plain anchor on purpose: a full page load works on every browser, including iPhones.
+                <a href={prop.href} className={inner} aria-label={`Ver ${prop.title}`}>{content}</a>
+              ) : (
+                <div className={inner}>{content}</div>
+              )}
+            </article>
           );
         })}
       </div>
@@ -332,7 +325,7 @@ export default function PropertiesList({
       {filteredProperties.length > 0 && (
         <nav
           aria-label="Paginación"
-          className="mt-5 md:mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-2 md:gap-4 text-sm"
+          className="mx-auto w-full max-w-7xl px-4 md:px-6 mt-5 md:mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-2 md:gap-4 text-sm"
         >
           <label className="justify-self-center md:justify-self-start inline-flex items-center gap-2 text-xs text-muted">
             Por página

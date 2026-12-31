@@ -7,7 +7,7 @@ import type { HomeProperty } from '@/src/lib/homeData';
 import { driveLabel, quickFilters } from '@/src/lib/travel';
 
 /** A stacked "folder" sheet: each one covers the bottom edge of the one above. */
-export const sheet = 'relative w-full overflow-hidden -mt-5 md:-mt-14 rounded-t-[20px] md:rounded-t-[28px] shadow-[0_-12px_40px_rgba(15,41,66,0.14)]';
+export const sheet = 'slide-up relative w-full overflow-clip -mt-5 md:-mt-14 rounded-t-[20px] md:rounded-t-[28px] shadow-[0_-12px_40px_rgba(15,41,66,0.14)]';
 
 const inner = 'relative mx-auto w-full max-w-7xl px-4 md:px-6';
 const eyebrow = 'text-xs uppercase tracking-widest font-semibold mb-2 md:mb-3';
@@ -39,7 +39,7 @@ function FeaturedSheet({ properties }: { properties: HomeProperty[] }) {
           ))}
         </nav>
 
-        <ul className="mt-4 md:mt-6 grid gap-4 md:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="folder-list mt-4 md:mt-6">
           {properties.map((p, i) => {
             const price = p.pricePerDayUsd ? `Desde US$ ${p.pricePerDayUsd.toLocaleString('es-UY')} / noche` : 'Precio a consultar';
             const stove = p.travel?.amenities?.includes('Estufa a leña');
@@ -59,7 +59,7 @@ function FeaturedSheet({ properties }: { properties: HomeProperty[] }) {
                       {drive && <span className={tag}>{driveLabel(drive, 'MVD').replace(/^a /, 'A ')}</span>}
                     </div>
                   </div>
-                  <div className="p-4 md:p-6">
+                  <div className="px-6 pt-4 md:px-10">
                   <h3 className="text-lg font-semibold tracking-tight text-primary">{p.title}</h3>
                   <p className="mt-1 flex items-center gap-4 md:gap-4 text-sm text-muted">
                     <span className="min-w-0 truncate">{p.location}</span>
@@ -123,7 +123,7 @@ export default function HomeShowcase({ properties, listings }: { properties: Hom
           <h2 className={`${eyebrow} text-muted`}>Zonas y experiencias</h2>
           <p className={`${title} text-primary`}>Elegí tu escapada</p>
           </Reveal>
-          <ul className="mt-4 md:mt-6 grid gap-4 md:gap-6 md:grid-cols-3">
+          <ul className="folder-list mt-4 md:mt-6">
             {experiences.map((e, i) => (
               <li key={e.name}>
                 <Reveal delay={i * 0.07}>
@@ -142,10 +142,10 @@ export default function HomeShowcase({ properties, listings }: { properties: Hom
           </ul>
 
           <h3 id="temporada" className="scroll-mt-20 mt-6 md:mt-10 text-2xl font-semibold tracking-tight text-primary">Escapadas todo el año</h3>
-          <ul className="mt-4 grid gap-4 md:gap-6 md:grid-cols-3">
+          <ul className="folder-list mt-4">
             {seasons.map(({ name, text, href, icon: Icon, tone }) => (
               <li key={name}>
-                <Link href={href} className={`lift flex h-full flex-col rounded-3xl p-4 md:p-6 text-white shadow-[0_20px_50px_rgba(15,41,66,0.18)] ${tone}`}>
+                <Link href={href} className={`lift flex h-full flex-col rounded-3xl p-4 md:p-6 text-white px-6 md:px-10 ${tone}`}>
                   <Icon className="w-7 h-7" aria-hidden="true" />
                   <span className="mt-3 block text-xl font-semibold tracking-tight">{name}</span>
                   <span className="mt-1 block text-sm text-white/95">{text}</span>

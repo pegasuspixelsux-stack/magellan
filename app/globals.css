@@ -115,3 +115,85 @@ body {
   from { transform: scale(1); }
   to { transform: scale(1.25); }
 }
+
+/*
+ * "File folder" layout: each section or card rises over the one before it as it comes into view.
+ * The animation follows the scroll and only moves 32px, less than the 40px overlap, so no gap ever shows.
+ */
+.folder-stack section {
+  position: relative;
+  margin-top: -2.5rem;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -14px 40px rgba(15, 41, 66, 0.14);
+  background-color: #faf9f7;
+  padding-top: 1.75rem;
+  padding-bottom: 4rem;
+}
+.folder-stack section:nth-of-type(even) {
+  background-color: #f2ece3;
+}
+
+/* Card lists: full width, one card biting into the next. */
+.folder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-inline: calc(50% - 50vw);
+  isolation: isolate;
+}
+.folder-list > li {
+  position: relative;
+  overflow: clip;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -14px 40px rgba(15, 41, 66, 0.16);
+}
+.folder-list > li + li {
+  margin-top: -2.5rem;
+}
+.folder-list > li:last-child {
+  border-radius: 32px;
+}
+/* The card inside fills the folder; its bottom padding is what the next card covers. */
+.folder-list > li:not(.folder-card) a {
+  border-radius: 0;
+  box-shadow: none;
+  translate: none;
+}
+.folder-list > li:not(.folder-card) > a,
+.folder-list > li:not(.folder-card) > div > a {
+  aspect-ratio: auto;
+  min-height: 15rem;
+  padding-bottom: 3.5rem;
+}
+/* Cards that carry their own padding, such as the events agenda. */
+.folder-list > li.folder-card {
+  padding-bottom: 4rem;
+}
+@media (min-width: 768px) {
+  .folder-stack section,
+  .folder-list > li {
+    border-radius: 44px 44px 0 0;
+  }
+  .folder-list [class*='aspect-[4/3]'] {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .folder-stack section,
+    .folder-list > li,
+    main article,
+    .slide-up:not(.rise),
+    .slide-children > * {
+      animation: folder-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+@keyframes folder-up {
+  from { translate: 0 32px; }
+  to { translate: 0 0; }
+}
