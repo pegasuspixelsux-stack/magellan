@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import { periods, type Period } from '@/src/lib/searchOptions';
 import { departments, zones } from '@/src/lib/zones';
@@ -17,7 +17,7 @@ export function HomeSearch() {
 
   return (
     <>
-      <div className="flex w-full items-center rounded-full border border-neutral-200/80 bg-[#FAFAFA] px-4 py-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+      <div className="flex w-full items-center rounded-full border border-neutral-200/80 bg-card px-4 py-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
         <button type="button" popoverTarget="filtros" className="flex min-w-0 flex-1 cursor-pointer items-center text-left">
           <Search className="mr-3 h-5 w-5 shrink-0 text-neutral-500" aria-hidden="true" />
           <span className="truncate text-sm text-neutral-500">Busque propiedades, zonas y precios</span>
@@ -107,7 +107,7 @@ function QuickPills() {
           className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
             selected === key
               ? 'border-[#163A4D] bg-[#163A4D] text-white'
-              : 'border-neutral-200/80 bg-[#FAFAFA] text-[#163A4D] shadow-[0_1px_4px_rgba(0,0,0,0.03)] hover:bg-neutral-50'
+              : 'border-neutral-200/80 bg-card text-[#163A4D] shadow-[0_1px_4px_rgba(0,0,0,0.03)] hover:bg-neutral-50'
           }`}
         >
           {label}
@@ -117,27 +117,46 @@ function QuickPills() {
   );
 }
 
-/** A contained photo with the headline, and the search below it. */
+const ease = 'duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+
+/**
+ * Opens full screen, then settles to three quarters while the photo zooms in and the
+ * search sheet slides up over its lower edge. Reduced motion starts in the settled state.
+ */
 export default function HomeHero() {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(true), 250);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
-    <section className="bg-white md:pb-16 md:pt-24">
-      <div className={container}>
-        <div className="relative -mx-5 flex h-[75svh] flex-col justify-end overflow-hidden bg-surface p-5 md:mx-0 md:rounded-3xl md:aspect-[21/9] md:h-auto md:p-8">
-          {/* eslint-disable-next-line @next/next/no-img-element -- decorative photo */}
-          <img src="/images/punta-del-este.jpg" alt="La península de Punta del Este al atardecer" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-          <h1 className="settle relative max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-white text-balance md:text-6xl">
+    <>
+      <section className={`relative w-full overflow-hidden bg-primary transition-[height] ${ease} motion-reduce:h-[75dvh] md:motion-reduce:h-[75vh] ${settled ? 'h-[75dvh] md:h-[75vh]' : 'h-[100dvh]'}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed decorative photo */}
+        <img
+          src="/images/punta-del-este.jpg"
+          alt="La península de Punta del Este al atardecer"
+          fetchPriority="high"
+          className={`h-full w-full object-cover transition-transform ${ease} motion-reduce:scale-100 ${settled ? 'scale-110' : 'scale-100'}`}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
+        <div className={`${container} absolute inset-x-0 bottom-0 pb-24`}>
+          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-white text-balance [text-shadow:0_2px_24px_rgb(0_0_0/0.55)] md:text-6xl">
             Escapadas a la Costa y el Campo.
           </h1>
-          <p className="relative mt-2 max-w-2xl text-base text-white md:text-lg">
+          <p className="mt-2 max-w-2xl text-base text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.6)] md:text-lg">
             Trato directo con el propietario en Uruguay. Fines de semana y vacaciones en auto.
           </p>
         </div>
-        <div className="mt-5 md:mt-8">
+      </section>
+
+      <div className={`relative z-10 -mt-10 w-full rounded-t-[32px] bg-background pb-8 pt-6 shadow-[0_-12px_32px_rgba(0,0,0,0.08)] transition-all md:-mt-12 md:rounded-t-[40px] ${ease} motion-reduce:translate-y-0 motion-reduce:opacity-100 ${settled ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
+        <div className={container}>
           <HomeSearch />
+          <QuickPills />
         </div>
-        <QuickPills />
       </div>
-    </section>
+    </>
   );
 }

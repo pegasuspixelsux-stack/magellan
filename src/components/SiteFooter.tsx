@@ -50,7 +50,7 @@ const columns = [
 /** The site footer, shared by every public page. */
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-neutral-200 bg-white py-10 text-xs md:py-16">
+    <footer className="border-t border-neutral-200 bg-background py-10 text-xs md:py-16">
       <div className="mx-auto w-full max-w-7xl px-5 md:px-8">
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-8">
           {columns.map((column) => (

@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 /** Shared layout for the homepage: one container, one vertical rhythm, one card. */
 export const container = 'mx-auto w-full max-w-7xl px-5 md:px-8';
 export const surface =
-  'rounded-2xl md:rounded-3xl overflow-hidden bg-[#FAFAFA] border border-neutral-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)]';
+  'rounded-2xl md:rounded-3xl overflow-hidden bg-card border border-neutral-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)]';
 export const card = `${surface} transition-shadow duration-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]`;
 export const grid = 'grid grid-cols-1 gap-5 sm:grid-cols-2 md:gap-8 lg:grid-cols-3';
 export const cta =
@@ -37,7 +37,7 @@ export function OverlayCard({ href, image, eyebrow, title, text }: { href: strin
 
 export function Section({ id, title, subtitle, children }: { id?: string; title?: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-16 bg-white py-10 md:py-16">
+    <section id={id} className="scroll-mt-16 bg-background py-10 md:py-16">
       <div className={container}>
         {title && (
           <header className="mb-5 md:mb-8">

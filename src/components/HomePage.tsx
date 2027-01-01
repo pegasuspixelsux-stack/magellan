@@ -80,7 +80,7 @@ export default function MagellanWebHome({
     return n === 0 ? 'Próximamente' : `${n} ${n === 1 ? 'propiedad' : 'propiedades'}`;
   };
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white font-sans text-foreground antialiased selection:bg-primary selection:text-white">
+    <div className="min-h-screen overflow-x-hidden bg-background [--background:#F5F5F7] [--card:#FFFFFF] font-sans text-foreground antialiased selection:bg-primary selection:text-white">
       <header className={`fixed left-0 right-0 top-0 z-[100] text-white md:border-b md:border-neutral-200 md:bg-white md:bg-none md:text-primary ${scrolled ? 'bg-primary' : 'bg-gradient-to-b from-primary via-primary/70 to-transparent'}`}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
           <span className="text-lg font-semibold tracking-tight">Magellan.</span>
