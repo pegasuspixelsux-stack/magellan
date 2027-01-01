@@ -11,7 +11,7 @@ import { partyPolicies, type PartyPolicy } from '../lib/houseRules';
 import { baseServices, extraServices, type ExtraService } from '../lib/ownerServices';
 import type { Property } from '../types/firestore';
 
-const field = 'w-full border border-border bg-white px-4 py-3 text-base';
+const field = 'w-full border border-border bg-card px-4 py-3 text-base';
 const heading = 'text-lg font-semibold tracking-tight text-primary mb-3';
 const prices = [
   ['pricePerDayUsd', 'Precio por día (USD)'],
@@ -95,7 +95,7 @@ export default function OwnerListingEditor({ property }: { property: Property })
   };
 
   return (
-    <form onSubmit={save} onChange={() => setState('dirty')} className="border border-border bg-white p-5 md:p-8 space-y-10">
+    <form onSubmit={save} onChange={() => setState('dirty')} className="border border-border bg-card p-5 md:p-8 space-y-10">
       <div>
         <h2 className="text-2xl font-semibold tracking-tight">{property.title}</h2>
         <Link href={propertyPath(property)} className="text-secondary text-sm underline">Ver la ficha pública</Link>

@@ -20,7 +20,7 @@ import OwnerListingEditor from '@/src/components/OwnerListingEditor';
 import { PublicHeader } from '@/src/components/PublicChrome';
 import type { Property } from '@/src/types/firestore';
 
-const field = 'w-full border border-border bg-white px-4 py-3 text-base';
+const field = 'w-full border border-border bg-card px-4 py-3 text-base';
 
 function SignIn() {
   const [email, setEmail] = useState('');
@@ -129,7 +129,7 @@ function Listings({ user }: { user: User }) {
       {!failed && !listings && <p className="text-sm text-muted">Cargando…</p>}
       {tabs}
       {tab === 'mine' && listings?.length === 0 && (
-        <div className="border border-border bg-white p-5 text-sm space-y-2">
+        <div className="border border-border bg-card p-5 text-sm space-y-2">
           <p>Todavía no hay ninguna publicación asociada a tu cuenta.</p>
           <p>Enviá este código para que vinculemos tu propiedad:</p>
           <p className="font-mono select-all break-all bg-surface p-3">{user.uid}</p>
@@ -150,7 +150,7 @@ function Listings({ user }: { user: User }) {
       {listings?.map((property) => (
         <div key={property.id} hidden={tab !== 'mine' || property.id !== (selected || listings[0].id)}>
           <OwnerListingEditor property={property} />
-          <div className="mt-6 border border-border bg-white p-5 md:p-8">
+          <div className="mt-6 border border-border bg-card p-5 md:p-8">
             <OwnerTools property={property} />
           </div>
         </div>

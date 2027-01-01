@@ -30,13 +30,13 @@ export default async function PropertiesPage({ searchParams }: Props) {
     .slice(0, 5);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-background text-foreground font-sans antialiased">
+    <div className="min-h-screen bg-white text-foreground font-sans antialiased">
       <PublicHeader />
-      <main className="pt-20 pb-14 md:pt-28 md:pb-24">
-        <div className="mx-auto w-full max-w-7xl px-4 md:px-6 mb-5 md:mb-10">
+      <main className="pt-24 pb-10 md:pt-28 md:pb-16">
+        <div className="mx-auto w-full max-w-7xl px-5 md:px-8 mb-5 md:mb-8">
           <div className="max-w-xl">
           <h1 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Propiedades</h1>
-          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">{advisors ? 'Opciones para Asesores Independientes' : 'Todas las propiedades'}</p>
+          <p className="text-[#163A4D] text-2xl md:text-3xl font-semibold tracking-tight">{advisors ? 'Opciones para Asesores Independientes' : 'Todas las propiedades'}</p>
           {advisors && (
             <p className="mt-2 md:mt-4 bg-surface p-2 md:p-4 text-sm">
               Solo aparecen las propiedades cuyo propietario aceptó estar en este listado. Los asesores son terceros

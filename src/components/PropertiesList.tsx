@@ -1,8 +1,9 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ArrowUpRight, Bath, Bed, ChevronLeft, ChevronRight, Maximize, Search, SlidersHorizontal } from 'lucide-react';
+import { Bath, Bed, ChevronLeft, ChevronRight, Maximize, Search, SlidersHorizontal } from 'lucide-react';
 import type { HomeProperty } from '@/src/lib/homeData';
+import { CardArrow, card, container, grid, surface } from './HomeUi';
 import PropertyImage from '@/src/components/PropertyImage';
 import { isPeriod, periods, type Period } from '@/src/lib/searchOptions';
 import { experienceCategories, quickFilters } from '@/src/lib/travel';
@@ -112,7 +113,7 @@ export default function PropertiesList({
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl px-4 md:px-6">
+      <div className="mx-auto w-full max-w-7xl px-5 md:px-8">
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
@@ -270,62 +271,50 @@ export default function PropertiesList({
       </form>
       </div>
 
-      <div ref={gridTop} className="isolate mt-5 md:mt-10 scroll-mt-16 flex w-full flex-col">
+      <div ref={gridTop} className={`${container} mt-5 md:mt-8 scroll-mt-16`}>
         {filteredProperties.length === 0 && (
-          <p className="col-span-full text-center text-muted text-sm">
-            Ninguna residencia coincide con su búsqueda y filtros.
-          </p>
+          <p className="text-center text-muted text-sm">Ninguna residencia coincide con su búsqueda y filtros.</p>
         )}
-        {visibleProperties.map((prop, index) => {
-          const content = (
-            <>
-              <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105">
-                <PropertyImage
-                  src={prop.image}
-                  alt={`${prop.title}, ${prop.location}`}
-                  variant="card"
-                  sizes="100vw"
-                />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D2330]/80 via-[#163A4D]/25 to-transparent" />
-              {/* The bottom padding is what the next card covers, so it never hides the text. */}
-              <div className="relative mx-auto w-full max-w-7xl px-6 md:px-10 pt-6 pb-16 md:pb-24 text-white">
-                <span className="inline-block rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-black shadow-sm">{prop.price}</span>
-                <p className="mt-2 text-xs font-medium uppercase tracking-wide text-white/85">{prop.location}</p>
-                <h3 className="mt-1 text-2xl md:text-4xl font-semibold tracking-tight [text-shadow:0_2px_12px_rgba(13,35,48,0.6)]">{prop.title}</h3>
-                <div className="mt-2 flex items-center gap-4 text-xs font-medium text-white/90">
-                  <span className="flex items-center gap-1.5"><Bed className="w-4 h-4" />{prop.beds} Dorm.</span>
-                  <span className="flex items-center gap-1.5"><Bath className="w-4 h-4" />{prop.baths} Baños</span>
-                  <span className="flex items-center gap-1.5"><Maximize className="w-4 h-4" />{prop.area}</span>
-                  <span className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/20 backdrop-blur-md group-hover:bg-white group-hover:text-black">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
+        <ul className={grid}>
+          {visibleProperties.map((prop) => {
+            const content = (
+              <>
+                <div className="relative aspect-[4/3] bg-surface">
+                  <PropertyImage src={prop.image} alt={`${prop.title}, ${prop.location}`} variant="card" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+                  <CardArrow />
                 </div>
-              </div>
-            </>
-          );
-          const inner = 'group relative flex min-h-[300px] w-full flex-col justify-end aspect-[16/10] md:aspect-[21/9]';
-          return (
-            <article
-              key={prop.id}
-              style={{ zIndex: index + 1 }}
-              className={`relative w-full overflow-hidden rounded-t-[32px] md:rounded-t-[44px] bg-primary shadow-[0_-14px_40px_rgba(15,41,66,0.16)] ${index > 0 ? '-mt-10 md:-mt-14' : ''}`}
-            >
-              {prop.href ? (
-                // Plain anchor on purpose: a full page load works on every browser, including iPhones.
-                <a href={prop.href} className={inner} aria-label={`Ver ${prop.title}`}>{content}</a>
-              ) : (
-                <div className={inner}>{content}</div>
-              )}
-            </article>
-          );
-        })}
+                <div className="p-4 md:p-5">
+                  <p className="truncate text-xs font-semibold uppercase tracking-widest text-neutral-500">{prop.location}</p>
+                  <h3 className="mt-1 truncate text-lg font-semibold tracking-tight text-[#163A4D]">{prop.title}</h3>
+                  <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+                    <span className="flex min-w-0 items-center gap-3 text-neutral-500">
+                      <span className="flex shrink-0 items-center gap-1"><Bed className="h-4 w-4 text-secondary" />{prop.beds}</span>
+                      <span className="flex shrink-0 items-center gap-1"><Bath className="h-4 w-4 text-secondary" />{prop.baths}</span>
+                      <span className="flex min-w-0 items-center gap-1"><Maximize className="h-4 w-4 shrink-0 text-secondary" /><span className="truncate">{prop.area}</span></span>
+                    </span>
+                    <span className="shrink-0 font-semibold text-foreground">{prop.price}</span>
+                  </div>
+                </div>
+              </>
+            );
+            return (
+              <li key={prop.id}>
+                {prop.href ? (
+                  // Plain anchor on purpose: a full page load works on every browser, including iPhones.
+                  <a href={prop.href} className={`${card} flex h-full flex-col`} aria-label={`Ver ${prop.title}`}>{content}</a>
+                ) : (
+                  <div className={`${surface} flex h-full flex-col`}>{content}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       {filteredProperties.length > 0 && (
         <nav
           aria-label="Paginación"
-          className="mx-auto w-full max-w-7xl px-4 md:px-6 mt-5 md:mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-2 md:gap-4 text-sm"
+          className="mx-auto mt-5 w-full max-w-7xl px-5 md:mt-8 md:px-8 grid grid-cols-1 md:grid-cols-3 items-center gap-2 md:gap-4 text-sm"
         >
           <label className="justify-self-center md:justify-self-start inline-flex items-center gap-2 text-xs text-muted">
             Por página
@@ -336,7 +325,7 @@ export default function PropertiesList({
                 setPage(1);
               }}
               aria-label="Propiedades por página"
-              className="bg-white border border-border rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
+              className="bg-card border border-border rounded-full px-4 py-2.5 text-foreground outline-none cursor-pointer"
             >
               {PAGE_SIZES.map((n) => (
                 <option key={n} value={n}>{n}</option>
@@ -354,7 +343,7 @@ export default function PropertiesList({
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage === 1}
               aria-label="Página anterior"
-              className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="w-11 h-11 rounded-full bg-card border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -366,7 +355,7 @@ export default function PropertiesList({
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage === totalPages}
               aria-label="Página siguiente"
-              className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="w-11 h-11 rounded-full bg-card border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronRight className="w-5 h-5" />
             </button>

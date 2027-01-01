@@ -5,10 +5,10 @@
   --primary: #163A4D;        /* Deep Ocean — logo, headings, primary buttons */
   --secondary: #3B7A8C;      /* Atlantic Sea Glass — links, active filters, icons */
   --accent: #D4A373;         /* Warm Dune Sand — compass rose north point, subtle badges */
-  --background: #FAF9F7;     /* Salt White — main page background */
-  --card: #FFFFFF;           /* Crisp White — property cards, modals, dashboard panels */
-  --surface: #ECE8E1;        /* Wet Sand — filter bars, info callouts, soft dividers */
-  --border: #E2DFD9;         /* Subtle 1px borders and inputs */
+  --background: #FFFFFF;     /* Salt White — main page background */
+  --card: #FAFAFA;           /* Crisp White — property cards, modals, dashboard panels */
+  --surface: #FAFAFA;        /* Wet Sand — filter bars, info callouts, soft dividers */
+  --border: #E5E5E5;         /* Subtle 1px borders and inputs */
   --text-primary: #1C1E21;   /* High-contrast body text */
   --text-muted: #6B7280;     /* Captions, timestamps, secondary metadata */
   --accent-cta: #C85A32;     /* Atlantic Terracotta — main actions and featured badges only */
@@ -33,22 +33,16 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* The strip above the page (status bar, pull-down bounce) is never white. */
+/* The strip above the page (status bar, pull-down bounce) matches the top bar. */
 html {
-  background: var(--primary);
+  background: #163a4d;
 }
 
 body {
-  background: var(--background);
+  background: #ffffff;
   color: var(--text-primary);
   accent-color: var(--primary);
   font-family: Arial, Helvetica, sans-serif;
-}
-
-
-/* Coastal atmosphere behind pages that do not paint their own background. */
-body {
-  background-image: linear-gradient(180deg, #FAF9F7 0%, #F2ECE3 35%, #E8E0D5 55%, #E6EEF2 85%);
 }
 
 /* Buttons grow very slightly; cards lift. CSS only. */
@@ -86,114 +80,4 @@ body {
 /* Even line lengths everywhere; browsers apply it to blocks of up to about six lines. */
 body {
   text-wrap: balance;
-}
-
-/* Phones: the photo starts full screen; the first sheet slides up until 60% shows (nav included) while the photo zooms in. */
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .rise {
-    animation: rise 2200ms cubic-bezier(0.45, 0, 0.2, 1) 700ms both;
-  }
-  .zoom-in {
-    animation: zoom-in 2200ms cubic-bezier(0.45, 0, 0.2, 1) 700ms both;
-  }
-}
-
-/* Zooming from the bottom edge lifts the peninsula, so it stays above the headline and the sheet. */
-@media (max-width: 767px) {
-  .zoom-in {
-    transform-origin: 50% 100%;
-    transform: scale(1.25);
-  }
-}
-
-@keyframes rise {
-  from { transform: translateY(40svh); }
-  to { transform: none; }
-}
-
-@keyframes zoom-in {
-  from { transform: scale(1); }
-  to { transform: scale(1.25); }
-}
-
-/*
- * "File folder" layout: each section or card rises over the one before it as it comes into view.
- * The animation follows the scroll and only moves 32px, less than the 40px overlap, so no gap ever shows.
- */
-.folder-stack section {
-  position: relative;
-  margin-top: -2.5rem;
-  border-radius: 32px 32px 0 0;
-  box-shadow: 0 -14px 40px rgba(15, 41, 66, 0.14);
-  background-color: #faf9f7;
-  padding-top: 1.75rem;
-  padding-bottom: 4rem;
-}
-.folder-stack section:nth-of-type(even) {
-  background-color: #f2ece3;
-}
-
-/* Card lists: full width, one card biting into the next. */
-.folder-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin-inline: calc(50% - 50vw);
-  isolation: isolate;
-}
-.folder-list > li {
-  position: relative;
-  overflow: clip;
-  border-radius: 32px 32px 0 0;
-  box-shadow: 0 -14px 40px rgba(15, 41, 66, 0.16);
-}
-.folder-list > li + li {
-  margin-top: -2.5rem;
-}
-.folder-list > li:last-child {
-  border-radius: 32px;
-}
-/* The card inside fills the folder; its bottom padding is what the next card covers. */
-.folder-list > li:not(.folder-card) a {
-  border-radius: 0;
-  box-shadow: none;
-  translate: none;
-}
-.folder-list > li:not(.folder-card) > a,
-.folder-list > li:not(.folder-card) > div > a {
-  aspect-ratio: auto;
-  min-height: 15rem;
-  padding-bottom: 3.5rem;
-}
-/* Cards that carry their own padding, such as the events agenda. */
-.folder-list > li.folder-card {
-  padding-bottom: 4rem;
-}
-@media (min-width: 768px) {
-  .folder-stack section,
-  .folder-list > li {
-    border-radius: 44px 44px 0 0;
-  }
-  .folder-list [class*='aspect-[4/3]'] {
-    aspect-ratio: 21 / 9;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .folder-stack section,
-    .folder-list > li,
-    main article,
-    .slide-up:not(.rise),
-    .slide-children > * {
-      animation: folder-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-  }
-}
-
-@keyframes folder-up {
-  from { translate: 0 32px; }
-  to { translate: 0 0; }
 }

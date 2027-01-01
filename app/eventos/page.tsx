@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CalendarDays, Car, MapPin } from 'lucide-react';
 import { PublicHeader } from '@/src/components/PublicChrome';
 import SiteFooter from '@/src/components/SiteFooter';
+import { card, grid } from '@/src/components/HomeUi';
 import { eventCategories, events } from '@/src/data/events';
 import { pageMeta } from '@/src/lib/seo';
 
@@ -18,12 +19,12 @@ export default async function EventsPage({ searchParams }: Props) {
   const { categoria } = await searchParams;
   const active = typeof categoria === 'string' && categoria in eventCategories ? categoria : '';
   const list = events.filter((e) => !active || e.category === active);
-  const chip = (on: boolean) => `shrink-0 rounded-full border px-4 py-2.5 text-xs font-medium ${on ? 'border-primary bg-primary text-white' : 'border-border bg-white'}`;
+  const chip = (on: boolean) => `shrink-0 rounded-full border px-4 py-2.5 text-xs font-medium ${on ? 'border-primary bg-primary text-white' : 'border-neutral-200 bg-[#FAFAFA]'}`;
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-white">
       <PublicHeader />
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 md:px-6 pt-20 pb-14">
+      <main className="flex-1 mx-auto w-full max-w-7xl px-5 md:px-8 pt-24 pb-10 md:pt-28 md:pb-16">
         <p className="text-xs uppercase tracking-widest text-muted font-semibold">Todo el año</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-primary">Agenda de festivales y fechas clave</h1>
         <p className="mt-2 max-w-2xl text-muted">Motivos para salir en auto a la costa y el interior. Las fechas son aproximadas: confirmalas con el organizador.</p>
@@ -39,9 +40,9 @@ export default async function EventsPage({ searchParams }: Props) {
           ))}
         </nav>
 
-        <ul className="folder-list mt-4 md:mt-6">
+        <ul className={`${grid} mt-5 md:mt-8`}>
           {list.map((e) => (
-            <li key={e.name} className="folder-card flex flex-col bg-white px-6 md:px-10 pt-6">
+            <li key={e.name} className={`${card} flex flex-col p-4 md:p-5`}>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-secondary">{eventCategories[e.category]}</p>
               <h2 className="mt-2 text-lg font-semibold tracking-tight text-primary">{e.name}</h2>
               <ul className="mt-3 space-y-1.5 text-sm">

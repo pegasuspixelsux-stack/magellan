@@ -8,7 +8,7 @@ import { getOwnerContact, planLabels, saveOwnerContact, setSuspended, type Owner
 import { whatsappUrl } from '@/src/utils/format';
 import type { Property } from '@/src/types/firestore';
 
-const field = 'w-full border border-border bg-white px-3 py-2 text-base';
+const field = 'w-full border border-border bg-card px-3 py-2 text-base';
 
 type Row = { property: Property; contact: OwnerContact };
 type Owner = { key: string; name: string; rows: Row[] };
@@ -103,7 +103,7 @@ export default function OwnersTab({ listings, admin, onChanged }: { listings: Pr
   const owners = group(rows).filter((o) => !query || `${o.name} ${o.rows.map((r) => `${r.property.title} ${r.contact.email ?? ''}`).join(' ')}`.toLowerCase().includes(query));
 
   return (
-    <div className="space-y-4 border border-border bg-white p-5 md:p-8 text-sm">
+    <div className="space-y-4 border border-border bg-card p-5 md:p-8 text-sm">
       <input type="search" placeholder="Buscar por propietario o propiedad" aria-label="Buscar" className={field} value={search} onChange={(e) => setSearch(e.target.value)} />
       {error && <p role="alert" className="text-red-600">{error}</p>}
       {owners.length === 0 && <p className="text-muted">No hay propietarios para mostrar.</p>}

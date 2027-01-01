@@ -15,7 +15,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-background text-foreground font-sans antialiased">
       <PublicHeader />
-      <main className="folder-stack overflow-x-clip pt-16">
+      <main className="pt-16">
         <ContactSection />
       </main>
       <SiteFooter />

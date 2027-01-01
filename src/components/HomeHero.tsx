@@ -1,21 +1,41 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import { periods, type Period } from '@/src/lib/searchOptions';
 import { departments, zones } from '@/src/lib/zones';
 import { typeLabels } from '@/src/utils/format';
+import { container } from './HomeUi';
+import { quickFilters } from '@/src/lib/travel';
 
 const field = 'w-full min-w-0 rounded-full border border-border bg-white px-5 py-3 text-base text-foreground focus:outline-none focus:border-primary';
 
-/** The search box, at the top of the "Destacados" sheet. */
+/** The search box under the hero photo. */
 export function HomeSearch() {
   const [period, setPeriod] = useState<Period>('day');
   const { unit, prices } = periods[period];
 
   return (
-        <form action="/properties" role="search" className="rounded-3xl border border-border bg-white p-2 md:p-6 shadow-[0_20px_50px_rgba(15,41,66,0.22)]">
-          <div className="grid gap-2 md:gap-3 md:grid-cols-[1fr_auto]">
+    <>
+      <div className="flex w-full items-center rounded-full border border-neutral-200/80 bg-[#FAFAFA] px-4 py-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+        <button type="button" popoverTarget="filtros" className="flex min-w-0 flex-1 cursor-pointer items-center text-left">
+          <Search className="mr-3 h-5 w-5 shrink-0 text-neutral-500" aria-hidden="true" />
+          <span className="truncate text-sm text-neutral-500">Busque propiedades, zonas y precios</span>
+        </button>
+        <span aria-hidden="true" className="mx-3 h-6 w-px shrink-0 bg-neutral-200" />
+        <button type="button" popoverTarget="filtros" aria-label="Filtros" className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-neutral-200 text-primary transition-colors hover:bg-neutral-50">
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+      <div id="filtros" popover="auto" className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85svh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white p-5 text-foreground shadow-2xl backdrop:bg-black/40 md:inset-0 md:m-auto md:h-fit md:max-w-lg md:rounded-3xl md:p-8">
+        <div className="mb-5 flex items-center justify-between">
+          <p className="text-lg font-semibold tracking-tight text-[#163A4D]">Filtros</p>
+          <button type="button" popoverTarget="filtros" popoverTargetAction="hide" aria-label="Cerrar" className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-neutral-200">
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        <form action="/properties" role="search">
+          <div className="grid gap-3">
             <div className="relative">
             <select name="q" defaultValue="" aria-label="Departamento o zona" className={`${field} appearance-none pr-8 md:pr-16`}>
               <option value="">Todos los departamentos</option>
@@ -32,17 +52,8 @@ export function HomeSearch() {
                 <ChevronDown className="h-4 w-4" />
               </span>
             </div>
-            <button type="submit" className="btn inline-flex items-center justify-center gap-2 rounded-full bg-accent-cta px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-cta-hover">
-              <Search className="w-4 h-4" />
-              Elegir mis vacaciones
-            </button>
           </div>
-          <details className="group text-primary">
-            <summary className="flex cursor-pointer list-none items-center justify-center gap-2 pt-2 md:pt-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
-              Búsqueda avanzada
-              <span aria-hidden="true" className="text-lg font-light transition-transform group-open:rotate-45">+</span>
-            </summary>
-            <div className="mt-2 md:mt-3 grid gap-2 md:gap-3 md:grid-cols-2">
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
               <fieldset className="grid grid-cols-2 gap-2 md:col-span-2 md:grid-cols-4">
                 <legend className="sr-only">Precio por día, fin de semana, semana o mes</legend>
                 {Object.entries(periods).map(([value, option]) => (
@@ -67,29 +78,65 @@ export function HomeSearch() {
               </select>
               <input type="number" name="guests" min={1} max={20} inputMode="numeric" placeholder="Huéspedes" aria-label="Número de huéspedes" className={field} />
             </div>
-          </details>
+          <div className="mt-5 grid">
+            <button type="submit" className="btn inline-flex items-center justify-center gap-2 rounded-full bg-accent-cta px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-cta-hover">
+              <Search className="w-4 h-4" />
+              Elegir mis vacaciones
+            </button>
+          </div>
         </form>
+      </div>
+    </>
   );
 }
 
-/** Full-bleed photo with the headline. */
+/** Quick filters on one row that scrolls sideways. Picking one opens the listing with it applied. */
+function QuickPills() {
+  const [selected, setSelected] = useState('');
+  return (
+    <div role="group" aria-label="Escapadas en auto" className="-mx-5 mt-3 flex flex-nowrap items-center gap-2.5 overflow-x-auto whitespace-nowrap px-5 py-1 md:mx-0 md:mt-4 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {Object.entries(quickFilters).map(([key, { label }]) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={selected === key}
+          onClick={() => {
+            setSelected(key);
+            window.location.assign(`/properties?quick=${key}`);
+          }}
+          className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+            selected === key
+              ? 'border-[#163A4D] bg-[#163A4D] text-white'
+              : 'border-neutral-200/80 bg-[#FAFAFA] text-[#163A4D] shadow-[0_1px_4px_rgba(0,0,0,0.03)] hover:bg-neutral-50'
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A contained photo with the headline, and the search below it. */
 export default function HomeHero() {
   return (
-    // The bottom padding keeps the headline clear of the sheet that overlaps the photo.
-    <section className="relative z-0 flex min-h-[100svh] md:min-h-[60svh] w-full flex-col justify-end bg-primary pt-24 pb-[calc(40svh+1.5rem)] md:pb-24 overflow-hidden">
-      {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed decorative photo */}
-      <img src="/images/punta-del-este.jpg" alt="La península de Punta del Este al atardecer" fetchPriority="high" className="zoom-in absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0D2330]/85 via-[#163A4D]/35 to-transparent" />
-      <span className="absolute top-20 right-3 text-[10px] text-white/70">Foto: Jimmy Baikovicius, CC BY-SA 2.0 (Wikimedia Commons)</span>
-
-      <div className="relative mx-auto w-full max-w-7xl px-4 md:px-6">
-        <h1 className="settle max-w-3xl text-4xl sm:text-5xl lg:text-7xl font-semibold tracking-tight leading-[1.05] text-white text-balance [text-shadow:0_2px_24px_rgb(13_35_48/0.6)]">
-          Escapadas a la Costa y el Campo.
-        </h1>
-        <p className="mt-2 md:mt-4 max-w-2xl text-base sm:text-lg text-white/95">
-          Trato directo con el propietario en Uruguay. Fines de semana y vacaciones en auto.
-        </p>
-
+    <section className="bg-white md:pb-16 md:pt-24">
+      <div className={container}>
+        <div className="relative -mx-5 flex h-[75svh] flex-col justify-end overflow-hidden bg-surface p-5 md:mx-0 md:rounded-3xl md:aspect-[21/9] md:h-auto md:p-8">
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative photo */}
+          <img src="/images/punta-del-este.jpg" alt="La península de Punta del Este al atardecer" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+          <h1 className="settle relative max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-white text-balance md:text-6xl">
+            Escapadas a la Costa y el Campo.
+          </h1>
+          <p className="relative mt-2 max-w-2xl text-base text-white md:text-lg">
+            Trato directo con el propietario en Uruguay. Fines de semana y vacaciones en auto.
+          </p>
+        </div>
+        <div className="mt-5 md:mt-8">
+          <HomeSearch />
+        </div>
+        <QuickPills />
       </div>
     </section>
   );

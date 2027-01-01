@@ -2,7 +2,7 @@ import { extraServices, type ExtraService } from '@/src/lib/ownerServices';
 
 /** Notices shown next to the contact card of a listing. */
 export default function ListingNotices({ registrationNumber, services = [] }: { registrationNumber?: string; services?: ExtraService[] }) {
-  const box = 'border border-border bg-white p-3 md:p-5 text-xs leading-relaxed text-muted';
+  const box = 'border border-border bg-card p-3 md:p-5 text-xs leading-relaxed text-muted';
   const heading = 'mb-2 text-xs uppercase tracking-wider font-semibold text-foreground';
   return (
     <>

@@ -18,7 +18,7 @@ export default function OwnerRequests({ ownerId, titles }: { ownerId: string; ti
   const setStatus = (id: string, status: LeadStatus) => updateLeadStatus(id, status).catch(() => setFailed(true));
 
   return (
-    <section className="border border-border bg-white p-5 md:p-8">
+    <section className="border border-border bg-card p-5 md:p-8">
       <h2 className="text-lg font-semibold tracking-tight text-primary">
         Solicitudes {fresh > 0 && <span className="ml-1 bg-accent-cta px-2 py-0.5 text-xs text-white">{fresh} {fresh === 1 ? 'nueva' : 'nuevas'}</span>}
       </h2>
@@ -42,7 +42,7 @@ export default function OwnerRequests({ ownerId, titles }: { ownerId: string; ti
                 {lead.email && <a href={`mailto:${lead.email}`} className="break-all text-secondary underline">{lead.email}</a>}
                 <label className="ml-auto flex items-center gap-2">
                   Estado
-                  <select value={lead.status} onChange={(e) => setStatus(lead.id, e.target.value as LeadStatus)} className="border border-border bg-white px-2 py-1.5">
+                  <select value={lead.status} onChange={(e) => setStatus(lead.id, e.target.value as LeadStatus)} className="border border-border bg-card px-2 py-1.5">
                     {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>

@@ -6,7 +6,7 @@ import AdvisorList from './AdvisorList';
 import { addAdvisor, advisorZones, getAdvisors, setAdvisorActive, type Advisor } from '@/src/services/directoryService';
 import { whatsappUrl } from '@/src/utils/format';
 
-const field = 'w-full border border-border bg-white px-3 py-2.5 text-base';
+const field = 'w-full border border-border bg-card px-3 py-2.5 text-base';
 const blank = { name: '', phone: '', email: '', zones: [] as string[] };
 
 export default function AdvisorsTab({ admin }: { admin: boolean }) {
@@ -31,7 +31,7 @@ export default function AdvisorsTab({ admin }: { admin: boolean }) {
   };
 
   return (
-    <div className="space-y-5 border border-border bg-white p-5 md:p-8 text-sm">
+    <div className="space-y-5 border border-border bg-card p-5 md:p-8 text-sm">
       <p className="bg-surface p-4">
         Los asesores son terceros independientes contratados y pagados directamente por quien busca propiedad. Solo
         acceden al listado de inmuebles cuyos propietarios activaron esta opción.

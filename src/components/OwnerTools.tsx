@@ -7,7 +7,7 @@ import { getReviews, replyToReview, type Review } from '../services/reviewServic
 import type { Property } from '../types/firestore';
 
 const heading = 'text-lg font-semibold tracking-tight text-primary mb-3';
-const button = 'border border-border bg-white px-4 py-3 text-sm font-medium';
+const button = 'border border-border bg-card px-4 py-3 text-sm font-medium';
 const counters = [['views', 'Visitas a la ficha'], ['contacts', 'Clics en contactar'], ['favorites', 'Guardados en favoritos']] as const;
 
 function Reply({ propertyId, review }: { propertyId: string; review: Review }) {

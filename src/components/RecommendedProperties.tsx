@@ -58,7 +58,7 @@ export default function RecommendedProperties({
             onClick={() => scroll(-1)}
             disabled={!canPrev}
             aria-label="Propiedades anteriores"
-            className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="w-11 h-11 rounded-full bg-card border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -67,7 +67,7 @@ export default function RecommendedProperties({
             onClick={() => scroll(1)}
             disabled={!canNext}
             aria-label="Propiedades siguientes"
-            className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="w-11 h-11 rounded-full bg-card border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -82,7 +82,7 @@ export default function RecommendedProperties({
         {properties.map((p) => {
           // Square card: a 4:3 photo takes the top 75%, the text gets the remaining 25%.
           const cardClass =
-            'lift group aspect-square rounded-2xl overflow-hidden bg-white border border-border flex flex-col transition-transform duration-500 hover:-translate-y-1';
+            'lift group aspect-square rounded-2xl overflow-hidden bg-card border border-border flex flex-col transition-transform duration-500 hover:-translate-y-1';
           const content = (
             <>
               <div className="relative w-full aspect-[4/3] shrink-0 overflow-hidden bg-surface">

@@ -54,7 +54,7 @@ export default function SimilarProperties({ properties }: { properties: Property
             onClick={() => scroll(-1)}
             disabled={!canPrev}
             aria-label="Propiedades anteriores"
-            className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="w-11 h-11 rounded-full bg-card border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -63,7 +63,7 @@ export default function SimilarProperties({ properties }: { properties: Property
             onClick={() => scroll(1)}
             disabled={!canNext}
             aria-label="Propiedades siguientes"
-            className="w-11 h-11 rounded-full bg-white border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="w-11 h-11 rounded-full bg-card border border-border flex items-center justify-center hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronRight className="w-5 h-5" />
           </button>

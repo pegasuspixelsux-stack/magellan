@@ -20,7 +20,7 @@ export default function ReviewForm({ onSubmit }: { onSubmit: (review: ReviewDraf
   const [images, setImages] = useState<File[]>([]);
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const missingPhoto = images.length === 0;
-  const field = 'w-full border border-border bg-white px-4 py-3 text-base';
+  const field = 'w-full border border-border bg-card px-4 py-3 text-base';
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

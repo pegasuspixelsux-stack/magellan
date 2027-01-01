@@ -1,91 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { fallbackProperties, type HomeProperty } from '@/src/lib/homeData';
 import { whatsappUrl } from '@/src/utils/format';
 import { zones } from '@/src/lib/zones';
-import AboutSection from '@/src/components/AboutSection';
-import ContactSection from '@/src/components/ContactSection';
 import MobileMenu from '@/src/components/MobileMenu';
-import TeamSection from '@/src/components/TeamSection';
 import SiteFooter from '@/src/components/SiteFooter';
 import SubscribeForm from '@/src/components/SubscribeForm';
 import HomeHero from '@/src/components/HomeHero';
-import HomeShowcase, { ServicesBand, sheet } from '@/src/components/HomeShowcase';
-import {
-  ArrowUpRight,
-  MessageCircle,
-  Search,
-  Home,
-  Key,
-  TrendingUp,
-  Compass,
-  ShieldCheck,
-  Sparkles,
-  Star,
-} from 'lucide-react';
+import HomeShowcase from '@/src/components/HomeShowcase';
+import { OverlayCard, Section, card, grid, surface } from '@/src/components/HomeUi';
+import { Home, Key, MessageCircle, Sparkles, Star } from 'lucide-react';
 
-// --- SERVICES ---
-const services = [
-  {
-    icon: Key,
-    title: "Búsqueda simple",
-    description: "Filtre por zona, presupuesto y fechas, y escriba directamente al propietario.",
-  },
-  {
-    icon: Home,
-    title: "Asesoramiento a propietarios",
-    description: "Fotografía, publicación y difusión de su propiedad para alquilarla.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Precio de alquiler",
-    description: "Le orientamos sobre cuánto pedir en verano y en invierno según la zona.",
-  },
-  {
-    icon: Compass,
-    title: "Trato directo",
-    description: "Las preguntas y las visitas se acuerdan con el propietario de cada propiedad.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Solicitudes claras",
-    description: "Una solicitud no es una reserva hasta que el propietario la confirme.",
-  },
-  {
-    icon: Sparkles,
-    title: "Servicios locales",
-    description: "Proveedores independientes de limpieza, ropa blanca y mantenimiento.",
-  },
-];
-
-// --- MOBILE HIGHLIGHT BOXES ---
+// --- HIGHLIGHT BOXES ---
 const highlightBoxes = [
   { icon: Home, title: "Casas únicas", text: "Cada uno de nuestros 2.300 alquileres vacacionales es elegido por su singularidad, con alma y carácter." },
   { icon: Sparkles, title: "Estadías a medida", text: "Desde los servicios cotidianos hasta experiencias únicas en la vida, personalizamos cada detalle de su estadía." },
   { icon: Key, title: "Un concierge local", text: "En 50 destinos soñados, nuestros equipos le abren las puertas a lugares sumamente exclusivos." },
 ];
 
-// --- MOBILE AWARDS ---
+// --- AWARDS ---
 // Placeholders, labelled as examples on screen. Replace with awards actually received before going live.
 const awards = [
   { name: 'Tripadvisor', logo: '/images/Tripadvisor_Logo.svg' },
   { name: 'Yelp', logo: '/images/Yelp_Logo.svg' },
 ];
 
-// --- MOBILE CATEGORY CARDS ---
-const unsplash = (id: string) => `https://images.unsplash.com/${id}?q=80&w=800&auto=format&fit=crop`;
-// Listings have no category field yet, so only Chacras and Condominios can narrow the results.
-const categories = [
-  { title: "Frente al mar", text: "Despierte con vista al océano.", href: "/properties", image: unsplash("photo-1613490493576-7fde63acd811") },
-  { title: "Chacras", text: "Campo, verde y tranquilidad.", href: "/properties?q=Chacra", image: unsplash("photo-1600585154526-990dced4db0d") },
-  { title: "Ciudad", text: "Cerca de todo, a pasos del centro.", href: "/properties", image: unsplash("photo-1600596542815-ffad4c1539a9") },
-  { title: "Condominios de lujo", text: "Comodidad y servicios en el lugar.", href: "/properties?type=apartment", image: unsplash("photo-1600607687939-ce8a6c25118c") },
-  { title: "Para la familia", text: "Espacio para disfrutar todos juntos.", href: "/properties", image: unsplash("photo-1600047509807-ba8f99d2cdde") },
-];
-
-// --- MOBILE REVIEWS ---
+// --- REVIEWS ---
 // Placeholders, labelled as examples on screen. Replace with real client reviews before going live.
 const reviews = [
   { id: 1, text: "Aquí irá la opinión de un cliente sobre su estadía de fin de semana.", author: "Nombre del cliente" },
@@ -93,7 +35,7 @@ const reviews = [
   { id: 3, text: "Aquí irá la opinión de un cliente sobre su estadía de un mes.", author: "Nombre del cliente" },
 ];
 
-// --- MOBILE FAQS ---
+// --- FAQS ---
 // Draft answers: confirm they match how the business works.
 const faqs = [
   { question: "¿Puedo alquilar por día, semana o mes?", answer: "Sí. Cada propietario fija sus opciones: consúltele las fechas desde la ficha." },
@@ -125,25 +67,30 @@ export default function MagellanWebHome({
   initialProperties?: HomeProperty[];
   highlights?: HomeProperty[];
 }) {
-  const [properties] = useState<HomeProperty[]>(initialProperties.length ? initialProperties : fallbackProperties);
-  const [showMoreZones, setShowMoreZones] = useState(false);
+  // Over the photo the bar is a fade from the phone's frame color; once scrolling it turns solid.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  const zoneCount = (search: string) => {
+    const n = initialProperties.filter((p) => p.location.toLowerCase().includes(search.toLowerCase())).length;
+    return n === 0 ? 'Próximamente' : `${n} ${n === 1 ? 'propiedad' : 'propiedades'}`;
+  };
   return (
-    <div className="min-h-screen overflow-x-clip text-foreground selection:bg-primary selection:text-white font-sans antialiased">
-
-      {/* --- NAVIGATION --- */}
-      {/* Solid, so it is readable over the photo and every section without waiting for JavaScript. */}
-      <header className="fixed top-0 left-0 right-0 z-[100] bg-primary/85 text-white backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          <span className="font-semibold text-lg tracking-tight">Magellan.</span>
-          <nav className="hidden md:flex items-center space-x-4 md:space-x-8 text-sm text-white/80">
-            <Link href="/properties" className="hover:text-white transition-colors">Propiedades</Link>
-            <a href="#vision" className="hover:text-white transition-colors">Nosotros</a>
-            <a href="#contact" className="hover:text-white transition-colors">Contacto</a>
+    <div className="min-h-screen overflow-x-hidden bg-white font-sans text-foreground antialiased selection:bg-primary selection:text-white">
+      <header className={`fixed left-0 right-0 top-0 z-[100] text-white md:border-b md:border-neutral-200 md:bg-white md:bg-none md:text-primary ${scrolled ? 'bg-primary' : 'bg-gradient-to-b from-primary via-primary/70 to-transparent'}`}>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
+          <span className="text-lg font-semibold tracking-tight">Magellan.</span>
+          <nav className="hidden items-center gap-8 text-sm md:flex">
+            <Link href="/properties">Propiedades</Link>
+            <Link href="/nosotros">Nosotros</Link>
+            <Link href="/contacto#contact">Contacto</Link>
           </nav>
           <div className="flex items-center gap-4">
-            <a href="/contacto#contact" className="bg-white text-primary text-xs font-medium px-4 py-2 rounded-full">
-              Consulta privada
-            </a>
+            <a href="/contacto#contact" className="rounded-full bg-white px-4 py-2 text-xs font-medium text-primary md:bg-primary md:text-white">Consulta privada</a>
             <MobileMenu />
           </div>
         </div>
@@ -152,393 +99,136 @@ export default function MagellanWebHome({
       <HomeHero />
       <HomeShowcase properties={highlights.length ? highlights : fallbackProperties.slice(0, 6)} listings={initialProperties} />
 
-      {/* Everything else travels on one more sheet, shading from salt white to sand to Atlantic mist. */}
-      <div className={`${sheet} z-[45] folder-stack bg-gradient-to-b from-[#FAF9F7] via-[#EDE6DC] to-[#E6EEF2] pt-2 md:pt-4 pb-5 md:pb-14`}>
-      {/* --- WHAT WE DO, ZONES AND HIGHLIGHT BOXES (mobile) --- */}
-      <div className="md:hidden">
-        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6 space-y-2 md:space-y-4">
-          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold">Qué hacemos</h2>
-          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
-            Alquile en la Costa y el Campo uruguayo, por día, semana o mes.
-          </p>
-          <p className="text-muted font-light leading-relaxed">
-            Casas, apartamentos y chacras con trato local. Usted habla directamente con el
-            propietario, desde la primera consulta.
-          </p>
-        </section>
-
-        <section className="bg-white py-3 md:py-6">
-          <div className="px-4 md:px-6 mb-3 md:mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Zonas</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Zonas exclusivas de la costa</p>
-          </div>
-          <div className="flex gap-4 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {zones.filter((z) => !z.more).map((zone) => (
-              <a
-                key={zone.name}
-                href={`/properties?q=${encodeURIComponent(zone.search)}`}
-                className="relative shrink-0 snap-start w-[70%] aspect-[4/5] rounded-2xl overflow-hidden bg-surface bg-cover bg-center flex items-end p-3 md:p-5"
-                style={{ backgroundImage: `url(${zone.image})` }}
-              >
-                <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <span className="relative w-full text-white">
-                  <span className="block truncate text-xl font-semibold tracking-tight">{zone.name}</span>
-                  <span className="mt-1 h-10 line-clamp-2 text-sm leading-5 font-light text-white/85">{zone.short}</span>
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6 grid grid-cols-1 gap-4 md:gap-3">
-          <div className="mb-2 md:mb-3">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Cómo alquilar</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Una opción para cada estadía</p>
-          </div>
-          {highlightBoxes.map((box) => (
-            <div key={box.title} className="py-2 md:py-3">
-              <span className="mb-2 md:mb-3 block">
-                <box.icon className="w-10 h-10 text-secondary" strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <h3 className="text-xl font-semibold tracking-tight mb-2">{box.title}</h3>
-              <p className="text-sm text-muted font-light leading-relaxed">{box.text}</p>
-            </div>
+      <Section title="Zonas exclusivas de la costa" subtitle="De los pueblos de faro y dunas a la rambla de Punta del Este.">
+        <div className={grid}>
+          {zones.filter((z) => !z.more).map((zone) => (
+            <OverlayCard key={zone.name} href={`/properties?q=${encodeURIComponent(zone.search)}`} image={zone.image ?? '/images/punta-del-este.jpg'} eyebrow={zoneCount(zone.search)} title={zone.name} text={zone.short ?? zone.department} />
           ))}
-        </section>
+        </div>
+      </Section>
 
-        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6">
-          <figure className="mb-3 md:mb-6">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/punta-del-este.jpg" alt="Vista aérea de la península de Punta del Este al atardecer" width={1280} height={774} loading="lazy" className="w-full h-auto rounded-2xl" />
-            <figcaption className="mt-1 text-[10px] text-muted">
-              Foto:{' '}
-              <a href="https://commons.wikimedia.org/wiki/File:Punta_del_Este_in_amazing_colors.jpg" target="_blank" rel="noopener noreferrer" className="text-secondary underline">Jimmy Baikovicius</a>
-              , <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer" className="text-secondary underline">CC BY-SA 2.0</a>
-            </figcaption>
-          </figure>
-          <div className="mb-2 md:mb-4">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Uruguay</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">El lujo de unas vacaciones en Uruguay</p>
-          </div>
-          <div className="text-muted font-light leading-relaxed">
-            <p>
-              Playas abiertas, sierras, viñedos, pueblos con historia y una mesa que se disfruta sin
-              apuro. En Uruguay, cada rincón tiene algo propio.
-            </p>
-            <details className="group mt-2 md:mt-3">
-              <summary className="text-secondary cursor-pointer list-none text-sm font-medium text-foreground underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+      <Section title="Cómo alquilar" subtitle="Una opción para cada estadía.">
+        <div className={grid}>
+          {highlightBoxes.map((box) => (
+            <a key={box.title} href="/properties" className={`${card} block p-4 md:p-5`}>
+              <box.icon className="mb-3 h-8 w-8 text-secondary" strokeWidth={1.5} aria-hidden="true" />
+              <h3 className="text-lg font-semibold tracking-tight text-[#163A4D]">{box.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-neutral-500">{box.text}</p>
+            </a>
+          ))}
+        </div>
+      </Section>
+
+      <Section>
+        <figure className={`${card} relative flex min-h-[34rem] flex-col justify-between gap-10 p-5 text-white md:min-h-[36rem] md:p-8`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/punta-del-este.jpg" alt="Vista aérea de la península de Punta del Este al atardecer" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/15 to-black/85" />
+          <h2 className="relative max-w-xl text-2xl font-semibold tracking-tight md:text-3xl">
+            <a href="/properties" className="after:absolute after:inset-0">El lujo de unas vacaciones en Uruguay</a>
+          </h2>
+          <figcaption className="relative max-w-2xl leading-relaxed">
+            <p>Playas abiertas, sierras, viñedos, pueblos con historia y una mesa que se disfruta sin apuro. En Uruguay, cada rincón tiene algo propio.</p>
+            <details className="group relative z-10 mt-3">
+              <summary className="cursor-pointer list-none text-sm font-medium underline underline-offset-4 [&::-webkit-details-marker]:hidden">
                 <span className="group-open:hidden">Leer más</span>
                 <span className="hidden group-open:inline">Leer menos</span>
               </summary>
-              <div className="mt-2 md:mt-3 space-y-2 md:space-y-3">
-                <p>
-                  Alójese en José Ignacio o Punta del Este para vivir el mar con estilo, o en las sierras de
-                  Maldonado para visitar bodegas y estar en plena naturaleza. En Rocha, La Pedrera y Punta del
-                  Diablo conservan su aire de pueblo costero, con playas amplias y atardeceres largos. Y
-                  Colonia del Sacramento invita a caminar entre calles empedradas junto al Río de la Plata.
-                </p>
-                <p>
-                  Ya sea una escapada en familia, unos días en pareja o una ocasión especial, le ayudamos a
-                  encontrar la casa indicada para usted y los suyos.
-                </p>
+              <div className="mt-3 space-y-3">
+                <p>Alójese en José Ignacio o Punta del Este para vivir el mar con estilo, o en las sierras de Maldonado para visitar bodegas y estar en plena naturaleza. En Rocha, La Pedrera y Punta del Diablo conservan su aire de pueblo costero, con playas amplias y atardeceres largos. Y Colonia del Sacramento invita a caminar entre calles empedradas junto al Río de la Plata.</p>
+                <p>Ya sea una escapada en familia, unos días en pareja o una ocasión especial, le ayudamos a encontrar la casa indicada para usted y los suyos.</p>
               </div>
             </details>
-          </div>
-        </section>
+            <p className="relative z-10 mt-3 text-[10px] text-white/80">
+              Foto:{' '}
+              <a href="https://commons.wikimedia.org/wiki/File:Punta_del_Este_in_amazing_colors.jpg" target="_blank" rel="noopener noreferrer" className="underline">Jimmy Baikovicius</a>
+              , <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 2.0</a>
+            </p>
+          </figcaption>
+        </figure>
+      </Section>
 
-        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6">
-          <p className="mb-3 md:mb-6 text-3xl font-semibold tracking-tight text-primary">Magellan.</p>
-          <div className="mb-3 md:mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Asesoramiento</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">¿Dudas sobre Magellan?</p>
-            <p className="mt-2 md:mt-3 text-muted font-light leading-relaxed">Respondemos sobre la plataforma y cómo publicar. Las consultas sobre una propiedad van a su propietario.</p>
-          </div>
-          <a href="/contacto#contact" className="flex items-center justify-center gap-4 bg-primary text-white py-2 md:py-3 text-sm font-medium">
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
-            Enviar consulta
-          </a>
-          {/* Uses NEXT_PUBLIC_WHATSAPP_NUMBER; hidden until that number is set. */}
-          {whatsappHref && (
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-2 md:mt-3 flex items-center justify-center gap-4 bg-[#25D366] text-[#0B2E17] py-2 md:py-3 text-sm font-semibold">
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              Conectar por WhatsApp
+      <Section title="¿Dudas sobre Magellan?" subtitle="Las consultas sobre una propiedad van a su propietario.">
+        <div className={`${card} relative p-4 md:p-5`}>
+          <p className="text-neutral-500">Respondemos sobre la plataforma y cómo publicar.</p>
+          <div className="mt-5 flex flex-wrap gap-5">
+            <a href="/contacto#contact" className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white after:absolute after:inset-0">
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Enviar consulta
             </a>
-          )}
-        </section>
-
-        <section className="bg-surface/40 py-3 md:py-6">
-          <div className="px-4 md:px-6 mb-3 md:mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Estilos</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Explore por estilo</p>
-          </div>
-          <div className="flex gap-4 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {categories.map((category) => (
-              <a
-                key={category.title}
-                href={category.href}
-                className="relative shrink-0 snap-start w-[calc((100%+0.5rem)/1.5)] aspect-[4/5] rounded-2xl overflow-hidden bg-surface bg-cover bg-center flex items-end p-3 md:p-5"
-                style={{ backgroundImage: `url(${category.image})` }}
-              >
-                <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <span className="relative w-full text-white">
-                  <span className="block text-xl font-semibold tracking-tight">{category.title}</span>
-                  <span className="mt-1 h-10 line-clamp-2 text-sm leading-5 font-light text-white/85">{category.text}</span>
-                </span>
+            {/* Uses NEXT_PUBLIC_WHATSAPP_NUMBER; hidden until that number is set. */}
+            {whatsappHref && (
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn relative z-10 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3.5 text-sm font-semibold text-[#0B2E17]">
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Conectar por WhatsApp
               </a>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6">
-          <div className="mb-2 md:mb-4">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Destinos</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Todos los destinos</p>
-          </div>
-          <ul className="divide-y divide-border">
-            {zones.map((zone) => (
-              <li key={zone.name}>
-                <a href={`/properties?q=${encodeURIComponent(zone.search)}`} className="block py-2 md:py-3 text-sm">{zone.name}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="bg-white py-3 md:py-6">
-          <div className="px-4 md:px-6 mb-3 md:mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Reseñas</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Lo que dicen nuestros huéspedes</p>
-            <p className="mt-2 md:mt-3 text-sm text-muted">
-              Reseñas de{' '}
-              <span className="text-lg font-medium" aria-label="Google">
-                {[['G', '#4285F4'], ['o', '#EA4335'], ['o', '#FBBC05'], ['g', '#4285F4'], ['l', '#34A853'], ['e', '#EA4335']].map(([letter, color], n) => (
-                  <span key={n} aria-hidden="true" style={{ color }}>{letter}</span>
-                ))}
-              </span>
-            </p>
-          </div>
-          <div className="flex gap-4 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-4 px-4 md:px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {reviews.map((review) => (
-              <figure
-                key={review.id}
-                className="shrink-0 snap-start w-[85%] flex flex-col justify-between gap-4 md:gap-4"
-              >
-                <div className="flex items-center gap-4 md:gap-3">
-                  <span className="flex gap-0.5" role="img" aria-label="5 de 5 estrellas">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <Star key={n} className="w-4 h-4 fill-[#FBBC04] text-[#FBBC04]" aria-hidden="true" />
-                    ))}
-                  </span>
-                  <span className="text-xs font-semibold text-muted">Ejemplo</span>
-                </div>
-                <blockquote className="text-base font-light leading-relaxed">{review.text}</blockquote>
-                <figcaption className="text-sm font-semibold">{review.author}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-surface/40 px-4 md:px-6 py-3 md:py-6">
-          <div className="mb-3 md:mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Preguntas frecuentes</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Antes de solicitar</p>
-          </div>
-          <div className="divide-y divide-border">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 md:gap-4 py-2 md:py-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                  {faq.question}
-                  <span aria-hidden="true" className="text-lg font-light text-muted transition-transform group-open:rotate-45">+</span>
-                </summary>
-                <p className="pb-2 md:pb-4 text-sm text-muted font-light leading-relaxed">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-white px-4 md:px-6 py-3 md:py-6">
-          <div className="mb-3 md:mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Novedades</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Suscríbase</p>
-            <p className="mt-2 md:mt-3 text-muted font-light leading-relaxed">Reciba nuevas propiedades y novedades por correo.</p>
-          </div>
-          <SubscribeForm />
-        </section>
-      </div>
-
-      {/* --- INTRO --- */}
-      <section className="hidden md:block bg-surface/40 py-10 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-20 items-stretch">
-          <div className="flex flex-col justify-between gap-4 md:gap-8">
-            <div className="space-y-2 md:space-y-4">
-              <h2 className="text-xs uppercase tracking-widest text-muted font-semibold">Vivir en Punta del Este</h2>
-              <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
-                Casas de autor, elegidas con criterio.
-              </p>
-            </div>
-            <Link
-              href="/properties"
-              className="inline-flex items-center space-x-2 text-sm font-medium text-foreground hover:text-muted transition-colors"
-            >
-              <span>Ver todas las propiedades</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="space-y-3 md:space-y-5 text-muted font-light leading-relaxed md:pt-8">
-            <p>
-              Desde Punta del Este hasta José Ignacio, ofrecemos en alquiler una colección acotada de residencias de diseño excepcional, con entorno y privacidad únicos. Cada casa se
-              elige tanto por cómo se asienta en el paisaje como por su arquitectura, desde
-              refugios entre las dunas hasta casas tranquilas a pasos del mar.
-            </p>
-            <p>
-              Explore las zonas, recorra todas las propiedades o solicite una presentación
-              privada. Trabajamos con un número limitado de clientes a la vez, para que cada estadía reciba nuestra atención personal desde la primera conversación hasta la entrega de llaves.
-            </p>
+            )}
           </div>
         </div>
-      </section>
+      </Section>
 
-      {/* --- FOCUS AREAS --- */}
-      <section id="areas" className="hidden md:block bg-surface/40py-20 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">
-        <div className="max-w-xl mb-8 md:mb-16">
-          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Zonas en las que trabajamos</h2>
-          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
-            Seis zonas exclusivas de la costa, conocidas a fondo.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
-          {zones.filter((z) => !z.more).map((zone) => (
-            <a
-              key={zone.name}
-              href={`/properties?q=${encodeURIComponent(zone.search)}`}
-              className="group relative aspect-square rounded-2xl overflow-hidden bg-surface text-left p-4 md:p-8 flex flex-col justify-end transition-transform duration-500 hover:-translate-y-1"
-            >
-              <div
-                className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                style={{ backgroundImage: `url(${zone.image})` }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <span className="absolute top-6 left-6 bg-white/90 backdrop-blur-md text-black text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm">
-                {(() => {
-                  const count = properties.filter((p) =>
-                    p.location.toLowerCase().includes(zone.search.toLowerCase())
-                  ).length;
-                  return `${count} ${count === 1 ? 'propiedad' : 'propiedades'}`;
-                })()}
-              </span>
-              <span className="absolute top-6 right-6 w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all">
-                <ArrowUpRight className="w-4 h-4" />
-              </span>
-              <div className="relative z-10 text-white">
-                <h3 className="text-2xl font-semibold tracking-tight mb-1">{zone.name}</h3>
-                <p className="text-sm text-white/80 font-light">{zone.description}</p>
+      <Section title="Todos los destinos">
+        <ul className="grid grid-cols-2 gap-x-5 sm:grid-cols-3 md:gap-x-8 lg:grid-cols-4">
+          {zones.map((zone) => (
+            <li key={zone.name}>
+              <a href={`/properties?q=${encodeURIComponent(zone.search)}`} className="block py-2.5 text-sm font-medium text-primary hover:underline">{zone.name}</a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Lo que dicen nuestros huéspedes" subtitle="Reseñas de Google">
+        <div className={grid}>
+          {reviews.map((review) => (
+            <figure key={review.id} className={`${surface} flex flex-col justify-between gap-4 p-4 md:p-5`}>
+              <div className="flex items-center gap-3">
+                <span className="flex gap-0.5" role="img" aria-label="5 de 5 estrellas">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star key={n} className="h-4 w-4 fill-[#FBBC04] text-[#FBBC04]" aria-hidden="true" />
+                  ))}
+                </span>
+                <span className="text-xs font-semibold text-neutral-500">Ejemplo</span>
               </div>
-            </a>
+              <blockquote className="leading-relaxed">{review.text}</blockquote>
+              <figcaption className="text-sm font-semibold">{review.author}</figcaption>
+            </figure>
           ))}
         </div>
+      </Section>
 
-        {/* Inventory links */}
-        <div className="mt-5 md:mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-4 md:gap-4 text-sm">
-          <Link
-            href="/properties"
-            className="justify-self-center md:justify-self-start inline-flex items-center space-x-2 font-medium text-foreground hover:text-muted transition-colors"
-          >
-            <span>Ver todas las propiedades</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/properties?advanced"
-            className="justify-self-center inline-flex items-center space-x-2 bg-primary text-white text-xs font-medium px-4 md:px-6 py-3 rounded-full hover:bg-primary/90 transition-all"
-          >
-            <Search className="w-4 h-4" />
-            <span>Búsqueda avanzada</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setShowMoreZones((o) => !o)}
-            aria-expanded={showMoreZones}
-            className="justify-self-center md:justify-self-end inline-flex items-center space-x-2 font-medium text-foreground hover:text-muted transition-colors"
-          >
-            <span>{showMoreZones ? "Ver menos zonas" : "Ver más zonas"}</span>
-            <ArrowUpRight className={`w-4 h-4 transition-transform ${showMoreZones ? "rotate-90" : ""}`} />
-          </button>
-        </div>
-
-        {showMoreZones && (
-          <ul className="mt-3 md:mt-6 flex flex-wrap justify-center md:justify-end gap-x-3 md:gap-x-6 gap-y-2 text-sm">
-            {zones.filter((z) => z.more).map((zone) => (
-              <li key={zone.name}>
-                <Link
-                  href={`/properties?q=${encodeURIComponent(zone.search)}`}
-                  className="inline-flex items-center space-x-1 text-muted hover:text-foreground transition-colors"
-                >
-                  <span>{zone.name}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* --- WHO WE ARE --- */}
-      <AboutSection className="hidden md:block" />
-
-      {/* --- SERVICES --- */}
-      <section id="services" className="hidden md:block bg-surface/40 py-10 md:py-32 px-[max(1.5rem,calc(50%-38.5rem))]">
-        <div className="max-w-xl mb-8 md:mb-16">
-          <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Nuestros servicios</h2>
-          <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
-            Todo lo que necesita, resuelto con cuidado.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
-          {services.map(({ icon: Icon, title, description }) => (
-            <div
-              key={title}
-              className="aspect-[4/3] flex flex-col rounded-2xl bg-white border border-border p-4 md:p-8 shadow-sm transition-transform duration-500 hover:-translate-y-1"
-            >
-              <span className="w-11 h-11 rounded-full bg-surface flex items-center justify-center mb-auto">
-                <Icon className="w-5 h-5 text-secondary" />
-              </span>
-              <h3 className="text-lg font-semibold tracking-tight text-primary mb-2">{title}</h3>
-              <p className="text-sm text-muted font-light leading-relaxed">{description}</p>
-            </div>
+      <Section title="Preguntas frecuentes" subtitle="Antes de solicitar.">
+        <div className="w-full">
+          {faqs.map((faq) => (
+            <details key={faq.question} className="group w-full border-b border-neutral-200">
+              <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                {faq.question}
+                <span aria-hidden="true" className="text-lg font-light text-neutral-500 transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="pb-4 text-sm leading-relaxed text-neutral-500">{faq.answer}</p>
+            </details>
           ))}
         </div>
-      </section>
+      </Section>
 
-      {/* --- TEAM --- */}
-      <TeamSection className="hidden md:block" />
+      <Section title="Suscríbase" subtitle="Reciba nuevas propiedades y novedades por correo.">
+        <div className={`${surface} p-4 md:p-5`}>
+          <SubscribeForm />
+        </div>
+      </Section>
 
-      {/* --- CALL TO ACTION & CONTACT FORM --- */}
-      <ContactSection className="hidden md:block" />
+      <Section title="Reconocimientos" subtitle="Certificaciones y premios que respaldan nuestro trabajo.">
+        <ul className="grid grid-cols-2 gap-5 md:gap-8 lg:grid-cols-3">
+          {awards.map((award) => (
+            <li key={award.name} className="flex flex-col items-center gap-3 text-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={award.logo} alt={award.name} className="h-10 w-full object-contain" />
+              <span className="text-[11px] text-neutral-500">Ejemplo</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
-        <section className="md:hidden bg-white px-4 md:px-6 py-3 md:py-6">
-          <div className="mb-3 md:mb-6">
-            <h2 className="text-xs uppercase tracking-widest text-muted font-semibold mb-2 md:mb-3">Certificados y premios</h2>
-            <p className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">Reconocimientos</p>
-            <p className="mt-2 md:mt-3 text-muted font-light leading-relaxed">
-              Aquí presentaremos las certificaciones y los premios que respaldan nuestro trabajo.
-            </p>
-          </div>
-          <ul className="grid grid-cols-2 gap-4 md:gap-3">
-            {awards.map((award) => (
-              <li key={award.name} className="flex flex-col items-center gap-4 text-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={award.logo} alt={award.name} className="h-10 w-full object-contain" />
-                <span className="text-[11px] text-muted">Ejemplo</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-      </div>
-
-      <div className={`${sheet} z-50 bg-[#0F2942]`}>
-        <ServicesBand />
-        <SiteFooter />
-      </div>
-
+      <SiteFooter />
     </div>
   );
 }
